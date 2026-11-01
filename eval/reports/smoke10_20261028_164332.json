@@ -1,0 +1,810 @@
+{
+  "meta": {
+    "tag": "smoke10",
+    "started_at": "2026-10-28 16:42:51",
+    "finished_at": "2026-10-28 16:43:32",
+    "duration_s": 40.65,
+    "dataset": {
+      "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\dataset\\nl2sql_dev_50.jsonl",
+      "sha256": "e0ace7aadb4927a6ac1bf8a9488d1c1f0054d0808baf2dafef3f03e4e1eef27b",
+      "count": 50,
+      "selected_count": 10
+    },
+    "model": "deepseek-chat",
+    "db_dw": {
+      "host": "localhost",
+      "port": 3307,
+      "database": "dw"
+    },
+    "db_meta": {
+      "host": "localhost",
+      "port": 3307,
+      "database": "meta"
+    },
+    "services": {
+      "qdrant": "localhost:6333",
+      "es": "localhost:9200",
+      "embedding": "localhost:8081"
+    },
+    "python": "3.12.7",
+    "versions": {
+      "langgraph": "1.0.6",
+      "langchain-core": "1.2.7",
+      "langchain": "1.2.6"
+    },
+    "image": null,
+    "rounds": 1,
+    "timeout": 180.0,
+    "limit": 10,
+    "ids_filter": null,
+    "repro_command": ".venv/Scripts/python.exe eval/run_eval.py --tag smoke10 --limit 10"
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "summary": {
+        "total": 10,
+        "completed": 10,
+        "failed": 0,
+        "ea_evaluated": 10,
+        "ea": 0.9,
+        "table_recall": 1.0,
+        "full_recall": 1.0,
+        "context_table_recall": 1.0,
+        "context_full_recall": 1.0,
+        "sql_validation_error_count": 0,
+        "sql_validation_error_rate": 0.0,
+        "predicted_exec_error_count": 0,
+        "predicted_exec_error_rate": 0.0,
+        "gold_exec_error_count": 0,
+        "latency_ms": {
+          "mean": 4058.41,
+          "p50": 4044.2,
+          "p95": 4557.34,
+          "p99": 4559.788,
+          "max": 4560.4
+        },
+        "tokens": {
+          "input_mean": 4255.0,
+          "output_mean": 88.2,
+          "total_mean": 4343.2,
+          "llm_calls_mean": 6.0,
+          "input_total": 42550,
+          "output_total": 882,
+          "total_total": 43432
+        },
+        "categories": {
+          "multi_join": {
+            "count": 1,
+            "ea": 1.0,
+            "table_recall": 1.0,
+            "full_recall": 1.0
+          },
+          "single_table": {
+            "count": 9,
+            "ea": 0.8889,
+            "table_recall": 1.0,
+            "full_recall": 1.0
+          }
+        }
+      },
+      "stage_summary": {
+        "抽取关键词": {
+          "count": 10,
+          "mean_ms": 698.77,
+          "p95_ms": 1160.13
+        },
+        "召回字段信息": {
+          "count": 10,
+          "mean_ms": 0.0,
+          "p95_ms": 0.0
+        },
+        "召回指标信息": {
+          "count": 10,
+          "mean_ms": 0.0,
+          "p95_ms": 0.0
+        },
+        "召回字段值": {
+          "count": 10,
+          "mean_ms": 1684.05,
+          "p95_ms": 1882.35
+        },
+        "合并召回信息": {
+          "count": 10,
+          "mean_ms": 12.67,
+          "p95_ms": 21.33
+        },
+        "筛选指标信息": {
+          "count": 10,
+          "mean_ms": 0.15,
+          "p95_ms": 0.825
+        },
+        "筛选表信息": {
+          "count": 10,
+          "mean_ms": 873.37,
+          "p95_ms": 1162.025
+        },
+        "添加上下文信息": {
+          "count": 10,
+          "mean_ms": 3.62,
+          "p95_ms": 7.15
+        },
+        "生成SQL": {
+          "count": 10,
+          "mean_ms": 733.23,
+          "p95_ms": 841.5
+        },
+        "验证SQL语句": {
+          "count": 10,
+          "mean_ms": 3.49,
+          "p95_ms": 3.91
+        },
+        "执行SQL语句": {
+          "count": 10,
+          "mean_ms": 1.49,
+          "p95_ms": 1.7
+        }
+      },
+      "cases": [
+        {
+          "id": "Q001",
+          "category": "single_table",
+          "question": "目前有哪些客户是铂金会员？请列出他们的姓名和会员等级。",
+          "gold_tables": [
+            "dim_customer"
+          ],
+          "completed": true,
+          "predicted_sql": "SELECT customer_name, member_level FROM dim_customer WHERE member_level = '铂金';",
+          "retrieved_tables": [
+            "dim_customer",
+            "fact_order",
+            "dim_product",
+            "dim_region"
+          ],
+          "context_tables": [
+            "dim_customer"
+          ],
+          "table_recall": 1.0,
+          "full_recall": true,
+          "context_table_recall": 1.0,
+          "context_full_recall": true,
+          "ea": true,
+          "order_match": null,
+          "validation_error": null,
+          "predicted_exec_error": null,
+          "graph_error": null,
+          "gold_exec_error": null,
+          "gold_row_count": 4,
+          "predicted_row_count": 4,
+          "graph_result_present": true,
+          "graph_result_row_count": 4,
+          "latency_ms": 4510.2,
+          "stage_ms": {
+            "抽取关键词": 832.8,
+            "召回字段信息": 0.0,
+            "召回指标信息": 0.0,
+            "召回字段值": 1764.9,
+            "合并召回信息": 27.0,
+            "筛选指标信息": 0.0,
+            "筛选表信息": 763.6,
+            "添加上下文信息": 10.3,
+            "生成SQL": 646.8,
+            "验证SQL语句": 3.8,
+            "执行SQL语句": 1.4
+          },
+          "stage_order": [
+            "抽取关键词",
+            "召回字段信息",
+            "召回指标信息",
+            "召回字段值",
+            "合并召回信息",
+            "筛选指标信息",
+            "筛选表信息",
+            "添加上下文信息",
+            "生成SQL",
+            "验证SQL语句",
+            "执行SQL语句"
+          ],
+          "tokens": {
+            "llm_calls": 6,
+            "input_tokens": 4311,
+            "output_tokens": 99,
+            "total_tokens": 4410
+          }
+        },
+        {
+          "id": "Q002",
+          "category": "single_table",
+          "question": "手机数码这个品类下有哪些商品？请列出商品名称。",
+          "gold_tables": [
+            "dim_product"
+          ],
+          "completed": true,
+          "predicted_sql": "SELECT product_name FROM dim_product WHERE category = '手机数码'",
+          "retrieved_tables": [
+            "dim_product",
+            "fact_order",
+            "dim_date"
+          ],
+          "context_tables": [
+            "dim_product"
+          ],
+          "table_recall": 1.0,
+          "full_recall": true,
+          "context_table_recall": 1.0,
+          "context_full_recall": true,
+          "ea": true,
+          "order_match": null,
+          "validation_error": null,
+          "predicted_exec_error": null,
+          "graph_error": null,
+          "gold_exec_error": null,
+          "gold_row_count": 4,
+          "predicted_row_count": 4,
+          "graph_result_present": true,
+          "graph_result_row_count": 4,
+          "latency_ms": 4553.6,
+          "stage_ms": {
+            "抽取关键词": 882.6,
+            "召回字段信息": 0.0,
+            "召回指标信息": 0.0,
+            "召回字段值": 1625.4,
+            "合并召回信息": 11.2,
+            "筛选指标信息": 0.0,
+            "筛选表信息": 1142.5,
+            "添加上下文信息": 2.7,
+            "生成SQL": 882.0,
+            "验证SQL语句": 3.6,
+            "执行SQL语句": 1.6
+          },
+          "stage_order": [
+            "抽取关键词",
+            "召回字段信息",
+            "召回指标信息",
+            "召回字段值",
+            "合并召回信息",
+            "筛选指标信息",
+            "筛选表信息",
+            "添加上下文信息",
+            "生成SQL",
+            "验证SQL语句",
+            "执行SQL语句"
+          ],
+          "tokens": {
+            "llm_calls": 6,
+            "input_tokens": 4131,
+            "output_tokens": 75,
+            "total_tokens": 4206
+          }
+        },
+        {
+          "id": "Q003",
+          "category": "single_table",
+          "question": "华东大区覆盖了哪几个省份？",
+          "gold_tables": [
+            "dim_region"
+          ],
+          "completed": true,
+          "predicted_sql": "SELECT DISTINCT province FROM dim_region WHERE region_name = '华东';",
+          "retrieved_tables": [
+            "dim_region",
+            "fact_order",
+            "dim_date"
+          ],
+          "context_tables": [
+            "dim_region"
+          ],
+          "table_recall": 1.0,
+          "full_recall": true,
+          "context_table_recall": 1.0,
+          "context_full_recall": true,
+          "ea": true,
+          "order_match": null,
+          "validation_error": null,
+          "predicted_exec_error": null,
+          "graph_error": null,
+          "gold_exec_error": null,
+          "gold_row_count": 2,
+          "predicted_row_count": 2,
+          "graph_result_present": true,
+          "graph_result_row_count": 2,
+          "latency_ms": 3852.9,
+          "stage_ms": {
+            "抽取关键词": 475.4,
+            "召回字段信息": 0.0,
+            "召回指标信息": 0.0,
+            "召回字段值": 1756.5,
+            "合并召回信息": 11.5,
+            "筛选指标信息": 0.0,
+            "筛选表信息": 859.5,
+            "添加上下文信息": 2.7,
+            "生成SQL": 739.9,
+            "验证SQL语句": 4.0,
+            "执行SQL语句": 1.6
+          },
+          "stage_order": [
+            "抽取关键词",
+            "召回字段信息",
+            "召回指标信息",
+            "召回字段值",
+            "合并召回信息",
+            "筛选指标信息",
+            "筛选表信息",
+            "添加上下文信息",
+            "生成SQL",
+            "验证SQL语句",
+            "执行SQL语句"
+          ],
+          "tokens": {
+            "llm_calls": 6,
+            "input_tokens": 3840,
+            "output_tokens": 50,
+            "total_tokens": 3890
+          }
+        },
+        {
+          "id": "Q004",
+          "category": "single_table",
+          "question": "青铜会员里的女性客户都有谁？给出客户姓名。",
+          "gold_tables": [
+            "dim_customer"
+          ],
+          "completed": true,
+          "predicted_sql": "SELECT customer_name FROM dim_customer WHERE member_level = '青铜' AND gender = '女';",
+          "retrieved_tables": [
+            "dim_customer",
+            "fact_order",
+            "dim_product",
+            "dim_date",
+            "dim_region"
+          ],
+          "context_tables": [
+            "dim_customer"
+          ],
+          "table_recall": 1.0,
+          "full_recall": true,
+          "context_table_recall": 1.0,
+          "context_full_recall": true,
+          "ea": true,
+          "order_match": null,
+          "validation_error": null,
+          "predicted_exec_error": null,
+          "graph_error": null,
+          "gold_exec_error": null,
+          "gold_row_count": 2,
+          "predicted_row_count": 2,
+          "graph_result_present": true,
+          "graph_result_row_count": 2,
+          "latency_ms": 3980.8,
+          "stage_ms": {
+            "抽取关键词": 585.3,
+            "召回字段信息": 0.0,
+            "召回指标信息": 0.0,
+            "召回字段值": 1843.5,
+            "合并召回信息": 13.7,
+            "筛选指标信息": 0.0,
+            "筛选表信息": 736.1,
+            "添加上下文信息": 2.8,
+            "生成SQL": 792.0,
+            "验证SQL语句": 3.6,
+            "执行SQL语句": 1.4
+          },
+          "stage_order": [
+            "抽取关键词",
+            "召回字段信息",
+            "召回指标信息",
+            "召回字段值",
+            "合并召回信息",
+            "筛选指标信息",
+            "筛选表信息",
+            "添加上下文信息",
+            "生成SQL",
+            "验证SQL语句",
+            "执行SQL语句"
+          ],
+          "tokens": {
+            "llm_calls": 6,
+            "input_tokens": 4625,
+            "output_tokens": 86,
+            "total_tokens": 4711
+          }
+        },
+        {
+          "id": "Q005",
+          "category": "single_table",
+          "question": "有哪些订单一次购买了超过 20 件商品？请给出订单号和购买数量。",
+          "gold_tables": [
+            "fact_order"
+          ],
+          "completed": true,
+          "predicted_sql": "SELECT order_id, order_quantity FROM fact_order WHERE order_quantity > 20",
+          "retrieved_tables": [
+            "fact_order",
+            "dim_product",
+            "dim_region"
+          ],
+          "context_tables": [
+            "fact_order"
+          ],
+          "table_recall": 1.0,
+          "full_recall": true,
+          "context_table_recall": 1.0,
+          "context_full_recall": true,
+          "ea": true,
+          "order_match": null,
+          "validation_error": null,
+          "predicted_exec_error": null,
+          "graph_error": null,
+          "gold_exec_error": null,
+          "gold_row_count": 5,
+          "predicted_row_count": 5,
+          "graph_result_present": true,
+          "graph_result_row_count": 5,
+          "latency_ms": 3984.7,
+          "stage_ms": {
+            "抽取关键词": 555.7,
+            "召回字段信息": 0.0,
+            "召回指标信息": 0.0,
+            "召回字段值": 1860.9,
+            "合并召回信息": 10.8,
+            "筛选指标信息": 0.0,
+            "筛选表信息": 841.6,
+            "添加上下文信息": 3.2,
+            "生成SQL": 706.2,
+            "验证SQL语句": 3.4,
+            "执行SQL语句": 1.3
+          },
+          "stage_order": [
+            "抽取关键词",
+            "召回字段信息",
+            "召回指标信息",
+            "召回字段值",
+            "合并召回信息",
+            "筛选指标信息",
+            "筛选表信息",
+            "添加上下文信息",
+            "生成SQL",
+            "验证SQL语句",
+            "执行SQL语句"
+          ],
+          "tokens": {
+            "llm_calls": 6,
+            "input_tokens": 4312,
+            "output_tokens": 97,
+            "total_tokens": 4409
+          }
+        },
+        {
+          "id": "Q006",
+          "category": "single_table",
+          "question": "休闲零食类目下有哪些商品，分别是什么品牌？",
+          "gold_tables": [
+            "dim_product"
+          ],
+          "completed": true,
+          "predicted_sql": "SELECT product_name, brand FROM dim_product WHERE category = '休闲零食';",
+          "retrieved_tables": [
+            "dim_product",
+            "fact_order"
+          ],
+          "context_tables": [
+            "dim_product"
+          ],
+          "table_recall": 1.0,
+          "full_recall": true,
+          "context_table_recall": 1.0,
+          "context_full_recall": true,
+          "ea": true,
+          "order_match": null,
+          "validation_error": null,
+          "predicted_exec_error": null,
+          "graph_error": null,
+          "gold_exec_error": null,
+          "gold_row_count": 2,
+          "predicted_row_count": 2,
+          "graph_result_present": true,
+          "graph_result_row_count": 2,
+          "latency_ms": 4560.4,
+          "stage_ms": {
+            "抽取关键词": 1387.2,
+            "召回字段信息": 0.0,
+            "召回指标信息": 0.0,
+            "召回字段值": 1647.5,
+            "合并召回信息": 9.2,
+            "筛选指标信息": 1.5,
+            "筛选表信息": 809.7,
+            "添加上下文信息": 2.8,
+            "生成SQL": 696.4,
+            "验证SQL语句": 3.2,
+            "执行SQL语句": 1.4
+          },
+          "stage_order": [
+            "抽取关键词",
+            "召回字段信息",
+            "召回指标信息",
+            "召回字段值",
+            "合并召回信息",
+            "筛选指标信息",
+            "筛选表信息",
+            "添加上下文信息",
+            "生成SQL",
+            "验证SQL语句",
+            "执行SQL语句"
+          ],
+          "tokens": {
+            "llm_calls": 6,
+            "input_tokens": 4076,
+            "output_tokens": 90,
+            "total_tokens": 4166
+          }
+        },
+        {
+          "id": "Q007",
+          "category": "single_table",
+          "question": "单笔订单金额在 9000 元及以上的订单有哪些？列出订单号和金额。",
+          "gold_tables": [
+            "fact_order"
+          ],
+          "completed": true,
+          "predicted_sql": "SELECT order_id, order_amount FROM fact_order WHERE order_amount >= 9000",
+          "retrieved_tables": [
+            "fact_order",
+            "dim_product",
+            "dim_region"
+          ],
+          "context_tables": [
+            "fact_order"
+          ],
+          "table_recall": 1.0,
+          "full_recall": true,
+          "context_table_recall": 1.0,
+          "context_full_recall": true,
+          "ea": true,
+          "order_match": null,
+          "validation_error": null,
+          "predicted_exec_error": null,
+          "graph_error": null,
+          "gold_exec_error": null,
+          "gold_row_count": 6,
+          "predicted_row_count": 6,
+          "graph_result_present": true,
+          "graph_result_row_count": 6,
+          "latency_ms": 4103.7,
+          "stage_ms": {
+            "抽取关键词": 562.2,
+            "召回字段信息": 0.0,
+            "召回指标信息": 0.0,
+            "召回字段值": 1587.9,
+            "合并召回信息": 9.5,
+            "筛选指标信息": 0.0,
+            "筛选表信息": 1178.0,
+            "添加上下文信息": 2.7,
+            "生成SQL": 756.6,
+            "验证SQL语句": 3.5,
+            "执行SQL语句": 1.4
+          },
+          "stage_order": [
+            "抽取关键词",
+            "召回字段信息",
+            "召回指标信息",
+            "召回字段值",
+            "合并召回信息",
+            "筛选指标信息",
+            "筛选表信息",
+            "添加上下文信息",
+            "生成SQL",
+            "验证SQL语句",
+            "执行SQL语句"
+          ],
+          "tokens": {
+            "llm_calls": 6,
+            "input_tokens": 4126,
+            "output_tokens": 89,
+            "total_tokens": 4215
+          }
+        },
+        {
+          "id": "Q008",
+          "category": "single_table",
+          "question": "北京市属于哪个大区？",
+          "gold_tables": [
+            "dim_region"
+          ],
+          "completed": true,
+          "predicted_sql": "SELECT region_name FROM dim_region WHERE province = '北京市' LIMIT 1;",
+          "retrieved_tables": [
+            "dim_region",
+            "fact_order",
+            "dim_product"
+          ],
+          "context_tables": [
+            "dim_region"
+          ],
+          "table_recall": 1.0,
+          "full_recall": true,
+          "context_table_recall": 1.0,
+          "context_full_recall": true,
+          "ea": false,
+          "order_match": null,
+          "validation_error": null,
+          "predicted_exec_error": null,
+          "graph_error": null,
+          "gold_exec_error": null,
+          "gold_row_count": 1,
+          "predicted_row_count": 1,
+          "graph_result_present": true,
+          "graph_result_row_count": 1,
+          "latency_ms": 3194.0,
+          "stage_ms": {
+            "抽取关键词": 497.2,
+            "召回字段信息": 0.0,
+            "召回指标信息": 0.0,
+            "召回字段值": 1471.6,
+            "合并召回信息": 9.5,
+            "筛选指标信息": 0.0,
+            "筛选表信息": 604.8,
+            "添加上下文信息": 3.3,
+            "生成SQL": 601.2,
+            "验证SQL语句": 3.1,
+            "执行SQL语句": 1.7
+          },
+          "stage_order": [
+            "抽取关键词",
+            "召回字段信息",
+            "召回指标信息",
+            "召回字段值",
+            "合并召回信息",
+            "筛选指标信息",
+            "筛选表信息",
+            "添加上下文信息",
+            "生成SQL",
+            "验证SQL语句",
+            "执行SQL语句"
+          ],
+          "tokens": {
+            "llm_calls": 6,
+            "input_tokens": 3837,
+            "output_tokens": 46,
+            "total_tokens": 3883
+          }
+        },
+        {
+          "id": "Q009",
+          "category": "single_table",
+          "question": "我们的商品一共涉及哪些品牌？去重列出来。",
+          "gold_tables": [
+            "dim_product"
+          ],
+          "completed": true,
+          "predicted_sql": "SELECT DISTINCT brand FROM dim_product;",
+          "retrieved_tables": [
+            "dim_region",
+            "dim_product",
+            "fact_order"
+          ],
+          "context_tables": [
+            "dim_product"
+          ],
+          "table_recall": 1.0,
+          "full_recall": true,
+          "context_table_recall": 1.0,
+          "context_full_recall": true,
+          "ea": true,
+          "order_match": null,
+          "validation_error": null,
+          "predicted_exec_error": null,
+          "graph_error": null,
+          "gold_exec_error": null,
+          "gold_row_count": 15,
+          "predicted_row_count": 15,
+          "graph_result_present": true,
+          "graph_result_row_count": 15,
+          "latency_ms": 3663.3,
+          "stage_ms": {
+            "抽取关键词": 543.8,
+            "召回字段信息": 0.0,
+            "召回指标信息": 0.0,
+            "召回字段值": 1382.4,
+            "合并召回信息": 9.9,
+            "筛选指标信息": 0.0,
+            "筛选表信息": 974.1,
+            "添加上下文信息": 2.7,
+            "生成SQL": 743.5,
+            "验证SQL语句": 3.4,
+            "执行SQL语句": 1.7
+          },
+          "stage_order": [
+            "抽取关键词",
+            "召回字段信息",
+            "召回指标信息",
+            "召回字段值",
+            "合并召回信息",
+            "筛选指标信息",
+            "筛选表信息",
+            "添加上下文信息",
+            "生成SQL",
+            "验证SQL语句",
+            "执行SQL语句"
+          ],
+          "tokens": {
+            "llm_calls": 6,
+            "input_tokens": 3909,
+            "output_tokens": 59,
+            "total_tokens": 3968
+          }
+        },
+        {
+          "id": "Q010",
+          "category": "multi_join",
+          "question": "2025 年 1 月 1 日当天产生了哪些订单？显示订单号、客户姓名和商品名称。",
+          "gold_tables": [
+            "fact_order",
+            "dim_customer",
+            "dim_product"
+          ],
+          "completed": true,
+          "predicted_sql": "SELECT o.order_id, c.customer_name, p.product_name\nFROM fact_order o\nLEFT JOIN dim_customer c ON o.customer_id = c.customer_id\nLEFT JOIN dim_product p ON o.product_id = p.product_id\nWHERE o.date_id = 20250101;",
+          "retrieved_tables": [
+            "dim_region",
+            "fact_order",
+            "dim_product",
+            "dim_customer",
+            "dim_date"
+          ],
+          "context_tables": [
+            "fact_order",
+            "dim_product",
+            "dim_customer"
+          ],
+          "table_recall": 1.0,
+          "full_recall": true,
+          "context_table_recall": 1.0,
+          "context_full_recall": true,
+          "ea": true,
+          "order_match": null,
+          "validation_error": null,
+          "predicted_exec_error": null,
+          "graph_error": null,
+          "gold_exec_error": null,
+          "gold_row_count": 2,
+          "predicted_row_count": 2,
+          "graph_result_present": true,
+          "graph_result_row_count": 2,
+          "latency_ms": 4180.5,
+          "stage_ms": {
+            "抽取关键词": 665.5,
+            "召回字段信息": 0.0,
+            "召回指标信息": 0.0,
+            "召回字段值": 1899.9,
+            "合并召回信息": 14.4,
+            "筛选指标信息": 0.0,
+            "筛选表信息": 823.8,
+            "添加上下文信息": 3.0,
+            "生成SQL": 767.7,
+            "验证SQL语句": 3.3,
+            "执行SQL语句": 1.4
+          },
+          "stage_order": [
+            "抽取关键词",
+            "召回字段信息",
+            "召回指标信息",
+            "召回字段值",
+            "合并召回信息",
+            "筛选指标信息",
+            "筛选表信息",
+            "添加上下文信息",
+            "生成SQL",
+            "验证SQL语句",
+            "执行SQL语句"
+          ],
+          "tokens": {
+            "llm_calls": 6,
+            "input_tokens": 5383,
+            "output_tokens": 191,
+            "total_tokens": 5574
+          }
+        }
+      ]
+    }
+  ]
+}

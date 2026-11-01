@@ -1,0 +1,33 @@
+{
+  "meta": {
+    "tag": "d2_exec_choke_dev",
+    "generated_at": "2026-10-29 15:35:06",
+    "report": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\reports\\d2_exec_choke_dev_20261029_153454.json",
+    "report_tag": "d2_exec_choke_dev",
+    "report_split": "C5_dev",
+    "holdout_run": false,
+    "criteria": "只作用于 answer：behavior=answer 且（SQL 为空 或 未执行）⇒ answer_empty_sql；default 单列 default_no_sql，不计入 answer_empty_sql；clarify/no_data/non_sql 的文本回答不受影响"
+  },
+  "counts": {
+    "turns_total": 63,
+    "answer_turns": 33,
+    "answer_empty_sql": 1,
+    "answer_empty_ratio": 0.0303,
+    "default_no_sql": 0,
+    "other_expected_turns": 22
+  },
+  "answer_empty_items": [
+    {
+      "case_id": "C5B001",
+      "turn_index": 2,
+      "expected_behavior": "answer",
+      "behavior": "answer",
+      "sql_empty": true,
+      "executed_sql": false,
+      "failure_type": "answer_empty_sql",
+      "reason": "behavior=answer 且SQL 为空、未执行"
+    }
+  ],
+  "default_no_sql_items": [],
+  "not_modified_runner": true
+}

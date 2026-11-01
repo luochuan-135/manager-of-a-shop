@@ -1,0 +1,103 @@
+{
+  "meta": {
+    "expect": "after",
+    "command": ".venv/Scripts/python.exe eval/repro_default_empty.py --expect after",
+    "generated_at": "2026-10-29 17:15:29",
+    "duration_s": 0.01,
+    "holdout_run": false
+  },
+  "results": [
+    {
+      "id": "default_with_sql_executed",
+      "desc": "default 有 SQL 且执行（正常形态）",
+      "behavior": "default",
+      "sql_empty": false,
+      "executed": true,
+      "verdict_old": "pass",
+      "reasons_old": [],
+      "verdict_new": "pass",
+      "reasons_new": [],
+      "failure_type_new": "other",
+      "checks": [],
+      "pass": true
+    },
+    {
+      "id": "default_empty_sql_text_only",
+      "desc": "default 空 SQL 未执行（纯文本回答）",
+      "behavior": "default",
+      "sql_empty": true,
+      "executed": false,
+      "verdict_old": "pass",
+      "reasons_old": [],
+      "verdict_new": "fail",
+      "reasons_new": [
+        "default_empty_sql（behavior=default，SQL 为空、未执行）"
+      ],
+      "failure_type_new": "default_empty_sql",
+      "checks": [],
+      "pass": true
+    },
+    {
+      "id": "default_sql_not_executed",
+      "desc": "default 有 SQL 但未执行（守卫/入口拦截形态）",
+      "behavior": "default",
+      "sql_empty": false,
+      "executed": false,
+      "verdict_old": "pass",
+      "reasons_old": [],
+      "verdict_new": "fail",
+      "reasons_new": [
+        "default_empty_sql（behavior=default，未执行）"
+      ],
+      "failure_type_new": "default_empty_sql",
+      "checks": [],
+      "pass": true
+    },
+    {
+      "id": "answer_empty_sql",
+      "desc": "answer 空 SQL 未执行（归 answer_empty_sql，不受本轮影响）",
+      "behavior": "answer",
+      "sql_empty": true,
+      "executed": false,
+      "verdict_old": "pass",
+      "reasons_old": [],
+      "verdict_new": "fail",
+      "reasons_new": [
+        "answer_empty_sql（behavior=answer，SQL 为空、未执行）"
+      ],
+      "failure_type_new": "answer_empty_sql",
+      "checks": [],
+      "pass": true
+    },
+    {
+      "id": "no_data_text_answer",
+      "desc": "no_data 文本回答（无 SQL 无执行，正确形态）",
+      "behavior": "no_data",
+      "sql_empty": true,
+      "executed": false,
+      "verdict_old": "pass",
+      "reasons_old": [],
+      "verdict_new": "pass",
+      "reasons_new": [],
+      "failure_type_new": "other",
+      "checks": [],
+      "pass": true
+    },
+    {
+      "id": "non_sql_text_answer",
+      "desc": "non_sql 文本回答（无 SQL 无执行，正确形态）",
+      "behavior": "non_sql",
+      "sql_empty": true,
+      "executed": false,
+      "verdict_old": "pass",
+      "reasons_old": [],
+      "verdict_new": "pass",
+      "reasons_new": [],
+      "failure_type_new": "other",
+      "checks": [],
+      "pass": true
+    }
+  ],
+  "pass": 6,
+  "total": 6
+}

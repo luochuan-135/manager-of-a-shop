@@ -1,0 +1,469 @@
+{
+  "meta": {
+    "tag": "smoke_a2",
+    "started_at": "2026-10-28 18:09:46",
+    "finished_at": "2026-10-28 18:09:55",
+    "duration_s": 8.87,
+    "split": "dev30",
+    "split_file": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\split_dev30_holdout20.json",
+    "split_sha256": "c04d47f4e06a594c614a30fc590a03724e78cd395048eadb71fbc50f2763f3d6",
+    "dataset_sha256": "6118835cefe4b962ffc70e47cd1af6a6fe209de2b52172bcdfb06ed38724e871",
+    "selected_count": 2,
+    "holdout_run": false,
+    "allow_holdout": false,
+    "dataset": {
+      "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\dataset\\nl2sql_dev_50.jsonl",
+      "sha256": "6118835cefe4b962ffc70e47cd1af6a6fe209de2b52172bcdfb06ed38724e871",
+      "count": 50,
+      "selected_count": 2
+    },
+    "model": "deepseek-chat",
+    "db_dw": {
+      "host": "localhost",
+      "port": 3307,
+      "database": "dw"
+    },
+    "db_meta": {
+      "host": "localhost",
+      "port": 3307,
+      "database": "meta"
+    },
+    "services": {
+      "qdrant": "localhost:6333",
+      "es": "localhost:9200",
+      "embedding": "localhost:8081"
+    },
+    "python": "3.12.7",
+    "versions": {
+      "langgraph": "1.0.6",
+      "langchain-core": "1.2.7",
+      "langchain": "1.2.6"
+    },
+    "image": null,
+    "rounds": 1,
+    "timeout": 180.0,
+    "limit": null,
+    "ids_filter": "Q002,Q030",
+    "repro_command": ".venv/Scripts/python.exe eval/run_eval.py --tag smoke_a2 --split dev30 --ids Q002,Q030"
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "summary": {
+        "total": 2,
+        "completed": 2,
+        "failed": 0,
+        "ea_evaluated": 2,
+        "ea": 1.0,
+        "table_recall": 1.0,
+        "full_recall": 1.0,
+        "context_table_recall": 1.0,
+        "context_full_recall": 1.0,
+        "precision_at_k": 0.3667,
+        "context_table_precision": 1.0,
+        "avg_recalled_tables": 4.0,
+        "avg_context_tables": 1.5,
+        "avg_schema_chars": 854.5,
+        "avg_schema_token": 392.5,
+        "avg_context_columns": 3.0,
+        "failure_type_counts": {
+          "success": 2
+        },
+        "sql_validation_error_count": 0,
+        "sql_validation_error_rate": 0.0,
+        "predicted_exec_error_count": 0,
+        "predicted_exec_error_rate": 0.0,
+        "gold_exec_error_count": 0,
+        "latency_ms": {
+          "mean": 4371.8,
+          "p50": 4371.8,
+          "p95": 4473.95,
+          "p99": 4483.03,
+          "max": 4485.3
+        },
+        "tokens": {
+          "input_mean": 4576.0,
+          "output_mean": 119.0,
+          "total_mean": 4695.0,
+          "llm_calls_mean": 6.0,
+          "input_total": 9152,
+          "output_total": 238,
+          "total_total": 9390,
+          "by_category": {
+            "correct_sql": {
+              "calls": 0,
+              "calls_mean": 0.0,
+              "input_tokens": 0,
+              "input_tokens_mean": 0.0,
+              "output_tokens": 0,
+              "output_tokens_mean": 0.0,
+              "total_tokens": 0,
+              "total_tokens_mean": 0.0
+            },
+            "filter_metric_info": {
+              "calls": 2,
+              "calls_mean": 1.0,
+              "input_tokens": 1160,
+              "input_tokens_mean": 580.0,
+              "output_tokens": 2,
+              "output_tokens_mean": 1.0,
+              "total_tokens": 1162,
+              "total_tokens_mean": 581.0
+            },
+            "filter_table_info": {
+              "calls": 2,
+              "calls_mean": 1.0,
+              "input_tokens": 3875,
+              "input_tokens_mean": 1937.5,
+              "output_tokens": 40,
+              "output_tokens_mean": 20.0,
+              "total_tokens": 3915,
+              "total_tokens_mean": 1957.5
+            },
+            "generate_sql": {
+              "calls": 2,
+              "calls_mean": 1.0,
+              "input_tokens": 1310,
+              "input_tokens_mean": 655.0,
+              "output_tokens": 79,
+              "output_tokens_mean": 39.5,
+              "total_tokens": 1389,
+              "total_tokens_mean": 694.5
+            },
+            "keyword_extend": {
+              "calls": 4,
+              "calls_mean": 2.0,
+              "input_tokens": 1856,
+              "input_tokens_mean": 928.0,
+              "output_tokens": 93,
+              "output_tokens_mean": 46.5,
+              "total_tokens": 1949,
+              "total_tokens_mean": 974.5
+            },
+            "other": {
+              "calls": 2,
+              "calls_mean": 1.0,
+              "input_tokens": 951,
+              "input_tokens_mean": 475.5,
+              "output_tokens": 24,
+              "output_tokens_mean": 12.0,
+              "total_tokens": 975,
+              "total_tokens_mean": 487.5
+            }
+          }
+        },
+        "generate_sql": {
+          "calls_mean": 1.0,
+          "input_tokens_mean": 655.0,
+          "output_tokens_mean": 39.5,
+          "total_tokens_mean": 694.5
+        },
+        "categories": {
+          "single_table": {
+            "count": 1,
+            "ea": 1.0,
+            "table_recall": 1.0,
+            "full_recall": 1.0,
+            "precision_at_k": 0.3333,
+            "context_table_precision": 1.0
+          },
+          "sorting": {
+            "count": 1,
+            "ea": 1.0,
+            "table_recall": 1.0,
+            "full_recall": 1.0,
+            "precision_at_k": 0.4,
+            "context_table_precision": 1.0
+          }
+        }
+      },
+      "stage_summary": {
+        "抽取关键词": {
+          "count": 2,
+          "mean_ms": 730.05,
+          "p95_ms": 830.805
+        },
+        "召回字段信息": {
+          "count": 2,
+          "mean_ms": 0.0,
+          "p95_ms": 0.0
+        },
+        "召回指标信息": {
+          "count": 2,
+          "mean_ms": 0.0,
+          "p95_ms": 0.0
+        },
+        "召回字段值": {
+          "count": 2,
+          "mean_ms": 1925.35,
+          "p95_ms": 2069.485
+        },
+        "合并召回信息": {
+          "count": 2,
+          "mean_ms": 21.6,
+          "p95_ms": 25.11
+        },
+        "筛选指标信息": {
+          "count": 2,
+          "mean_ms": 0.0,
+          "p95_ms": 0.0
+        },
+        "筛选表信息": {
+          "count": 2,
+          "mean_ms": 687.85,
+          "p95_ms": 770.965
+        },
+        "添加上下文信息": {
+          "count": 2,
+          "mean_ms": 7.2,
+          "p95_ms": 10.8
+        },
+        "生成SQL": {
+          "count": 2,
+          "mean_ms": 763.3,
+          "p95_ms": 780.49
+        },
+        "验证SQL语句": {
+          "count": 2,
+          "mean_ms": 4.35,
+          "p95_ms": 4.395
+        },
+        "执行SQL语句": {
+          "count": 2,
+          "mean_ms": 1.75,
+          "p95_ms": 1.975
+        }
+      },
+      "cases": [
+        {
+          "id": "Q002",
+          "category": "single_table",
+          "question": "手机数码这个品类下有哪些商品？请列出商品名称。",
+          "gold_tables": [
+            "dim_product"
+          ],
+          "completed": true,
+          "predicted_sql": "SELECT product_name FROM dim_product WHERE category = '手机数码';",
+          "retrieved_tables": [
+            "dim_product",
+            "fact_order",
+            "dim_date"
+          ],
+          "context_tables": [
+            "dim_product"
+          ],
+          "table_recall": 1.0,
+          "full_recall": true,
+          "context_table_recall": 1.0,
+          "context_full_recall": true,
+          "precision_at_k": 0.3333,
+          "context_table_precision": 1.0,
+          "schema_chars": 582,
+          "schema_token": 298,
+          "context_column_count": 2,
+          "gold_col_count": 1,
+          "predicted_col_count": 1,
+          "generate_sql_input_tokens": 543,
+          "failure_type": "success",
+          "ea": true,
+          "order_match": null,
+          "validation_error": null,
+          "predicted_exec_error": null,
+          "graph_error": null,
+          "gold_exec_error": null,
+          "gold_row_count": 4,
+          "predicted_row_count": 4,
+          "graph_result_present": true,
+          "graph_result_row_count": 4,
+          "latency_ms": 4485.3,
+          "stage_ms": {
+            "抽取关键词": 842.0,
+            "召回字段信息": 0.0,
+            "召回指标信息": 0.0,
+            "召回字段值": 1765.2,
+            "合并召回信息": 25.5,
+            "筛选指标信息": 0.0,
+            "筛选表信息": 595.5,
+            "添加上下文信息": 11.2,
+            "生成SQL": 782.4,
+            "验证SQL语句": 4.3,
+            "执行SQL语句": 1.5
+          },
+          "stage_order": [
+            "抽取关键词",
+            "召回字段信息",
+            "召回指标信息",
+            "召回字段值",
+            "合并召回信息",
+            "筛选指标信息",
+            "筛选表信息",
+            "添加上下文信息",
+            "生成SQL",
+            "验证SQL语句",
+            "执行SQL语句"
+          ],
+          "tokens": {
+            "llm_calls": 6,
+            "input_tokens": 4131,
+            "output_tokens": 76,
+            "total_tokens": 4207,
+            "by_category": {
+              "generate_sql": {
+                "calls": 1,
+                "input_tokens": 543,
+                "output_tokens": 13,
+                "total_tokens": 556
+              },
+              "filter_table_info": {
+                "calls": 1,
+                "input_tokens": 1654,
+                "output_tokens": 11,
+                "total_tokens": 1665
+              },
+              "filter_metric_info": {
+                "calls": 1,
+                "input_tokens": 553,
+                "output_tokens": 1,
+                "total_tokens": 554
+              },
+              "correct_sql": {
+                "calls": 0,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "total_tokens": 0
+              },
+              "keyword_extend": {
+                "calls": 2,
+                "input_tokens": 913,
+                "output_tokens": 44,
+                "total_tokens": 957
+              },
+              "other": {
+                "calls": 1,
+                "input_tokens": 468,
+                "output_tokens": 7,
+                "total_tokens": 475
+              }
+            }
+          }
+        },
+        {
+          "id": "Q030",
+          "category": "sorting",
+          "question": "下单次数最多的前 5 位客户是谁？请列出客户姓名和下单次数；次数相同时按客户编号升序。",
+          "gold_tables": [
+            "fact_order",
+            "dim_customer"
+          ],
+          "completed": true,
+          "predicted_sql": "SELECT c.customer_name, COUNT(o.order_id) AS order_count\nFROM dim_customer c\nJOIN fact_order o ON c.customer_id = o.customer_id\nGROUP BY c.customer_id, c.customer_name\nORDER BY order_count DESC, c.customer_id ASC\nLIMIT 5;",
+          "retrieved_tables": [
+            "dim_customer",
+            "fact_order",
+            "dim_product",
+            "dim_region",
+            "dim_date"
+          ],
+          "context_tables": [
+            "dim_customer",
+            "fact_order"
+          ],
+          "table_recall": 1.0,
+          "full_recall": true,
+          "context_table_recall": 1.0,
+          "context_full_recall": true,
+          "precision_at_k": 0.4,
+          "context_table_precision": 1.0,
+          "schema_chars": 1127,
+          "schema_token": 487,
+          "context_column_count": 4,
+          "gold_col_count": 2,
+          "predicted_col_count": 2,
+          "generate_sql_input_tokens": 767,
+          "failure_type": "success",
+          "ea": true,
+          "order_match": true,
+          "validation_error": null,
+          "predicted_exec_error": null,
+          "graph_error": null,
+          "gold_exec_error": null,
+          "gold_row_count": 5,
+          "predicted_row_count": 5,
+          "graph_result_present": true,
+          "graph_result_row_count": 5,
+          "latency_ms": 4258.3,
+          "stage_ms": {
+            "抽取关键词": 618.1,
+            "召回字段信息": 0.0,
+            "召回指标信息": 0.0,
+            "召回字段值": 2085.5,
+            "合并召回信息": 17.7,
+            "筛选指标信息": 0.0,
+            "筛选表信息": 780.2,
+            "添加上下文信息": 3.2,
+            "生成SQL": 744.2,
+            "验证SQL语句": 4.4,
+            "执行SQL语句": 2.0
+          },
+          "stage_order": [
+            "抽取关键词",
+            "召回字段信息",
+            "召回指标信息",
+            "召回字段值",
+            "合并召回信息",
+            "筛选指标信息",
+            "筛选表信息",
+            "添加上下文信息",
+            "生成SQL",
+            "验证SQL语句",
+            "执行SQL语句"
+          ],
+          "tokens": {
+            "llm_calls": 6,
+            "input_tokens": 5021,
+            "output_tokens": 162,
+            "total_tokens": 5183,
+            "by_category": {
+              "generate_sql": {
+                "calls": 1,
+                "input_tokens": 767,
+                "output_tokens": 66,
+                "total_tokens": 833
+              },
+              "filter_table_info": {
+                "calls": 1,
+                "input_tokens": 2221,
+                "output_tokens": 29,
+                "total_tokens": 2250
+              },
+              "filter_metric_info": {
+                "calls": 1,
+                "input_tokens": 607,
+                "output_tokens": 1,
+                "total_tokens": 608
+              },
+              "correct_sql": {
+                "calls": 0,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "total_tokens": 0
+              },
+              "keyword_extend": {
+                "calls": 2,
+                "input_tokens": 943,
+                "output_tokens": 49,
+                "total_tokens": 992
+              },
+              "other": {
+                "calls": 1,
+                "input_tokens": 483,
+                "output_tokens": 17,
+                "total_tokens": 500
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

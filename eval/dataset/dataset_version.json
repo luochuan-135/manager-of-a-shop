@@ -1,0 +1,55 @@
+{
+  "version": "v2.0-20261028",
+  "dataset": "eval/dataset/nl2sql_dev_50.jsonl",
+  "total": 50,
+  "category_counts": {
+    "single_table": 9,
+    "multi_join": 9,
+    "aggregation": 9,
+    "sorting": 8,
+    "time_filter": 8,
+    "nested_subquery": 7
+  },
+  "sha256": "6118835cefe4b962ffc70e47cd1af6a6fe209de2b52172bcdfb06ed38724e871",
+  "previous_sha256": "2666c09c9c4444ad61ea8026259b3831e7726ef7cb7ab20a531c3745f27277a1",
+  "changelog": [
+    {
+      "version": "v1.x-阶段A",
+      "date": "阶段A冻结前",
+      "ids": [
+        "Q008",
+        "Q022"
+      ],
+      "type": "标注修订",
+      "summary": "Q008 只问大区，gold 只返回『大区』一列；Q022 需按月分组，gold 关联 dim_date 取 month，并说明数据只覆盖 2025 年故不额外返回年份。"
+    },
+    {
+      "version": "v2.0-20261028",
+      "date": "2026-10-28",
+      "ids": [
+        "Q030"
+      ],
+      "type": "问题修订（gold 与 snapshot 不变）",
+      "summary": "问题改为『下单次数最多的前 5 位客户是谁？请列出客户姓名和下单次数；次数相同时按客户编号升序。』；判定为模型输出列问题（多返 ID / 只返 ID），gold 不改。"
+    },
+    {
+      "version": "v2.0-20261028",
+      "date": "2026-10-28",
+      "ids": [
+        "Q032"
+      ],
+      "type": "问题修订（gold 与 snapshot 不变）",
+      "summary": "问题补『订单数相同时按大区名称升序』。实测当前 dw 为 华中12/西南14/华北19/华南26/华东44，Top-3 无并列；阶段A 的失败实为模型按 dr.region_id 分组把华东拆成浙江19+上海25，判定更正为『模型 GROUP BY 粒度问题』（非 gold 口径问题），gold 与快照不变，模型侧由 B1.5 通用规则修复。详见 eval/review_round1.md 第 5 节。"
+    },
+    {
+      "version": "v2.0-20261028",
+      "date": "2026-10-28",
+      "ids": [
+        "Q048"
+      ],
+      "type": "gold 修订（snapshot 重算）",
+      "summary": "问题只问品类，gold 多返回『销售额』列；改为只返回 p.category AS 商品品类，保留 HAVING 子查询，排序改为 SUM(f.order_amount) DESC, p.category ASC，快照重算为 手机数码 / 家用电器 两行。"
+    }
+  ],
+  "note": "任何数据集改动（问题、gold_sql、result_snapshot、分类、增删题）都必须递增 version、重算 sha256、写 changelog、重跑 eval/validate_dataset.py，并在 dev30 上重跑 A2 基线（baseline_after_A2）；否则后续所有对照数字不可信。划分文件 eval/split_dev30_holdout20.json 的 dataset_sha256 也必须同步更新。"
+}

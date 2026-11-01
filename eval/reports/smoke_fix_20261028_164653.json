@@ -1,0 +1,283 @@
+{
+  "meta": {
+    "tag": "smoke_fix",
+    "started_at": "2026-10-28 16:46:45",
+    "finished_at": "2026-10-28 16:46:53",
+    "duration_s": 7.52,
+    "dataset": {
+      "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\dataset\\nl2sql_dev_50.jsonl",
+      "sha256": "2666c09c9c4444ad61ea8026259b3831e7726ef7cb7ab20a531c3745f27277a1",
+      "count": 50,
+      "selected_count": 2
+    },
+    "model": "deepseek-chat",
+    "db_dw": {
+      "host": "localhost",
+      "port": 3307,
+      "database": "dw"
+    },
+    "db_meta": {
+      "host": "localhost",
+      "port": 3307,
+      "database": "meta"
+    },
+    "services": {
+      "qdrant": "localhost:6333",
+      "es": "localhost:9200",
+      "embedding": "localhost:8081"
+    },
+    "python": "3.12.7",
+    "versions": {
+      "langgraph": "1.0.6",
+      "langchain-core": "1.2.7",
+      "langchain": "1.2.6"
+    },
+    "image": null,
+    "rounds": 1,
+    "timeout": 180.0,
+    "limit": null,
+    "ids_filter": "Q008,Q022",
+    "repro_command": ".venv/Scripts/python.exe eval/run_eval.py --tag smoke_fix --ids Q008,Q022"
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "summary": {
+        "total": 2,
+        "completed": 2,
+        "failed": 0,
+        "ea_evaluated": 2,
+        "ea": 1.0,
+        "table_recall": 1.0,
+        "full_recall": 1.0,
+        "context_table_recall": 1.0,
+        "context_full_recall": 1.0,
+        "sql_validation_error_count": 0,
+        "sql_validation_error_rate": 0.0,
+        "predicted_exec_error_count": 0,
+        "predicted_exec_error_rate": 0.0,
+        "gold_exec_error_count": 0,
+        "latency_ms": {
+          "mean": 3751.3,
+          "p50": 3751.3,
+          "p95": 3783.7,
+          "p99": 3786.58,
+          "max": 3787.3
+        },
+        "tokens": {
+          "input_mean": 3973.5,
+          "output_mean": 89.5,
+          "total_mean": 4063.0,
+          "llm_calls_mean": 6.0,
+          "input_total": 7947,
+          "output_total": 179,
+          "total_total": 8126
+        },
+        "categories": {
+          "aggregation": {
+            "count": 1,
+            "ea": 1.0,
+            "table_recall": 1.0,
+            "full_recall": 1.0
+          },
+          "single_table": {
+            "count": 1,
+            "ea": 1.0,
+            "table_recall": 1.0,
+            "full_recall": 1.0
+          }
+        }
+      },
+      "stage_summary": {
+        "抽取关键词": {
+          "count": 2,
+          "mean_ms": 764.3,
+          "p95_ms": 797.06
+        },
+        "召回字段信息": {
+          "count": 2,
+          "mean_ms": 0.0,
+          "p95_ms": 0.0
+        },
+        "召回指标信息": {
+          "count": 2,
+          "mean_ms": 0.0,
+          "p95_ms": 0.0
+        },
+        "召回字段值": {
+          "count": 2,
+          "mean_ms": 1252.5,
+          "p95_ms": 1445.55
+        },
+        "合并召回信息": {
+          "count": 2,
+          "mean_ms": 15.05,
+          "p95_ms": 21.665
+        },
+        "筛选指标信息": {
+          "count": 2,
+          "mean_ms": 0.0,
+          "p95_ms": 0.0
+        },
+        "筛选表信息": {
+          "count": 2,
+          "mean_ms": 622.2,
+          "p95_ms": 684.3
+        },
+        "添加上下文信息": {
+          "count": 2,
+          "mean_ms": 6.9,
+          "p95_ms": 10.68
+        },
+        "生成SQL": {
+          "count": 2,
+          "mean_ms": 852.8,
+          "p95_ms": 870.44
+        },
+        "验证SQL语句": {
+          "count": 2,
+          "mean_ms": 5.55,
+          "p95_ms": 6.855
+        },
+        "执行SQL语句": {
+          "count": 2,
+          "mean_ms": 2.2,
+          "p95_ms": 2.56
+        }
+      },
+      "cases": [
+        {
+          "id": "Q008",
+          "category": "single_table",
+          "question": "北京市属于哪个大区？",
+          "gold_tables": [
+            "dim_region"
+          ],
+          "completed": true,
+          "predicted_sql": "SELECT region_name FROM dim_region WHERE province = '北京市' LIMIT 1;",
+          "retrieved_tables": [
+            "dim_region",
+            "fact_order",
+            "dim_product"
+          ],
+          "context_tables": [
+            "dim_region"
+          ],
+          "table_recall": 1.0,
+          "full_recall": true,
+          "context_table_recall": 1.0,
+          "context_full_recall": true,
+          "ea": true,
+          "order_match": null,
+          "validation_error": null,
+          "predicted_exec_error": null,
+          "graph_error": null,
+          "gold_exec_error": null,
+          "gold_row_count": 1,
+          "predicted_row_count": 1,
+          "graph_result_present": true,
+          "graph_result_row_count": 1,
+          "latency_ms": 3787.3,
+          "stage_ms": {
+            "抽取关键词": 727.9,
+            "召回字段信息": 0.0,
+            "召回指标信息": 0.0,
+            "召回字段值": 1038.0,
+            "合并召回信息": 22.4,
+            "筛选指标信息": 0.0,
+            "筛选表信息": 691.2,
+            "添加上下文信息": 11.1,
+            "生成SQL": 833.2,
+            "验证SQL语句": 4.1,
+            "执行SQL语句": 1.8
+          },
+          "stage_order": [
+            "抽取关键词",
+            "召回字段信息",
+            "召回指标信息",
+            "召回字段值",
+            "合并召回信息",
+            "筛选指标信息",
+            "筛选表信息",
+            "添加上下文信息",
+            "生成SQL",
+            "验证SQL语句",
+            "执行SQL语句"
+          ],
+          "tokens": {
+            "llm_calls": 6,
+            "input_tokens": 3837,
+            "output_tokens": 46,
+            "total_tokens": 3883
+          }
+        },
+        {
+          "id": "Q022",
+          "category": "aggregation",
+          "question": "每个月的订单总金额是多少？",
+          "gold_tables": [
+            "fact_order",
+            "dim_date"
+          ],
+          "completed": true,
+          "predicted_sql": "SELECT d.month, SUM(f.order_amount) AS GMV\nFROM fact_order f\nJOIN dim_date d ON f.date_id = d.date_id\nGROUP BY d.month\nORDER BY d.month;",
+          "retrieved_tables": [
+            "fact_order",
+            "dim_date"
+          ],
+          "context_tables": [
+            "fact_order",
+            "dim_date"
+          ],
+          "table_recall": 1.0,
+          "full_recall": true,
+          "context_table_recall": 1.0,
+          "context_full_recall": true,
+          "ea": true,
+          "order_match": null,
+          "validation_error": null,
+          "predicted_exec_error": null,
+          "graph_error": null,
+          "gold_exec_error": null,
+          "gold_row_count": 3,
+          "predicted_row_count": 3,
+          "graph_result_present": true,
+          "graph_result_row_count": 3,
+          "latency_ms": 3715.3,
+          "stage_ms": {
+            "抽取关键词": 800.7,
+            "召回字段信息": 0.0,
+            "召回指标信息": 0.0,
+            "召回字段值": 1467.0,
+            "合并召回信息": 7.7,
+            "筛选指标信息": 0.0,
+            "筛选表信息": 553.2,
+            "添加上下文信息": 2.7,
+            "生成SQL": 872.4,
+            "验证SQL语句": 7.0,
+            "执行SQL语句": 2.6
+          },
+          "stage_order": [
+            "抽取关键词",
+            "召回字段信息",
+            "召回指标信息",
+            "召回字段值",
+            "合并召回信息",
+            "筛选指标信息",
+            "筛选表信息",
+            "添加上下文信息",
+            "生成SQL",
+            "验证SQL语句",
+            "执行SQL语句"
+          ],
+          "tokens": {
+            "llm_calls": 6,
+            "input_tokens": 4110,
+            "output_tokens": 133,
+            "total_tokens": 4243
+          }
+        }
+      ]
+    }
+  ]
+}

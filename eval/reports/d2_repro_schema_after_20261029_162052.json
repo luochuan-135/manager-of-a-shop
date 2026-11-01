@@ -1,0 +1,217 @@
+{
+  "meta": {
+    "expect": "after",
+    "es_url": "http://localhost:9080",
+    "command": ".venv/Scripts/python.exe eval/repro_d2_schema.py --expect after",
+    "generated_at": "2026-10-29 16:20:52",
+    "duration_s": 3.93,
+    "holdout_run": false
+  },
+  "results": [
+    {
+      "id": "cl_over_1",
+      "question": "整体表现怎么样",
+      "mode": "模糊问句（default）：无指标词，历史无口径",
+      "behavior": "default",
+      "default_assumption": "销售额=SUM(order_amount)，时间=2025-01-01~2025-03-31",
+      "keywords": [
+        "整体",
+        "整体表现怎么样",
+        "表现"
+      ],
+      "retrieved_columns": [],
+      "retrieved_metrics": [],
+      "metric_infos": [],
+      "merge_table_infos": [],
+      "context_table_infos": [
+        {
+          "table": "fact_order",
+          "role": "fact",
+          "columns": [
+            "date_id",
+            "order_amount"
+          ]
+        }
+      ],
+      "schema_chars": 166,
+      "schema_token": 91,
+      "schema_text": "表: fact_order (fact) - 订单事实表，记录订单数量和金额等核心指标。\n  列: date_id:int:foreign_key 关联时间维度的外键。 | 别名:日期,下单日期 | 示例:-\n  列: order_amount:float:measure 订单金额。 | 别名:销售额,订单金额,收入 | 示例:-",
+      "sql": "SELECT SUM(order_amount) AS 销售额 FROM fact_order WHERE date_id BETWEEN 20250101 AND 20250331",
+      "executed_stage": true,
+      "graph_error": null,
+      "validation_error": null,
+      "exec_error": null,
+      "exec_error_schema": false,
+      "rows_count": 1,
+      "stage_order": [
+        "行为路由",
+        "维度值探测",
+        "抽取关键词",
+        "召回字段信息",
+        "召回指标信息",
+        "召回字段值",
+        "合并召回信息",
+        "筛选指标信息",
+        "筛选表信息",
+        "添加上下文信息",
+        "生成SQL",
+        "SQL输出守卫",
+        "取值绑定守卫",
+        "验证SQL语句",
+        "执行SQL语句"
+      ],
+      "schema_table_count": 1,
+      "fact_table_present": true,
+      "schema_has_fact_order": true,
+      "reasons": [],
+      "pass": true
+    },
+    {
+      "id": "cl_over_2",
+      "question": "最近生意如何",
+      "mode": "模糊问句（default）：口语化“生意”",
+      "behavior": "default",
+      "default_assumption": "销售额=SUM(order_amount)，时间=2025-01-01~2025-03-31",
+      "keywords": [
+        "最近生意如何",
+        "生意"
+      ],
+      "retrieved_columns": [],
+      "retrieved_metrics": [],
+      "metric_infos": [],
+      "merge_table_infos": [],
+      "context_table_infos": [
+        {
+          "table": "fact_order",
+          "role": "fact",
+          "columns": [
+            "date_id",
+            "order_amount"
+          ]
+        }
+      ],
+      "schema_chars": 166,
+      "schema_token": 91,
+      "schema_text": "表: fact_order (fact) - 订单事实表，记录订单数量和金额等核心指标。\n  列: date_id:int:foreign_key 关联时间维度的外键。 | 别名:日期,下单日期 | 示例:-\n  列: order_amount:float:measure 订单金额。 | 别名:销售额,订单金额,收入 | 示例:-",
+      "sql": "SELECT SUM(order_amount) AS 销售额 FROM fact_order WHERE date_id BETWEEN 20250101 AND 20250331",
+      "executed_stage": true,
+      "graph_error": null,
+      "validation_error": null,
+      "exec_error": null,
+      "exec_error_schema": false,
+      "rows_count": 1,
+      "stage_order": [
+        "行为路由",
+        "维度值探测",
+        "抽取关键词",
+        "召回字段信息",
+        "召回指标信息",
+        "召回字段值",
+        "合并召回信息",
+        "筛选指标信息",
+        "筛选表信息",
+        "添加上下文信息",
+        "生成SQL",
+        "SQL输出守卫",
+        "取值绑定守卫",
+        "验证SQL语句",
+        "执行SQL语句"
+      ],
+      "schema_table_count": 1,
+      "fact_table_present": true,
+      "schema_has_fact_order": true,
+      "reasons": [],
+      "pass": true
+    },
+    {
+      "id": "C5B004",
+      "question": "各品类卖得怎么样？",
+      "mode": "default：品类维度 + 销售额口径",
+      "behavior": "default",
+      "default_assumption": "销售额=SUM(order_amount)，时间=2025-01-01~2025-03-31",
+      "keywords": [
+        "品类",
+        "各品类卖得怎么样？"
+      ],
+      "retrieved_columns": [
+        {
+          "column": "category",
+          "table": "dim_product",
+          "role": "dimension"
+        },
+        {
+          "column": "brand",
+          "table": "dim_product",
+          "role": "dimension"
+        }
+      ],
+      "retrieved_metrics": [],
+      "metric_infos": [],
+      "merge_table_infos": [
+        {
+          "table": "dim_product",
+          "role": "dim",
+          "columns": [
+            "category",
+            "brand",
+            "product_id"
+          ]
+        }
+      ],
+      "context_table_infos": [
+        {
+          "table": "dim_product",
+          "role": "dim",
+          "columns": [
+            "category",
+            "brand",
+            "product_id"
+          ]
+        },
+        {
+          "table": "fact_order",
+          "role": "fact",
+          "columns": [
+            "date_id",
+            "product_id",
+            "order_amount"
+          ]
+        }
+      ],
+      "schema_chars": 510,
+      "schema_token": 281,
+      "schema_text": "表: dim_product (dim) - 商品维度表，描述商品的基本属性信息。\n  列: category:varchar(50):dimension 商品所属品类。 | 别名:商品类别,品类,分类 | 示例:手机数码,家用电器,鞋靴\n  列: brand:varchar(50):dimension 商品品牌名称。 | 别名:品牌,品牌名称 | 示例:苹果,三星,华为\n  列: product_id:varchar(20):primary_key 商品唯一标识。 | 别名:商品ID,产品ID | 示例:P001,P002,P003\n表: fact_order (fact) - 订单事实表，记录订单数量和金额等核心指标。\n  列: date_id:int:foreign_key 关联时间维度的外键。 | 别名:日期,下单日期 | 示例:-\n  列: product_id:varchar(20):foreign_key 关联商品维度的外键。 | 别名:商品ID,产品ID | 示例:-\n  列: order_amount:float:measure 订单金额。 | 别名:销售额,订单金额,收入 | 示例:-",
+      "sql": "SELECT dp.category, SUM(fo.order_amount) AS sales_amount FROM fact_order fo JOIN dim_product dp ON fo.product_id = dp.product_id WHERE fo.date_id BETWEEN 20250101 AND 20250331 GROUP BY dp.category ORDER BY sales_amount DESC",
+      "executed_stage": true,
+      "graph_error": null,
+      "validation_error": null,
+      "exec_error": null,
+      "exec_error_schema": false,
+      "rows_count": 6,
+      "stage_order": [
+        "行为路由",
+        "维度值探测",
+        "抽取关键词",
+        "召回字段信息",
+        "召回指标信息",
+        "召回字段值",
+        "合并召回信息",
+        "筛选指标信息",
+        "筛选表信息",
+        "添加上下文信息",
+        "生成SQL",
+        "SQL输出守卫",
+        "取值绑定守卫",
+        "验证SQL语句",
+        "执行SQL语句"
+      ],
+      "schema_table_count": 2,
+      "fact_table_present": true,
+      "schema_has_fact_order": true,
+      "reasons": [],
+      "pass": true
+    }
+  ],
+  "pass": 3,
+  "total": 3
+}

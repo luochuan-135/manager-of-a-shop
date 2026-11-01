@@ -1,0 +1,68 @@
+logging:
+  file:
+    enable: true
+    level: INFO
+    path: logs
+    rotation: "10 MB"
+    retention: "7 days"
+  console:
+    enable: true
+    level: INFO
+
+db_meta:
+  host: localhost
+  port: 3307
+  user: atguigu
+  password: REDACTED_DB_PASSWORD
+  database: meta
+
+db_dw:
+  host: localhost
+  port: 3307
+  user: atguigu
+  password: REDACTED_DB_PASSWORD
+  database: dw
+
+qdrant:
+  host: localhost
+  port: 6333
+  embedding_size: 1024
+
+embedding:
+  host: localhost
+  port: 8081
+  model: BAAI/bge-large-zh-v1.5
+
+
+es:
+  host: localhost
+  port: 9200
+  index_name: data_agent
+
+
+llm:
+  model_name: deepseek-chat
+  api_key: REDACTED_DEEPSEEK_API_KEY
+
+
+retrieval:
+  column_score_threshold: 0.7
+  column_limit: 5
+  # B4：指标召回阈值/上限配置化（原硬编码 0.6/5），便于回退与对照
+  metric_score_threshold: 0.6
+  metric_limit: 5
+
+
+generation:
+  schema_render_mode: compact
+  max_examples: 3
+
+
+ablation:
+  # B3 采纳：metric,keyword,filter_table（dev30 两轮 30/30，1 次 LLM 调用/题）
+  # 回放 B2 编排需将以下 5 项全部置 false，并加 --ablate 之外的 B2 CLI 覆盖
+  skip_metric_recall: true
+  skip_filter_metric: true
+  skip_keyword_extend: true
+  skip_filter_table: true
+  skip_value_recall: false

@@ -1,0 +1,26 @@
+{
+  "meta": {
+    "tag": "d2r2l_dev",
+    "generated_at": "2026-10-29 17:18:34",
+    "report": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\reports\\d2r2l_dev_20261029_171734.json",
+    "report_tag": "d2r2l_dev",
+    "report_split": "C5_dev",
+    "holdout_run": false,
+    "criteria": "answer：behavior=answer 且（SQL 为空 或 未执行）⇒ answer_empty_sql；default：behavior=default 且（SQL 为空 或 未执行）⇒ default_empty_sql，default 必须是 SQL 回答态；clarify/no_data/non_sql 的文本回答不受影响"
+  },
+  "counts": {
+    "turns_total": 63,
+    "answer_turns": 33,
+    "answer_empty_sql": 0,
+    "answer_empty_ratio": 0.0,
+    "default_turns": 8,
+    "default_empty_sql": 0,
+    "default_empty_ratio": 0.0,
+    "default_no_sql": 0,
+    "other_expected_turns": 22
+  },
+  "answer_empty_items": [],
+  "default_empty_items": [],
+  "default_no_sql_items": [],
+  "not_modified_runner": true
+}

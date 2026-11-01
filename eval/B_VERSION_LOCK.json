@@ -1,0 +1,110 @@
+{
+  "version": "B5",
+  "stage": "B",
+  "created_at": "2026-10-28 20:55:04",
+  "project_root": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent",
+  "dataset": {
+    "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\dataset\\nl2sql_dev_50.jsonl",
+    "sha256": "6118835cefe4b962ffc70e47cd1af6a6fe209de2b52172bcdfb06ed38724e871",
+    "count": 50
+  },
+  "split": {
+    "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\split_dev30_holdout20.json",
+    "sha256": "c04d47f4e06a594c614a30fc590a03724e78cd395048eadb71fbc50f2763f3d6",
+    "dev": "30",
+    "holdout": "20"
+  },
+  "reports": {
+    "b4_final": {
+      "json_path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\reports\\b4_final_20261028_204432.json",
+      "json_sha256": "6fc40b2cfff36e675c791c6c8baf489a90aa355267624291dc8b9fbe2d2d2052",
+      "md_path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\reports\\b4_final_20261028_204432.md",
+      "md_sha256": "07bdb1008414da2869a8dc10f931aade0db26d70948b6028e01a6ac1f426e490",
+      "split": "dev30",
+      "rounds": 2,
+      "ea": 1.0,
+      "token_per_query": 1063.7,
+      "schema_token": 483.5,
+      "p99_ms": 2068.7,
+      "llm_calls_mean": 1.0
+    },
+    "b5_holdout": {
+      "json_path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\reports\\b5_holdout_20261028_205316.json",
+      "json_sha256": "650c66f1cbae07e03a7d9f7a83fb916b7f0583d7d7ccaadb09c51f2391f49b46",
+      "md_path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\reports\\b5_holdout_20261028_205316.md",
+      "md_sha256": "df6d7682205e059161847c37b650af6dc597f13dda7184f663d4c3b767e6b391",
+      "split": "holdout20",
+      "rounds": 1,
+      "selected_count": 20,
+      "ea": 0.95,
+      "failure_type": {
+        "success": 19,
+        "result_mismatch": 1
+      },
+      "failed_ids": [
+        "Q022"
+      ],
+      "token_per_query": 1133.8,
+      "generate_sql_input": 1025.9,
+      "schema_token": 478.7,
+      "p50_ms": 1579.4,
+      "p95_ms": 2071.8,
+      "p99_ms": 2187.32,
+      "llm_calls_mean": 1.05
+    },
+    "b5_report_doc": {
+      "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\4_eval\\B5_Holdout验收报告.md"
+    },
+    "protocol": {
+      "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\HOLDOUT_PROTOCOL.md",
+      "sha256": "96488e4b9ab048e1394612ad74ef63ae418dc166bb5fb4256cf87028a247b452",
+      "written_before_run": true,
+      "written_at": "2026-10-28 20:51:55"
+    }
+  },
+  "prompts": [
+    {
+      "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\prompts\\generate_sql.prompt",
+      "sha256": "2b03336a90e60c1aff249690df2523222a31ced2897304e2c8258441edf51a8b"
+    },
+    {
+      "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\prompts\\correct_sql.prompt",
+      "sha256": "deacc195d04fcb1ccccf8c6bb8c8c0964eb82827d6c0f1200092e8c0c02019b4"
+    },
+    {
+      "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\prompts\\filter_table_info.prompt",
+      "sha256": "f338f83ce6cb950f90ecc9e2b489b9d4958a5a897361b8bafeef6b3da699cd6b1"
+    },
+    {
+      "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\prompts\\repair_sql_columns.prompt",
+      "sha256": "1492390fcdef335ecafac7ea83db0cc874c7d86f35d6c97bb1d4c0606b39ff0d"
+    }
+  ],
+  "config": {
+    "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\conf\\app_config.yaml",
+    "sha256": "49e186d9f817a01eac830addbb91b605943e84dfdd5acc6525eb88d12677ee7b"
+  },
+  "effective_config": {
+    "generation": {
+      "schema_render_mode": "compact",
+      "max_examples": 3
+    },
+    "retrieval": {
+      "column_score_threshold": 0.7,
+      "column_limit": 5,
+      "metric_score_threshold": 0.6,
+      "metric_limit": 5
+    },
+    "ablation": {
+      "skip_metric_recall": true,
+      "skip_filter_metric": true,
+      "skip_keyword_extend": true,
+      "skip_filter_table": true,
+      "skip_value_recall": false
+    }
+  },
+  "holdout_run": true,
+  "allow_holdout": true,
+  "holdout_runs_total": 1,
+  "note": "C 阶段扩题前冻结此版本；holdout 结果不得用于回改"
+}

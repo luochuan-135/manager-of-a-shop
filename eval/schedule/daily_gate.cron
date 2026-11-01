@@ -1,0 +1,18 @@
+# Text2SQL 每日门禁 —— crontab 参考（Linux / WSL）
+#
+# 说明：
+#   1. 本仓库的运行环境是 Windows 11（Task Scheduler 为主），此文件只作 Linux 侧参考；
+#   2. 幂等由包装脚本保证：同日已有记录 → 跳过；台账满 3 天 → 跳过；
+#   3. 日志同时由脚本内部写入 eval/reports/schedule/daily_gate_<yyyyMMdd>.log，
+#      这里的重定向只兜底捕获 crontab 层面的异常输出；
+#   4. 退出码：0 = 正常/跳过；1 = 门禁判红；2 = 包装脚本异常。
+#
+# 安装：
+#   crontab -e
+#   # 粘贴下面一行（按实际仓库路径修改 WORKDIR），保存后 crontab -l 核对
+#
+# crontab 行（每天 10:00 本地时间执行一次）：
+0 10 * * * cd /path/to/data-agent/data-agent && ./eval/schedule/run_daily_gate.sh >> ./eval/reports/schedule/daily_gate_$(date +\%Y\%m\%d).log 2>&1
+
+# 若要临时改成每天 09:30，只需把开头的 "0 10" 改成 "30 9"。
+# 注意：cron 里的 % 必须转义为 \%，否则会被当成换行分隔符。

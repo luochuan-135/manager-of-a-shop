@@ -1,0 +1,222 @@
+{
+  "version": "C5-0",
+  "stage": "C5",
+  "created_at": "2026-10-29 11:00:00",
+  "project_root": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent",
+  "dataset": {
+    "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\dataset\\nl2sql_C5.jsonl",
+    "sha256": "80f937d7c136fb6a2a9bfedb3749a595b7d27bcfe8ce45d43460dcb61432b30c",
+    "count": 90,
+    "regression": 30,
+    "new": 60,
+    "case_type": {
+      "regression": 30,
+      "default": 15,
+      "clarify": 15,
+      "no_data": 15,
+      "non_sql": 15
+    },
+    "multi_turn": 6
+  },
+  "split": {
+    "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\split_C5_dev_holdout.json",
+    "sha256": "075573fd0c7b3b7e5523b308a0052c7d9e96f3ec59285be030085a3da9f30514",
+    "sha256_record_path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\split_C5_dev_holdout.sha256",
+    "sha256_record": "9b7ea7afb580dd7974a945d9b4e2d04906bfd639fa20cea820de466b833386d8",
+    "name": "C5_dev60_holdout30",
+    "seed": 20261029,
+    "dev": "C5_dev60(60=30Q_regression+30C5B)",
+    "holdout": "C5_holdout30(30 C5B only)",
+    "dev_case_type": {
+      "regression": 30,
+      "default": 8,
+      "clarify": 8,
+      "no_data": 7,
+      "non_sql": 7
+    },
+    "holdout_case_type": {
+      "regression": 0,
+      "default": 7,
+      "clarify": 7,
+      "no_data": 8,
+      "non_sql": 8
+    },
+    "dev_multi_turn": 3,
+    "holdout_multi_turn": 3
+  },
+  "reviews": {
+    "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\C5_review_round1.md",
+    "sha256": "db7910a7137e6792100ec007e1571c7572c09e84176531f7216755837739139b",
+    "reviewed_count": 12,
+    "reviewed_case_types": {
+      "default": 3,
+      "clarify": 3,
+      "no_data": 3,
+      "non_sql": 3
+    },
+    "reviewer": "AI（Trae）"
+  },
+  "protocol": {
+    "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\C5_HOLDOUT_PROTOCOL.md",
+    "sha256": "b4579807e7e86dc1c4d02d3a73dddba4a59b524f58f953a7b98aec0ec6ed3244",
+    "sha256_at_freeze_before_backfill": "1a5262d6fd9092e7bcbaad75fdfe7b04cb08aa7d6ca234561702fe9dd5157e23",
+    "written_before_run": true,
+    "note": "C5-3 运行前按协议 §4 回填 C5 dev60 实测锚点（只填数据），哈希随更新；一次性声明/题号/命令未改"
+  },
+  "prompts": {
+    "generate_sql": {
+      "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\prompts\\generate_sql.prompt",
+      "sha256": "56f4c198fcc93a43092e2a881ed2a3494e6e332c8c2cc1a17273c059fcf8062a",
+      "status": "C5-0 记录现值；C5-1 增加 behavior_context 后更新版本锁"
+    },
+    "behavior_router": {
+      "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\prompts\\behavior_router.prompt",
+      "sha256": "43c88063763e1afc087247cbd648ed4a0275a3a2780300dc7c1286c82fc2a687",
+      "status": "C5-1 已创建；C5-3 后回填"
+    }
+  },
+  "config": {
+    "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\conf\\app_config.yaml",
+    "sha256": "49e186d9f817a01eac830addbb91b605943e84dfdd5acc6525eb88d12677ee7b",
+    "b5_lock_config_sha256_match": true,
+    "changed_since_b5": false
+  },
+  "eval_code": [
+    {
+      "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\validate_dataset_C5.py",
+      "sha256": "de6a310cd6494bdd8098f22f42522a82d55228cde04dc1c9c8b9bb30a8c60a2a"
+    },
+    {
+      "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\make_C5_split.py",
+      "sha256": "29bfd4ba44c7023f1f466745ed32527bf19253b50cbb9749f34aeecdbbfce81d"
+    },
+    {
+      "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\check_C5_does_not_touch_C4.py",
+      "sha256": "f5daa2f31468569aea2fc9fdf259a6318931e63753f42eb76e848cdeac8982ab"
+    },
+    {
+      "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\c_schema.py",
+      "sha256": "6bad869bbac21ba7aec5f822c596947321e56210cc5b06e2311f75a521cff829",
+      "note": "C 阶段冻结的等价口径工具，C5 未修改"
+    },
+    {
+      "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\validate_dataset.py",
+      "sha256": "38eaf7f57d569ddae973575bc908a55eeaf9655db4eb731dd8459e282734639d",
+      "note": "复用 check_sql_text / compare_snapshot / load_dataset，未修改"
+    },
+    {
+      "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\run_eval_C5.py",
+      "sha256": "3c6e46f4c00736faee6ca72a15aec95d85645a499a8c4c4816ab1a143e91ff35",
+      "status": "C5-2 已创建；C5-3 后回填"
+    }
+  ],
+  "validation": {
+    "command": ".venv\\Scripts\\python.exe eval\\validate_dataset_C5.py",
+    "result": "PASS",
+    "total": 90,
+    "regression": 30,
+    "default": 15,
+    "clarify": 15,
+    "no_data": 15,
+    "non_sql": 15,
+    "gold_exec_and_snapshot": "PASS",
+    "no_data_value_probe_absent": "PASS",
+    "forbidden_ids": "PASS（B5 holdout20 / C4 holdout40 动态读取）"
+  },
+  "isolation": {
+    "command": ".venv\\Scripts\\python.exe eval\\check_C5_does_not_touch_C4.py",
+    "result": "PASS",
+    "holdout_all_c5b": true,
+    "holdout_contains_q_ids": [],
+    "c4_b5_id_reference": "未发现"
+  },
+  "frozen_references": {
+    "c_version_lock": {
+      "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\C_VERSION_LOCK.json",
+      "sha256": "865b0f4d38597b994716ed37af0572cc01efb82dc54e84133e9f21f99036ca17"
+    },
+    "b_version_lock": {
+      "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\B_VERSION_LOCK.json",
+      "sha256": "6d1fb0cda95ad854f14daf3a2feda083a0c0d0d2c6afdd10ee63a0dbb94462d1"
+    },
+    "c4_holdout_consumed": true,
+    "b5_holdout_consumed": true
+  },
+  "holdout": {
+    "split": "C5_holdout30",
+    "selected_count": 30,
+    "holdout_run": true,
+    "allow_holdout": true,
+    "started_at": "2026-10-29 11:41:16",
+    "finished_at": "2026-10-29 11:41:38",
+    "duration_s": 22.14,
+    "command": ".venv\\Scripts\\python.exe eval\\run_eval_C5.py --split C5_holdout30 --allow-holdout --tag c5_holdout",
+    "json": {
+      "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\reports\\c5_holdout_20261029_114138.json",
+      "sha256": "5e163f79d7947adb641aef4c19ad2055b23b07c73e143ebc24cb74adaec8979d"
+    },
+    "md": {
+      "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\reports\\c5_holdout_20261029_114138.md",
+      "sha256": "728b1cc9c488b535b94a559af0dd0ec8baaaaa6b0eb13cb75fea8b49facb9eba"
+    },
+    "summary_report": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\4_eval\\C5_Holdout验收报告.md",
+    "dataset_sha256": "80f937d7c136fb6a2a9bfedb3749a595b7d27bcfe8ce45d43460dcb61432b30c",
+    "split_sha256": "075573fd0c7b3b7e5523b308a0052c7d9e96f3ec59285be030085a3da9f30514",
+    "decision": "暂停（只读归因），本轮不进入 D；数值口径命中“缩小范围进 D”，被“新 Failure Type”否决项覆盖"
+  },
+  "c5_holdout_run": true,
+  "c5_dev_run": true,
+  "c5_holdout_runs_total": 1,
+  "note": "C5 行为层；C4/B5 只读。C5-2 已跑 dev60（c5_dev_20261029_113812）；C5-3 已跑 holdout30 一次（c5_holdout_20261029_114138）。运行前后未修改 app/、conf/、prompts/、C5 数据集/split、C4/B5 冻结文件；除 holdout 报告与协议回填外未新增变更。",
+  "behavior_code": [
+    {
+      "path": "e:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\app\\agent\\nodes\\behavior_router.py",
+      "sha256": "41c68871fb2166b9438c397fdad4e47183ba0dbf0cc2bba387220edbe85930ca"
+    },
+    {
+      "path": "e:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\app\\agent\\nodes\\no_data_check.py",
+      "sha256": "4e2213815a31b24fe136adc90afe7cb744d89d8874178c59946d712ccdd10038"
+    },
+    {
+      "path": "e:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\app\\agent\\nodes\\sql_output_guard.py",
+      "sha256": "1801a8f8a6681756491696a50ade472c5fe13dc823f8bdda7a390fa400d63742"
+    },
+    {
+      "path": "e:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\app\\agent\\nodes\\generate_sql.py",
+      "sha256": "a8ac0549fb7d298f9eac3ec07854ff3bc603527ad690b6ed8ff6e82816755697"
+    },
+    {
+      "path": "e:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\app\\agent\\graph.py",
+      "sha256": "2b250c7571dc072f701a5f1bdd77bc14fb7b82baf96f5f49065e8b1a689f61ea"
+    },
+    {
+      "path": "e:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\app\\agent\\state.py",
+      "sha256": "69b6561cf3ecbc232b370f6dd700432b1daae2f0b822a37fe759b0a8faf90aa0"
+    }
+  ],
+  "dev": {
+    "split": "C5_dev",
+    "selected_count": 60,
+    "dev_run": true,
+    "holdout_run": false,
+    "json": {
+      "path": "e:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\reports\\c5_dev_20261029_113812.json",
+      "sha256": "79b7ed6e4b7372249f77a34b1a7505d2c18290ff951dc73351853d3a6e8461a3"
+    },
+    "md": {
+      "path": "e:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\reports\\c5_dev_20261029_113812.md",
+      "sha256": "ca8c34dbc6a1cf0992d6a5ccb6ced0a1765ef95ee71dc28852d6b89d02e34cf0"
+    },
+    "summary_report": "e:\\Project\\ai_product\\xiangmu2zu\\4_eval\\C5_dev报告.md",
+    "strict_ea": 0.95,
+    "semantic_ea": 0.95,
+    "behavior_round": 0.9683,
+    "behavior_final": 0.9667,
+    "default": 0.75,
+    "clarify": 1.0,
+    "no_data": 1.0,
+    "non_sql": 1.0,
+    "exec_errors": 1,
+    "violation_executions": 0
+  }
+}

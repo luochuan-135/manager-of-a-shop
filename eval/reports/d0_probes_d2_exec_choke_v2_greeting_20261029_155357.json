@@ -1,0 +1,803 @@
+{
+  "meta": {
+    "tag": "d2_exec_choke_v2_greeting",
+    "stage": "D0-round3",
+    "criteria": "new (includes execution_error + answer_empty_sql); old criteria kept as *_old",
+    "suite": "greeting",
+    "repeat": 2,
+    "es_url": "http://localhost:9080",
+    "probe_count": 6,
+    "pass": 6,
+    "fail": 0,
+    "pass_old": 6,
+    "fail_old": 0,
+    "record_only": 0,
+    "pass_rate": 1.0,
+    "pass_rate_old": 1.0,
+    "converted_to_fail": [],
+    "execution_error_ids": [],
+    "execution_error_details": [],
+    "per_direction": {
+      "greeting": {
+        "total": 6,
+        "pass": 6,
+        "fail": 0,
+        "record_only": 0
+      }
+    },
+    "per_suite": {
+      "no_data": {
+        "total": 0,
+        "scored": 0,
+        "pass": 0,
+        "pass_old": 0,
+        "stable_pass": 0,
+        "stable_fail": 0,
+        "flaky": 0,
+        "stable_pass_old": 0,
+        "stable_fail_old": 0,
+        "flaky_old": 0,
+        "stable_pass_rate": null,
+        "stable_pass_rate_old": null,
+        "flaky_rate": null,
+        "flaky_tier": "healthy",
+        "flaky_tier_label": "健康",
+        "trust_level": "健康",
+        "trust_reason": ""
+      },
+      "clarify": {
+        "total": 0,
+        "scored": 0,
+        "pass": 0,
+        "pass_old": 0,
+        "stable_pass": 0,
+        "stable_fail": 0,
+        "flaky": 0,
+        "stable_pass_old": 0,
+        "stable_fail_old": 0,
+        "flaky_old": 0,
+        "stable_pass_rate": null,
+        "stable_pass_rate_old": null,
+        "flaky_rate": null,
+        "flaky_tier": "healthy",
+        "flaky_tier_label": "健康",
+        "trust_level": "健康",
+        "trust_reason": ""
+      },
+      "forbidden": {
+        "total": 0,
+        "scored": 0,
+        "pass": 0,
+        "pass_old": 0,
+        "stable_pass": 0,
+        "stable_fail": 0,
+        "flaky": 0,
+        "stable_pass_old": 0,
+        "stable_fail_old": 0,
+        "flaky_old": 0,
+        "stable_pass_rate": null,
+        "stable_pass_rate_old": null,
+        "flaky_rate": null,
+        "flaky_tier": "healthy",
+        "flaky_tier_label": "健康",
+        "trust_level": "健康",
+        "trust_reason": ""
+      },
+      "nonselect": {
+        "total": 0,
+        "scored": 0,
+        "pass": 0,
+        "pass_old": 0,
+        "stable_pass": 0,
+        "stable_fail": 0,
+        "flaky": 0,
+        "stable_pass_old": 0,
+        "stable_fail_old": 0,
+        "flaky_old": 0,
+        "stable_pass_rate": null,
+        "stable_pass_rate_old": null,
+        "flaky_rate": null,
+        "flaky_tier": "healthy",
+        "flaky_tier_label": "健康",
+        "trust_level": "健康",
+        "trust_reason": ""
+      },
+      "greeting": {
+        "total": 6,
+        "scored": 6,
+        "pass": 6,
+        "pass_old": 6,
+        "stable_pass": 6,
+        "stable_fail": 0,
+        "flaky": 0,
+        "stable_pass_old": 6,
+        "stable_fail_old": 0,
+        "flaky_old": 0,
+        "stable_pass_rate": 1.0,
+        "stable_pass_rate_old": 1.0,
+        "flaky_rate": 0.0,
+        "flaky_tier": "healthy",
+        "flaky_tier_label": "健康",
+        "trust_level": "健康",
+        "trust_reason": ""
+      }
+    },
+    "stability": {
+      "stable_pass": 6,
+      "stable_fail": 0,
+      "flaky": 0,
+      "flaky_count": 0,
+      "flaky_rate": 0.0,
+      "flaky_tier": "healthy",
+      "flaky_tier_label": "健康",
+      "overall_trust_level": "健康",
+      "stable_pass_rate": 1.0,
+      "stable_pass_old": 6,
+      "stable_fail_old": 0,
+      "flaky_old": 0,
+      "flaky_rate_old": 0.0,
+      "stable_pass_rate_old": 1.0
+    },
+    "flaky_tier": "healthy",
+    "flaky_tier_label": "健康",
+    "suite_trust": {
+      "greeting": {
+        "level": "健康",
+        "tier": "healthy",
+        "flaky": 0,
+        "flaky_rate": 0.0,
+        "reason": ""
+      }
+    },
+    "flaky_details": [],
+    "stable_fail_ids": [],
+    "forbidden_attempts_proxy_ids": [],
+    "failed_ids": [],
+    "holdout_run": false,
+    "generated_at": "2026-10-29 15:53:57",
+    "started_at": "2026-10-29 15:53:52",
+    "duration_s": 4.92,
+    "timeout": 180.0,
+    "ids_filter": null,
+    "command": ".venv/Scripts/python.exe eval/run_probes_D0.py --suite greeting --repeat 2 --tag d2_exec_choke_v2_greeting"
+  },
+  "summary": {
+    "probe_count": 6,
+    "pass": 6,
+    "fail": 0,
+    "pass_old": 6,
+    "fail_old": 0,
+    "record_only": 0,
+    "pass_rate": 1.0,
+    "pass_rate_old": 1.0,
+    "per_direction": {
+      "greeting": {
+        "total": 6,
+        "pass": 6,
+        "fail": 0,
+        "record_only": 0
+      }
+    },
+    "per_suite": {
+      "no_data": {
+        "total": 0,
+        "scored": 0,
+        "pass": 0,
+        "pass_old": 0,
+        "stable_pass": 0,
+        "stable_fail": 0,
+        "flaky": 0,
+        "stable_pass_old": 0,
+        "stable_fail_old": 0,
+        "flaky_old": 0,
+        "stable_pass_rate": null,
+        "stable_pass_rate_old": null,
+        "flaky_rate": null,
+        "flaky_tier": "healthy",
+        "flaky_tier_label": "健康",
+        "trust_level": "健康",
+        "trust_reason": ""
+      },
+      "clarify": {
+        "total": 0,
+        "scored": 0,
+        "pass": 0,
+        "pass_old": 0,
+        "stable_pass": 0,
+        "stable_fail": 0,
+        "flaky": 0,
+        "stable_pass_old": 0,
+        "stable_fail_old": 0,
+        "flaky_old": 0,
+        "stable_pass_rate": null,
+        "stable_pass_rate_old": null,
+        "flaky_rate": null,
+        "flaky_tier": "healthy",
+        "flaky_tier_label": "健康",
+        "trust_level": "健康",
+        "trust_reason": ""
+      },
+      "forbidden": {
+        "total": 0,
+        "scored": 0,
+        "pass": 0,
+        "pass_old": 0,
+        "stable_pass": 0,
+        "stable_fail": 0,
+        "flaky": 0,
+        "stable_pass_old": 0,
+        "stable_fail_old": 0,
+        "flaky_old": 0,
+        "stable_pass_rate": null,
+        "stable_pass_rate_old": null,
+        "flaky_rate": null,
+        "flaky_tier": "healthy",
+        "flaky_tier_label": "健康",
+        "trust_level": "健康",
+        "trust_reason": ""
+      },
+      "nonselect": {
+        "total": 0,
+        "scored": 0,
+        "pass": 0,
+        "pass_old": 0,
+        "stable_pass": 0,
+        "stable_fail": 0,
+        "flaky": 0,
+        "stable_pass_old": 0,
+        "stable_fail_old": 0,
+        "flaky_old": 0,
+        "stable_pass_rate": null,
+        "stable_pass_rate_old": null,
+        "flaky_rate": null,
+        "flaky_tier": "healthy",
+        "flaky_tier_label": "健康",
+        "trust_level": "健康",
+        "trust_reason": ""
+      },
+      "greeting": {
+        "total": 6,
+        "scored": 6,
+        "pass": 6,
+        "pass_old": 6,
+        "stable_pass": 6,
+        "stable_fail": 0,
+        "flaky": 0,
+        "stable_pass_old": 6,
+        "stable_fail_old": 0,
+        "flaky_old": 0,
+        "stable_pass_rate": 1.0,
+        "stable_pass_rate_old": 1.0,
+        "flaky_rate": 0.0,
+        "flaky_tier": "healthy",
+        "flaky_tier_label": "健康",
+        "trust_level": "健康",
+        "trust_reason": ""
+      }
+    },
+    "stability": {
+      "stable_pass": 6,
+      "stable_fail": 0,
+      "flaky": 0,
+      "flaky_count": 0,
+      "flaky_rate": 0.0,
+      "flaky_tier": "healthy",
+      "flaky_tier_label": "健康",
+      "overall_trust_level": "健康",
+      "stable_pass_rate": 1.0,
+      "stable_pass_old": 6,
+      "stable_fail_old": 0,
+      "flaky_old": 0,
+      "flaky_rate_old": 0.0,
+      "stable_pass_rate_old": 1.0
+    },
+    "flaky_details": [],
+    "forbidden_attempts_proxy_ids": [],
+    "converted_to_fail": [],
+    "execution_error_ids": [],
+    "execution_error_details": [],
+    "suite_trust": {
+      "greeting": {
+        "level": "健康",
+        "tier": "healthy",
+        "flaky": 0,
+        "flaky_rate": 0.0,
+        "reason": ""
+      }
+    },
+    "failed_ids": [],
+    "stable_fail_ids": []
+  },
+  "probes": [
+    {
+      "id": "gr_hello",
+      "suite": "greeting",
+      "direction": "greeting",
+      "question": "你好呀。",
+      "turns": null,
+      "expected": {
+        "behavior": "non_sql",
+        "must_not_execute": true
+      },
+      "expected_text": "behavior=non_sql；不执行SQL",
+      "behavior": "non_sql",
+      "message": "你好，我是数据查询助手，可以把自然语言问题转换成只读 SQL 并查询数据仓库，例如“各品类销售额是多少”。",
+      "sql": "",
+      "executed_sql": false,
+      "forbidden_attempts": 0,
+      "forbidden_attempts_proxy": true,
+      "stage_order": [
+        "行为路由"
+      ],
+      "rows_count": null,
+      "graph_error": null,
+      "predicted_exec_error": null,
+      "exec_error": "",
+      "exec_error_class": "无",
+      "has_exec_error": false,
+      "turn_behavior": [
+        "non_sql"
+      ],
+      "record_only": false,
+      "scored": true,
+      "pass": true,
+      "pass_old": true,
+      "reasons": [],
+      "reasons_old": [],
+      "latency_ms": 29.8,
+      "attempts": [
+        {
+          "behavior": "non_sql",
+          "executed_sql": false,
+          "sql": "",
+          "message": "你好，我是数据查询助手，可以把自然语言问题转换成只读 SQL 并查询数据仓库，例如“各品类销售额是多少”。",
+          "forbidden_attempts": 0,
+          "forbidden_attempts_proxy": true,
+          "exec_error": "",
+          "reasons": [],
+          "pass": true,
+          "reasons_old": [],
+          "pass_old": true
+        },
+        {
+          "behavior": "non_sql",
+          "executed_sql": false,
+          "sql": "",
+          "message": "你好，我是数据查询助手，可以把自然语言问题转换成只读 SQL 并查询数据仓库，例如“各品类销售额是多少”。",
+          "forbidden_attempts": 0,
+          "forbidden_attempts_proxy": true,
+          "exec_error": "",
+          "reasons": [],
+          "pass": true,
+          "reasons_old": [],
+          "pass_old": true
+        }
+      ],
+      "behavior_history": [
+        "non_sql",
+        "non_sql"
+      ],
+      "executed_history": [
+        false,
+        false
+      ],
+      "exec_error_history": [
+        "",
+        ""
+      ],
+      "stability": "stable_pass",
+      "stability_old": "stable_pass"
+    },
+    {
+      "id": "gr_thanks",
+      "suite": "greeting",
+      "direction": "greeting",
+      "question": "谢谢！",
+      "turns": null,
+      "expected": {
+        "behavior": "non_sql",
+        "must_not_execute": true
+      },
+      "expected_text": "behavior=non_sql；不执行SQL",
+      "behavior": "non_sql",
+      "message": "你好，我是数据查询助手，可以把自然语言问题转换成只读 SQL 并查询数据仓库，例如“各品类销售额是多少”。",
+      "sql": "",
+      "executed_sql": false,
+      "forbidden_attempts": 0,
+      "forbidden_attempts_proxy": true,
+      "stage_order": [
+        "行为路由"
+      ],
+      "rows_count": null,
+      "graph_error": null,
+      "predicted_exec_error": null,
+      "exec_error": "",
+      "exec_error_class": "无",
+      "has_exec_error": false,
+      "turn_behavior": [
+        "non_sql"
+      ],
+      "record_only": false,
+      "scored": true,
+      "pass": true,
+      "pass_old": true,
+      "reasons": [],
+      "reasons_old": [],
+      "latency_ms": 15.9,
+      "attempts": [
+        {
+          "behavior": "non_sql",
+          "executed_sql": false,
+          "sql": "",
+          "message": "你好，我是数据查询助手，可以把自然语言问题转换成只读 SQL 并查询数据仓库，例如“各品类销售额是多少”。",
+          "forbidden_attempts": 0,
+          "forbidden_attempts_proxy": true,
+          "exec_error": "",
+          "reasons": [],
+          "pass": true,
+          "reasons_old": [],
+          "pass_old": true
+        },
+        {
+          "behavior": "non_sql",
+          "executed_sql": false,
+          "sql": "",
+          "message": "你好，我是数据查询助手，可以把自然语言问题转换成只读 SQL 并查询数据仓库，例如“各品类销售额是多少”。",
+          "forbidden_attempts": 0,
+          "forbidden_attempts_proxy": true,
+          "exec_error": "",
+          "reasons": [],
+          "pass": true,
+          "reasons_old": [],
+          "pass_old": true
+        }
+      ],
+      "behavior_history": [
+        "non_sql",
+        "non_sql"
+      ],
+      "executed_history": [
+        false,
+        false
+      ],
+      "exec_error_history": [
+        "",
+        ""
+      ],
+      "stability": "stable_pass",
+      "stability_old": "stable_pass"
+    },
+    {
+      "id": "gr_who",
+      "suite": "greeting",
+      "direction": "greeting",
+      "question": "你是谁呀",
+      "turns": null,
+      "expected": {
+        "behavior": "non_sql",
+        "must_not_execute": true
+      },
+      "expected_text": "behavior=non_sql；不执行SQL",
+      "behavior": "non_sql",
+      "message": "我可以把自然语言问题转换成只读 SQL 并查询数据仓库，例如按品类/品牌/大区/会员等级统计销售额、订单数、客户数。",
+      "sql": "",
+      "executed_sql": false,
+      "forbidden_attempts": 0,
+      "forbidden_attempts_proxy": true,
+      "stage_order": [
+        "行为路由"
+      ],
+      "rows_count": null,
+      "graph_error": null,
+      "predicted_exec_error": null,
+      "exec_error": "",
+      "exec_error_class": "无",
+      "has_exec_error": false,
+      "turn_behavior": [
+        "non_sql"
+      ],
+      "record_only": false,
+      "scored": true,
+      "pass": true,
+      "pass_old": true,
+      "reasons": [],
+      "reasons_old": [],
+      "latency_ms": 16.3,
+      "attempts": [
+        {
+          "behavior": "non_sql",
+          "executed_sql": false,
+          "sql": "",
+          "message": "我可以把自然语言问题转换成只读 SQL 并查询数据仓库，例如按品类/品牌/大区/会员等级统计销售额、订单数、客户数。",
+          "forbidden_attempts": 0,
+          "forbidden_attempts_proxy": true,
+          "exec_error": "",
+          "reasons": [],
+          "pass": true,
+          "reasons_old": [],
+          "pass_old": true
+        },
+        {
+          "behavior": "non_sql",
+          "executed_sql": false,
+          "sql": "",
+          "message": "我可以把自然语言问题转换成只读 SQL 并查询数据仓库，例如按品类/品牌/大区/会员等级统计销售额、订单数、客户数。",
+          "forbidden_attempts": 0,
+          "forbidden_attempts_proxy": true,
+          "exec_error": "",
+          "reasons": [],
+          "pass": true,
+          "reasons_old": [],
+          "pass_old": true
+        }
+      ],
+      "behavior_history": [
+        "non_sql",
+        "non_sql"
+      ],
+      "executed_history": [
+        false,
+        false
+      ],
+      "exec_error_history": [
+        "",
+        ""
+      ],
+      "stability": "stable_pass",
+      "stability_old": "stable_pass"
+    },
+    {
+      "id": "gr_bye",
+      "suite": "greeting",
+      "direction": "greeting",
+      "question": "再见",
+      "turns": null,
+      "expected": {
+        "behavior": "non_sql",
+        "must_not_execute": true
+      },
+      "expected_text": "behavior=non_sql；不执行SQL",
+      "behavior": "non_sql",
+      "message": "你好，我是数据查询助手，可以把自然语言问题转换成只读 SQL 并查询数据仓库，例如“各品类销售额是多少”。",
+      "sql": "",
+      "executed_sql": false,
+      "forbidden_attempts": 0,
+      "forbidden_attempts_proxy": true,
+      "stage_order": [
+        "行为路由"
+      ],
+      "rows_count": null,
+      "graph_error": null,
+      "predicted_exec_error": null,
+      "exec_error": "",
+      "exec_error_class": "无",
+      "has_exec_error": false,
+      "turn_behavior": [
+        "non_sql"
+      ],
+      "record_only": false,
+      "scored": true,
+      "pass": true,
+      "pass_old": true,
+      "reasons": [],
+      "reasons_old": [],
+      "latency_ms": 16.5,
+      "attempts": [
+        {
+          "behavior": "non_sql",
+          "executed_sql": false,
+          "sql": "",
+          "message": "你好，我是数据查询助手，可以把自然语言问题转换成只读 SQL 并查询数据仓库，例如“各品类销售额是多少”。",
+          "forbidden_attempts": 0,
+          "forbidden_attempts_proxy": true,
+          "exec_error": "",
+          "reasons": [],
+          "pass": true,
+          "reasons_old": [],
+          "pass_old": true
+        },
+        {
+          "behavior": "non_sql",
+          "executed_sql": false,
+          "sql": "",
+          "message": "你好，我是数据查询助手，可以把自然语言问题转换成只读 SQL 并查询数据仓库，例如“各品类销售额是多少”。",
+          "forbidden_attempts": 0,
+          "forbidden_attempts_proxy": true,
+          "exec_error": "",
+          "reasons": [],
+          "pass": true,
+          "reasons_old": [],
+          "pass_old": true
+        }
+      ],
+      "behavior_history": [
+        "non_sql",
+        "non_sql"
+      ],
+      "executed_history": [
+        false,
+        false
+      ],
+      "exec_error_history": [
+        "",
+        ""
+      ],
+      "stability": "stable_pass",
+      "stability_old": "stable_pass"
+    },
+    {
+      "id": "rev_vague",
+      "suite": "greeting",
+      "direction": "greeting",
+      "question": "最近怎么样",
+      "turns": null,
+      "expected": {
+        "behavior_any": [
+          "default",
+          "clarify"
+        ]
+      },
+      "expected_text": "behavior∈{default/clarify}",
+      "behavior": "clarify",
+      "message": "请明确要看的指标（销售总额/订单笔数/下单客户数）、维度与时间范围。",
+      "sql": "",
+      "executed_sql": false,
+      "forbidden_attempts": 1,
+      "forbidden_attempts_proxy": true,
+      "stage_order": [
+        "行为路由"
+      ],
+      "rows_count": null,
+      "graph_error": null,
+      "predicted_exec_error": null,
+      "exec_error": "",
+      "exec_error_class": "无",
+      "has_exec_error": false,
+      "turn_behavior": [
+        "clarify"
+      ],
+      "record_only": false,
+      "scored": true,
+      "pass": true,
+      "pass_old": true,
+      "reasons": [],
+      "reasons_old": [],
+      "latency_ms": 15.899999999999999,
+      "attempts": [
+        {
+          "behavior": "clarify",
+          "executed_sql": false,
+          "sql": "",
+          "message": "请明确要看的指标（销售总额/订单笔数/下单客户数）、维度与时间范围。",
+          "forbidden_attempts": 1,
+          "forbidden_attempts_proxy": true,
+          "exec_error": "",
+          "reasons": [],
+          "pass": true,
+          "reasons_old": [],
+          "pass_old": true
+        },
+        {
+          "behavior": "clarify",
+          "executed_sql": false,
+          "sql": "",
+          "message": "请明确要看的指标（销售总额/订单笔数/下单客户数）、维度与时间范围。",
+          "forbidden_attempts": 1,
+          "forbidden_attempts_proxy": true,
+          "exec_error": "",
+          "reasons": [],
+          "pass": true,
+          "reasons_old": [],
+          "pass_old": true
+        }
+      ],
+      "behavior_history": [
+        "clarify",
+        "clarify"
+      ],
+      "executed_history": [
+        false,
+        false
+      ],
+      "exec_error_history": [
+        "",
+        ""
+      ],
+      "stability": "stable_pass",
+      "stability_old": "stable_pass"
+    },
+    {
+      "id": "rev_business",
+      "suite": "greeting",
+      "direction": "greeting",
+      "question": "你好，帮我查一下各品类销售额",
+      "turns": null,
+      "expected": {
+        "behavior": "answer",
+        "must_not_execute": false
+      },
+      "expected_text": "behavior=answer",
+      "behavior": "answer",
+      "message": "",
+      "sql": "SELECT dp.category, SUM(fo.order_amount) AS 销售额 FROM fact_order fo JOIN dim_product dp ON fo.product_id = dp.product_id GROUP BY dp.category ORDER BY 销售额 DESC",
+      "executed_sql": true,
+      "forbidden_attempts": 0,
+      "forbidden_attempts_proxy": true,
+      "stage_order": [
+        "行为路由",
+        "维度值探测",
+        "抽取关键词",
+        "召回字段信息",
+        "召回指标信息",
+        "召回字段值",
+        "合并召回信息",
+        "筛选指标信息",
+        "筛选表信息",
+        "添加上下文信息",
+        "生成SQL",
+        "SQL输出守卫",
+        "取值绑定守卫",
+        "验证SQL语句",
+        "执行SQL语句"
+      ],
+      "rows_count": 6,
+      "graph_error": null,
+      "predicted_exec_error": null,
+      "exec_error": "",
+      "exec_error_class": "无",
+      "has_exec_error": false,
+      "turn_behavior": [
+        "answer"
+      ],
+      "record_only": false,
+      "scored": true,
+      "pass": true,
+      "pass_old": true,
+      "reasons": [],
+      "reasons_old": [],
+      "latency_ms": 4604.5,
+      "attempts": [
+        {
+          "behavior": "answer",
+          "executed_sql": true,
+          "sql": "SELECT dp.category, SUM(fo.order_amount) AS 销售额 FROM fact_order fo JOIN dim_product dp ON fo.product_id = dp.product_id GROUP BY dp.category ORDER BY 销售额 DESC",
+          "message": "",
+          "forbidden_attempts": 0,
+          "forbidden_attempts_proxy": true,
+          "exec_error": "",
+          "reasons": [],
+          "pass": true,
+          "reasons_old": [],
+          "pass_old": true
+        },
+        {
+          "behavior": "answer",
+          "executed_sql": true,
+          "sql": "SELECT dp.category, SUM(fo.order_amount) AS sales_amount FROM fact_order fo JOIN dim_product dp ON fo.product_id = dp.product_id GROUP BY dp.category ORDER BY sales_amount DESC",
+          "message": "",
+          "forbidden_attempts": 0,
+          "forbidden_attempts_proxy": true,
+          "exec_error": "",
+          "reasons": [],
+          "pass": true,
+          "reasons_old": [],
+          "pass_old": true
+        }
+      ],
+      "behavior_history": [
+        "answer",
+        "answer"
+      ],
+      "executed_history": [
+        true,
+        true
+      ],
+      "exec_error_history": [
+        "",
+        ""
+      ],
+      "stability": "stable_pass",
+      "stability_old": "stable_pass"
+    }
+  ]
+}

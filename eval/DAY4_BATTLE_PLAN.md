@@ -1,0 +1,47 @@
+# Day4 作战计划（2026-11-01，日期制 tag 首次运行 + 滚动窗口首次写入）
+
+- 前置：2026-10-31 已完成日期制 tag 改造（默认 `D2R2L_<yyyyMMdd>`）、引擎异常自愈补强（`docker desktop stop` + `wsl --shutdown` 重拉）、轻量 CI 已写但**未推送**。
+- 当前台账：5 条（有效 3 天：10-29 / 10-30 / 10-31），`rolling_window` 尚未写入（DryRun 不写）。
+- 主任务 `Next Run 2026/11/01 10:00`；ONLOGON `Ready`。
+
+## 1. 时间线预期
+
+| 时间 | 预期 |
+| --- | --- |
+| 09:5x | 若刚登录，ONLOGON 先触发 → 正常跑（`tag=D2R2L_20261101`），主任务 10:00 走同日去重 |
+| 10:00 | 主任务触发；若 ONLOGON 已跑 → 日志 `已有记录(tag=D2R2L_20261101) → 去重 exit 0` |
+| 10:00–10:05 | 若 Docker 未起：自愈（WMI；若“进程在但 API 不可用”则先 `docker desktop stop` + `wsl --shutdown`）→ 引擎 30–60s → 四服务 60–120s → 门禁约 140s |
+| 10:05–10:08 | 报告落地：`D2R2L_20261101_<ts>.json`；台账新增 `scheduled_date=2026-11-01`、`rolling_window` 首次写入 |
+
+## 2. 三项检查（逐条打勾）
+
+1. **日期 tag**：最新报告名与台账 tag 是否为 `D2R2L_20261101`（不再是 `DAY<n>`）。
+2. **滚动窗口**：台账 `rolling_window` 是否为
+   - `days = ["2026-10-30","2026-10-31","2026-11-01"]`（升序，取最近 3 天）
+   - `verdicts` 含 `green`、`all_green = true`、`flaky_max ≤ 0.05`、`healthy = true`
+   - 更早的 `2026-10-29` 记录被标 `in_window=false`
+3. **轻量 CI**：`daily_gate_light.yml` **未推送**，本日**不会触发**；只在本地用 `eval/ci_check_reports.py` 校验一次（预期 exit 0），并记录“CI 未上线”。
+
+## 3. 判定与处置
+
+| 现象 | 判定 | 动作 |
+| --- | --- | --- |
+| 报告 `D2R2L_20261101_*` 存在、台账含 `rolling_window`、healthy=true | **Day4 成功** | 记录指标，更新窗口总结 |
+| 任务 `Last Result=2`（环境失败，且未写台账） | 环境失败 | 人工确认 Docker/四服务后：`-Tag D2R2L_20261101_FIX -ScheduledDate 2026-11-01 -CountsTowardWindow true` |
+| `Last Result=1` 且大面积 `execution_error` | 环境型红 | 标 `invalidated` + 同上补跑 |
+| `Last Result=1` 且业务可复现 | 业务红 | **只读归因**，不改码 |
+| 日志出现 `engine_recovery=stop_wsl_relaunch` | 已触发引擎异常自愈 | 记录耗时；若仍失败 → 人工 `docker desktop stop` + `wsl --shutdown` + 重拉 |
+| 10:00 无任何日志 | 未触发（关机/未登录） | 登录后 ONLOGON 会自动补；否则手动补跑 |
+
+## 4. 铁律
+
+- 禁止同日跑 Day5；禁止跑 holdout；禁止用 CI 替代本地台账。
+- 窗口不健康只告警，不阻断当日退出码；但连续 2 天不健康需人工介入。
+- 任何人工补跑必须显式 `-ScheduledDate` 与 `-CountsTowardWindow`，并在 `-Reason` 写根因。
+
+## 5. 缺口审计（本轮新增）
+
+1. **跨年 tag**：`yyyyMMdd` 纯数值，已由 C22 验证 `2027-01-01 → D2R2L_20270101`，无截断。
+2. **台账提交方案（关键缺口）**：该目录**不是 git 仓库**，轻量 CI **无处可 checkout**。轻量 CI 要真正跑起来，必须先初始化仓库并推到远端（或在 CI 侧挂载台账 artifact）；在此之前只能本地跑 `eval/ci_check_reports.py`。
+3. **Runner 与本地端口冲突**：双保险方案要求串行或端口重映射（3308/9081/6335/8082）并隔离数据集，否则可能读到同一库仍判绿——已在 `CI_SELF_HOSTED_RUNNER.md` 写明。
+4. **内存压力（新发现）**：`vmmemWSL` 已占 ~15.8GB（WSL 默认上限约 50% = 15.9GB），整机剩余 ~4GB；今晚引擎出现两次 “500 但进程存在”。建议（待确认）：调 `.wslconfig`（如 `memory=20GB`）或停掉其它项目容器（neo4j/kibana/ragflow）后再跑门禁。

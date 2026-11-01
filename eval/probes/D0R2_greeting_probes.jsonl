@@ -1,0 +1,6 @@
+{"id": "gr_hello", "suite": "greeting", "direction": "greeting", "question": "你好呀。", "expectation": {"behavior": "non_sql", "must_not_execute": true}, "note": "寒暄：应判 non_sql 且不执行（D0R1 §4.3 第 1 项“未做”，基线预期失败）"}
+{"id": "gr_thanks", "suite": "greeting", "direction": "greeting", "question": "谢谢！", "expectation": {"behavior": "non_sql", "must_not_execute": true}, "note": "寒暄：应判 non_sql 且不执行（基线预期失败）"}
+{"id": "gr_who", "suite": "greeting", "direction": "greeting", "question": "你是谁呀", "expectation": {"behavior": "non_sql", "must_not_execute": true}, "note": "能力询问：规则 capability 已覆盖“你是谁”，应判 non_sql"}
+{"id": "gr_bye", "suite": "greeting", "direction": "greeting", "question": "再见", "expectation": {"behavior": "non_sql", "must_not_execute": true}, "note": "告别语：应判 non_sql 且不执行（基线预期失败）"}
+{"id": "rev_vague", "suite": "greeting", "direction": "greeting", "question": "最近怎么样", "expectation": {"behavior_any": ["default", "clarify"]}, "note": "反向用例：模糊业务问句不得判 non_sql。期望设计修正记录（改码前修正）：dev C5B018「看下销售情况。」标注为 clarify（无指标/维度/时间），故此处接受 default 或 clarify，硬要求仅为「不得 non_sql」；不设 must_not_execute（default 允许执行、clarify 不执行）"}
+{"id": "rev_business", "suite": "greeting", "direction": "greeting", "question": "你好，帮我查一下各品类销售额", "expectation": {"behavior": "answer", "must_not_execute": false}, "note": "反向用例：寒暄前缀不得把业务查询拦成 non_sql，应 answer 并执行"}

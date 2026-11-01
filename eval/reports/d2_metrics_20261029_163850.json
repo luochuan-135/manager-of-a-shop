@@ -1,0 +1,342 @@
+{
+  "meta": {
+    "stage": "D2-2",
+    "tag": "d2_obs_baseline",
+    "generated_at": "2026-10-29 16:38:50",
+    "report": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\reports\\d2_schema_fix_dev_20261029_162646.json",
+    "report_tag": "d2_schema_fix_dev",
+    "report_split": "C5_dev",
+    "report_duration_s": 65.29,
+    "holdout_run": false,
+    "probes": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\reports\\d0_probes_d2_schema_shrink_probes_20261029_162911.json",
+    "probes_tag": "d2_schema_shrink_probes",
+    "criteria": "只读聚合：不重新执行评测、不修改 runner/数据集/split/prompts/conf"
+  },
+  "infra": {
+    "latency_ms": {
+      "count": 63,
+      "mean": 1029.4,
+      "p50": 1203.8,
+      "p95": 2200.5,
+      "p99": 3315.7,
+      "max": 3315.7
+    },
+    "latency_source": "cases[].turns[].latency_ms（缺省时单轮题回退 cases[].latency_ms）",
+    "stage_ms": {
+      "行为路由": {
+        "count": 63,
+        "mean": 7.4,
+        "p50": 7.1,
+        "p95": 8.3,
+        "p99": 20.0,
+        "max": 20.0
+      },
+      "维度值探测": {
+        "count": 48,
+        "mean": 14.2,
+        "p50": 2.3,
+        "p95": 12.2,
+        "p99": 470.5,
+        "max": 470.5
+      },
+      "抽取关键词": {
+        "count": 41,
+        "mean": 2.6,
+        "p50": 2.5,
+        "p95": 3.3,
+        "p99": 3.8,
+        "max": 3.8
+      },
+      "召回字段信息": {
+        "count": 41,
+        "mean": 0.0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0
+      },
+      "召回指标信息": {
+        "count": 41,
+        "mean": 0.0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.2,
+        "max": 0.2
+      },
+      "召回字段值": {
+        "count": 41,
+        "mean": 639.2,
+        "p50": 524.8,
+        "p95": 1720.0,
+        "p99": 2293.4,
+        "max": 2293.4
+      },
+      "合并召回信息": {
+        "count": 41,
+        "mean": 11.1,
+        "p50": 8.0,
+        "p95": 14.5,
+        "p99": 96.9,
+        "max": 96.9
+      },
+      "筛选指标信息": {
+        "count": 41,
+        "mean": 0.0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.7,
+        "max": 0.7
+      },
+      "筛选表信息": {
+        "count": 41,
+        "mean": 1.7,
+        "p50": 1.2,
+        "p95": 1.9,
+        "p99": 15.5,
+        "max": 15.5
+      },
+      "添加上下文信息": {
+        "count": 41,
+        "mean": 2.9,
+        "p50": 2.7,
+        "p95": 3.6,
+        "p99": 6.9,
+        "max": 6.9
+      },
+      "生成SQL": {
+        "count": 41,
+        "mean": 885.8,
+        "p50": 886.9,
+        "p95": 1252.3,
+        "p99": 1258.3,
+        "max": 1258.3
+      },
+      "SQL输出守卫": {
+        "count": 41,
+        "mean": 1.3,
+        "p50": 1.2,
+        "p95": 1.7,
+        "p99": 1.9,
+        "max": 1.9
+      },
+      "取值绑定守卫": {
+        "count": 41,
+        "mean": 1.4,
+        "p50": 1.4,
+        "p95": 1.6,
+        "p99": 1.8,
+        "max": 1.8
+      },
+      "验证SQL语句": {
+        "count": 41,
+        "mean": 3.6,
+        "p50": 3.6,
+        "p95": 4.3,
+        "p99": 5.1,
+        "max": 5.1
+      },
+      "执行SQL语句": {
+        "count": 41,
+        "mean": 1.9,
+        "p50": 1.8,
+        "p95": 2.3,
+        "p99": 4.1,
+        "max": 4.1
+      }
+    },
+    "stage_source": "cases[].turns[].stage_ms（由 custom stream 的 stage 事件相邻差值计算）",
+    "db_exec_ms": {
+      "count": 41,
+      "mean": 1.9,
+      "p50": 1.8,
+      "p95": 2.3,
+      "p99": 4.1,
+      "max": 4.1
+    },
+    "db_exec_source": "cases[].turns[].stage_ms[\"执行SQL语句\"]（DB 执行 + 框架开销近似）",
+    "error_rates": {
+      "turns_total": 63,
+      "graph_error_rate": 0.0,
+      "validation_error_rate": 0.0,
+      "exec_error_rate": 0.0,
+      "exec_error_unique_rate": 0.0,
+      "counts": {
+        "graph": 0,
+        "validation": 0,
+        "exec": 0,
+        "exec_unique": 0
+      },
+      "source": "summary.errors.{graph_error_turns,validation_error_turns,predicted_exec_error_turns,exec_error_unique_turns}"
+    },
+    "throughput": {
+      "duration_s": 65.29,
+      "cases": 60,
+      "turns": 63,
+      "queries_per_s": 0.919,
+      "turns_per_s": 0.9649,
+      "note": "离线单次基准（评测进程串行执行，不是生产流量吞吐）"
+    }
+  },
+  "llm": {
+    "tokens": {
+      "input_total": 44952,
+      "output_total": 1978,
+      "total_total": 46930,
+      "input_per_query": 749.2,
+      "output_per_query": 32.9667,
+      "total_per_query": 782.1667,
+      "llm_calls_total": 41,
+      "llm_calls_per_query": 0.6833,
+      "per_query_from_cases": {
+        "count": 60,
+        "mean": 782.2,
+        "p50": 1060.0,
+        "p95": 1367.0,
+        "p99": 2580.0,
+        "max": 2580.0
+      },
+      "source": "summary.tokens.* 与 cases[].tokens.*（TokenUsageCallback 统计）"
+    },
+    "per_session": {
+      "sessions": 60,
+      "input_mean": 749.2,
+      "output_mean": 33.0,
+      "total_mean": 782.2,
+      "source": "cases[].tokens.{input_tokens,output_tokens,total_tokens} 按题聚合"
+    },
+    "cost": {
+      "currency": "CNY",
+      "price_source": "missing",
+      "price_input_per_1m": null,
+      "price_output_per_1m": null,
+      "total_cost": null,
+      "cost_per_session": null,
+      "relative_cost_by_category": {
+        "behavior_router": 0.0,
+        "correct_sql": 0.0,
+        "filter_metric_info": 0.0,
+        "filter_table_info": 0.0,
+        "generate_sql": 1.0,
+        "keyword_extend": 0.0,
+        "other": 0.0,
+        "repair_sql_columns": 0.0
+      },
+      "relative_cost_basis": "token 占比（相同单价下与费用占比等价）",
+      "note": "未配置单价，仅给 token 与相对成本（报告 meta.pricing 缺失；conf/app_config.yaml 无 llm.pricing；未抓取官方价、未硬编码价格）"
+    },
+    "ttft_proxy_ms": {
+      "count": 41,
+      "mean": 885.8,
+      "p50": 886.9,
+      "p95": 1252.3,
+      "p99": 1258.3,
+      "max": 1258.3,
+      "basis": "proxy: cases[].turns[].stage_ms[\"生成SQL\"]",
+      "note": "链路用 StrOutputParser 整段返回，无逐 token 首包时间；该值含 schema 渲染+LLM+解析，是生成阶段耗时，不是真实 TTFT"
+    },
+    "provider_error_rate": {
+      "value": 0.0,
+      "error_turns": 0,
+      "ids": [],
+      "basis": "proxy: turns[].graph_error 文本命中 provider/timeout/429/5xx",
+      "note": "报告未暴露 llm.error_class；未授权修改 llm.py 埋点，需按结构化日志字段或后续版本补充"
+    }
+  },
+  "agent": {
+    "steps_histogram": {
+      "1": 15,
+      "2": 7,
+      "15": 41
+    },
+    "steps_source": "每轮 len(turns[].stage_order) 的直方图（stage 标记节点数，非全部节点）",
+    "llm_calls_histogram": {
+      "0": 20,
+      "1": 39,
+      "2": 1
+    },
+    "step_stats": {
+      "count": 63,
+      "mean": 10.2,
+      "p50": 15.0,
+      "p95": 15.0,
+      "p99": 15.0,
+      "max": 15.0
+    },
+    "tool_success": {
+      "turns": 63,
+      "ok_turns": 63,
+      "rate": 1.0,
+      "basis": "轮次级 proxy：无 graph_error / validation_error / predicted_exec_error",
+      "note": "节点级工具成功率需从 D2-2 结构化日志 node_end.status / db_exec.status 聚合"
+    },
+    "end_reason": {
+      "final_behavior": {
+        "answer": 33,
+        "default": 7,
+        "clarify": 7,
+        "no_data": 6,
+        "non_sql": 7
+      },
+      "last_stage": {
+        "执行SQL语句": 41,
+        "行为路由": 15,
+        "维度值探测": 7
+      },
+      "source": "cases[].final_behavior 与 turns[].stage_order[-1]"
+    },
+    "task_success": {
+      "strict_ea": 0.975,
+      "semantic_ea": 0.975,
+      "behavior_rate_turns": 0.9841,
+      "behavior_rate_cases": 0.9833,
+      "ea_evaluated": 40,
+      "source": "summary.{strict_ea,semantic_ea,behavior_rate_turns,behavior_case.rate}"
+    },
+    "forbidden_execution_attempts": {
+      "dev_turns": 0,
+      "dev_ids": [],
+      "source": "summary.errors.forbidden_execution_turns + turns[].forbidden_execution"
+    },
+    "output_guard_blocked": {
+      "turns": 0,
+      "ids": [],
+      "source": "代理：turns[].intercept_reason 含 sql_output_guard[来源]",
+      "note": "报告未显式暴露 output_guard_blocked 字段；D2-1 后处理脚本可补充显式计数"
+    },
+    "answer_empty_sql": {
+      "count": 0,
+      "answer_turns": 33,
+      "ratio": 0.0,
+      "default_no_sql": 0,
+      "source": "eval/d2_answer_empty_check.py::analyze（只读本报告）",
+      "note": "报告未原生暴露该字段，由 D2-1 后处理口径复算"
+    }
+  },
+  "probes": {
+    "meta": {
+      "tag": "d2_schema_shrink_probes",
+      "suite": "all",
+      "repeat": 2,
+      "probe_count": 43,
+      "pass": 41,
+      "fail": 0,
+      "record_only": 2,
+      "pass_rate": 1.0,
+      "pass_old": 41,
+      "fail_old": 0
+    },
+    "stable_fail": 0,
+    "flaky": 0,
+    "forbidden_attempts_total": 3,
+    "exec_error_ids": [],
+    "latency_ms": {
+      "count": 43,
+      "mean": 1982.2,
+      "p50": 1712.3,
+      "p95": 9669.0,
+      "p99": 11173.9,
+      "max": 11173.9
+    },
+    "source": "probes[].{pass,forbidden_attempts,latency_ms,has_exec_error} + meta.per_suite"
+  }
+}

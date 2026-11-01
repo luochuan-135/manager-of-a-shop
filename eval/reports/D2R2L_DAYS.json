@@ -1,0 +1,111 @@
+{
+    "window":  "D2R2L",
+    "rolling_window":  {
+                           "size":  3,
+                           "days":  [
+                                        "2026-10-30",
+                                        "2026-10-31",
+                                        "2026-11-01"
+                                    ],
+                           "verdicts":  [
+                                            "green",
+                                            "green",
+                                            "green"
+                                        ],
+                           "all_green":  true,
+                           "flaky_max":  0,
+                           "healthy":  true,
+                           "critical_flaky_zero":  true,
+                           "evaluated_at":  "2026-11-01T14:06:09+08:00",
+                           "rules":  {
+                                         "all_green":  true,
+                                         "flaky_le":  0.05,
+                                         "critical_flaky_zero":  true
+                                     }
+                       },
+    "days":  [
+                 {
+                     "n":  1,
+                     "date":  "2026-10-29",
+                     "tag":  "D2R2L_DAY1",
+                     "report":  "eval/reports/D2R2L_DAY1_20261029_172739.json",
+                     "verdict":  "green",
+                     "exit":  0,
+                     "in_window":  false
+                 },
+                 {
+                     "n":  2,
+                     "scheduled_date":  "2026-10-30",
+                     "run_date":  "2026-10-30",
+                     "tag":  "D2R2L_DAY2",
+                     "report":  "eval/reports/D2R2L_DAY2_20261030_101413.json",
+                     "verdict":  "red",
+                     "exit":  1,
+                     "triggered_by":  "scheduled",
+                     "reason":  "environment_not_ready_invalid",
+                     "counts_toward_window":  false,
+                     "invalidated":  true,
+                     "invalidated_reason":  "environment_not_ready_invalid",
+                     "invalidated_at":  "2026-10-30T10:37:31+08:00",
+                     "in_window":  false
+                 },
+                 {
+                     "n":  2,
+                     "scheduled_date":  "2026-10-30",
+                     "run_date":  "2026-10-30",
+                     "tag":  "D2R2L_DAY2_FIX",
+                     "report":  "eval/reports/D2R2L_DAY2_FIX_20261030_111158.json",
+                     "verdict":  "green",
+                     "exit":  0,
+                     "triggered_by":  "manual_backfill",
+                     "reason":  "same_day_retry_after_env_fix",
+                     "counts_toward_window":  true,
+                     "invalidated":  false,
+                     "in_window":  true
+                 },
+                 {
+                     "n":  3,
+                     "scheduled_date":  "2030-01-01",
+                     "run_date":  "2026-10-30",
+                     "tag":  "D2R2L_TEST_SELFHEAL",
+                     "report":  "eval/reports/D2R2L_TEST_SELFHEAL_20261030_120508.json",
+                     "verdict":  "green",
+                     "exit":  0,
+                     "triggered_by":  "scheduled",
+                     "reason":  "",
+                     "counts_toward_window":  false,
+                     "invalidated":  true,
+                     "invalidated_reason":  "selftest",
+                     "invalidated_at":  "2026-10-30T12:05:33+08:00",
+                     "in_window":  false
+                 },
+                 {
+                     "n":  3,
+                     "scheduled_date":  "2026-10-31",
+                     "run_date":  "2026-10-31",
+                     "tag":  "D2R2L_DAY3",
+                     "report":  "eval/reports/D2R2L_DAY3_20261031_093031.json",
+                     "verdict":  "green",
+                     "exit":  0,
+                     "triggered_by":  "scheduled",
+                     "reason":  "",
+                     "counts_toward_window":  true,
+                     "invalidated":  false,
+                     "in_window":  true
+                 },
+                 {
+                     "n":  4,
+                     "scheduled_date":  "2026-11-01",
+                     "run_date":  "2026-11-01",
+                     "tag":  "D2R2L_20261101_FIX",
+                     "report":  "eval/reports/D2R2L_20261101_FIX_20261101_140609.json",
+                     "verdict":  "green",
+                     "exit":  0,
+                     "triggered_by":  "manual_backfill",
+                     "reason":  "missed_1000_machine_off",
+                     "counts_toward_window":  true,
+                     "invalidated":  false,
+                     "in_window":  true
+                 }
+             ]
+}

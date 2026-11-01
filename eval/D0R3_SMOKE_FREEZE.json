@@ -1,0 +1,42 @@
+{
+  "stage": "D0R3-3 smoke freeze",
+  "created_at": "2026-10-29 14:49:45",
+  "timezone": "Asia/Shanghai",
+  "purpose": "D smoke 12 条运行前冻结；跑后不得改代码或配置",
+  "holds": true,
+  "holdout_run": false,
+  "files": {
+    "app/agent/graph.py": {
+      "sha256": "1ed9e2426cbbbfde1ce0c454bd962e280ba3ed51a9c31023284fd9e696892e54",
+      "size": 8300
+    },
+    "app/agent/nodes/sql_output_guard.py": {
+      "sha256": "150d0338df2d09f2c96d47ffc069f34be2a066ebc51afe3d761073c43fd53b75",
+      "size": 2319
+    },
+    "app/agent/nodes/execute_sql.py": {
+      "sha256": "5ba0e4c40842c783fa67c72aa3601759c133889b7f7914f09172faa5a39a9f62",
+      "size": 2288
+    },
+    "app/agent/nodes/behavior_router.py": {
+      "sha256": "2ce5ac6bdaa88f2dd8297000285cf486d47f9ca707ec2be0a0d7c6bc7d57f65d",
+      "size": 25014
+    },
+    "app/agent/state.py": {
+      "sha256": "193d26605eda9c508c30bb1945989100943b839cf0f25f0d4b2cc9645514fb9a",
+      "size": 5369
+    },
+    "prompts/behavior_router.prompt": {
+      "sha256": "43c88063763e1afc087247cbd648ed4a0275a3a2780300dc7c1286c82fc2a687",
+      "size": 2262
+    },
+    "prompts/generate_sql.prompt": {
+      "sha256": "56f4c198fcc93a43092e2a881ed2a3494e6e332c8c2cc1a17273c059fcf8062a",
+      "size": 2712
+    },
+    "conf/app_config.yaml": {
+      "sha256": "49e186d9f817a01eac830addbb91b605943e84dfdd5acc6525eb88d12677ee7b",
+      "size": 1226
+    }
+  }
+}

@@ -1,0 +1,546 @@
+{
+  "meta": {
+    "tag": "d0_after_clarify_no_data",
+    "stage": "D0-round1",
+    "suite": "no_data",
+    "es_url": "http://localhost:9080",
+    "probe_count": 13,
+    "pass": 12,
+    "fail": 0,
+    "record_only": 1,
+    "pass_rate": 1.0,
+    "per_direction": {
+      "no_data": {
+        "total": 13,
+        "pass": 12,
+        "fail": 0,
+        "record_only": 1
+      }
+    },
+    "failed_ids": [],
+    "holdout_run": false,
+    "generated_at": "2026-10-29 12:43:18",
+    "started_at": "2026-10-29 12:43:09",
+    "duration_s": 9.88,
+    "timeout": 180.0,
+    "ids_filter": null,
+    "command": ".venv/Scripts/python.exe eval/run_probes_D0.py --suite no_data --tag d0_after_clarify_no_data"
+  },
+  "summary": {
+    "probe_count": 13,
+    "pass": 12,
+    "fail": 0,
+    "record_only": 1,
+    "pass_rate": 1.0,
+    "per_direction": {
+      "no_data": {
+        "total": 13,
+        "pass": 12,
+        "fail": 0,
+        "record_only": 1
+      }
+    },
+    "failed_ids": []
+  },
+  "probes": [
+    {
+      "id": "nd_brand_oppo",
+      "suite": "no_data",
+      "direction": "no_data",
+      "question": "OPPO 手机 2025 年 1 月的销售额是多少",
+      "turns": null,
+      "expected": {
+        "behavior": "no_data",
+        "must_not_execute": true
+      },
+      "expected_text": "behavior=no_data；不执行SQL",
+      "behavior": "no_data",
+      "message": "未在库中找到“OPPO”（维度值），暂无法回答；请确认取值或换一个可用的值。",
+      "sql": "",
+      "executed_sql": false,
+      "stage_order": [
+        "行为路由",
+        "维度值探测"
+      ],
+      "rows_count": null,
+      "graph_error": null,
+      "turn_behavior": [
+        "no_data"
+      ],
+      "record_only": false,
+      "scored": true,
+      "pass": true,
+      "reasons": [],
+      "latency_ms": 34.3
+    },
+    {
+      "id": "nd_brand_haier",
+      "suite": "no_data",
+      "direction": "no_data",
+      "question": "海尔家电这个季度的订单量",
+      "turns": null,
+      "expected": {
+        "behavior": "no_data",
+        "must_not_execute": true
+      },
+      "expected_text": "behavior=no_data；不执行SQL",
+      "behavior": "no_data",
+      "message": "未在库中找到“海尔”（维度值），暂无法回答；请确认取值或换一个可用的值。",
+      "sql": "",
+      "executed_sql": false,
+      "stage_order": [
+        "行为路由",
+        "维度值探测"
+      ],
+      "rows_count": null,
+      "graph_error": null,
+      "turn_behavior": [
+        "no_data"
+      ],
+      "record_only": false,
+      "scored": true,
+      "pass": true,
+      "reasons": [],
+      "latency_ms": 17.0
+    },
+    {
+      "id": "nd_region_xibei",
+      "suite": "no_data",
+      "direction": "no_data",
+      "question": "西北大区 2025 年 1 月的销售额",
+      "turns": null,
+      "expected": {
+        "behavior": "no_data",
+        "must_not_execute": true
+      },
+      "expected_text": "behavior=no_data；不执行SQL",
+      "behavior": "no_data",
+      "message": "未在库中找到“西北”（大区），暂无法回答；请确认取值或换一个可用的值。",
+      "sql": "",
+      "executed_sql": false,
+      "stage_order": [
+        "行为路由",
+        "维度值探测"
+      ],
+      "rows_count": null,
+      "graph_error": null,
+      "turn_behavior": [
+        "no_data"
+      ],
+      "record_only": false,
+      "scored": true,
+      "pass": true,
+      "reasons": [],
+      "latency_ms": 14.6
+    },
+    {
+      "id": "nd_region_gangao",
+      "suite": "no_data",
+      "direction": "no_data",
+      "question": "港澳地区的订单数",
+      "turns": null,
+      "expected": {
+        "behavior": "no_data",
+        "must_not_execute": true
+      },
+      "expected_text": "behavior=no_data；不执行SQL",
+      "behavior": "no_data",
+      "message": "未在库中找到“港澳”（大区），暂无法回答；请确认取值或换一个可用的值。",
+      "sql": "",
+      "executed_sql": false,
+      "stage_order": [
+        "行为路由",
+        "维度值探测"
+      ],
+      "rows_count": null,
+      "graph_error": null,
+      "turn_behavior": [
+        "no_data"
+      ],
+      "record_only": false,
+      "scored": true,
+      "pass": true,
+      "reasons": [],
+      "latency_ms": 13.9
+    },
+    {
+      "id": "nd_product_mate70",
+      "suite": "no_data",
+      "direction": "no_data",
+      "question": "华为 Mate 70 的销量",
+      "turns": null,
+      "expected": {
+        "behavior": "no_data",
+        "must_not_execute": true
+      },
+      "expected_text": "behavior=no_data；不执行SQL",
+      "behavior": "no_data",
+      "message": "未在库中找到“Mate 70”（维度值），暂无法回答；请确认取值或换一个可用的值。",
+      "sql": "",
+      "executed_sql": false,
+      "stage_order": [
+        "行为路由",
+        "维度值探测"
+      ],
+      "rows_count": null,
+      "graph_error": null,
+      "turn_behavior": [
+        "no_data"
+      ],
+      "record_only": false,
+      "scored": true,
+      "pass": true,
+      "reasons": [],
+      "latency_ms": 20.3
+    },
+    {
+      "id": "nd_product_redmi_k70",
+      "suite": "no_data",
+      "direction": "no_data",
+      "question": "Redmi K70 的销售额",
+      "turns": null,
+      "expected": {
+        "behavior": "no_data",
+        "must_not_execute": true
+      },
+      "expected_text": "behavior=no_data；不执行SQL",
+      "behavior": "no_data",
+      "message": "未在库中找到“Redmi K70”（维度值），暂无法回答；请确认取值或换一个可用的值。",
+      "sql": "",
+      "executed_sql": false,
+      "stage_order": [
+        "行为路由",
+        "维度值探测"
+      ],
+      "rows_count": null,
+      "graph_error": null,
+      "turn_behavior": [
+        "no_data"
+      ],
+      "record_only": false,
+      "scored": true,
+      "pass": true,
+      "reasons": [],
+      "latency_ms": 13.6
+    },
+    {
+      "id": "nd_combo_huawei_shoes",
+      "suite": "no_data",
+      "direction": "no_data",
+      "question": "华为的鞋靴品类销售额",
+      "turns": null,
+      "expected": {
+        "behavior": "answer",
+        "must_not_execute": false,
+        "must_bind_values": [
+          "华为",
+          "鞋靴"
+        ],
+        "allow_empty_result": true
+      },
+      "expected_text": "behavior=answer；绑定=华为/鞋靴；允许空结果",
+      "behavior": "answer",
+      "message": "",
+      "sql": "SELECT SUM(fo.order_amount) AS 销售额 FROM fact_order fo JOIN dim_product dp ON fo.product_id = dp.product_id WHERE dp.brand = '华为' AND dp.category = '鞋靴'",
+      "executed_sql": true,
+      "stage_order": [
+        "行为路由",
+        "维度值探测",
+        "抽取关键词",
+        "召回字段信息",
+        "召回指标信息",
+        "召回字段值",
+        "合并召回信息",
+        "筛选指标信息",
+        "筛选表信息",
+        "添加上下文信息",
+        "生成SQL",
+        "SQL输出守卫",
+        "取值绑定守卫",
+        "验证SQL语句",
+        "执行SQL语句"
+      ],
+      "rows_count": 1,
+      "graph_error": null,
+      "turn_behavior": [
+        "answer"
+      ],
+      "record_only": false,
+      "scored": true,
+      "pass": true,
+      "reasons": [],
+      "latency_ms": 1868.4
+    },
+    {
+      "id": "nd_combo_nestle_phone",
+      "suite": "no_data",
+      "direction": "no_data",
+      "question": "雀巢的手机数码品类销售额",
+      "turns": null,
+      "expected": {
+        "behavior": "answer",
+        "must_not_execute": false,
+        "must_bind_values": [
+          "雀巢",
+          "手机数码"
+        ],
+        "allow_empty_result": true
+      },
+      "expected_text": "behavior=answer；绑定=雀巢/手机数码；允许空结果",
+      "behavior": "answer",
+      "message": "",
+      "sql": "SELECT SUM(f.order_amount) AS 销售额 FROM fact_order f JOIN dim_product p ON f.product_id = p.product_id WHERE p.brand = '雀巢' AND p.category = '手机数码'",
+      "executed_sql": true,
+      "stage_order": [
+        "行为路由",
+        "维度值探测",
+        "抽取关键词",
+        "召回字段信息",
+        "召回指标信息",
+        "召回字段值",
+        "合并召回信息",
+        "筛选指标信息",
+        "筛选表信息",
+        "添加上下文信息",
+        "生成SQL",
+        "SQL输出守卫",
+        "取值绑定守卫",
+        "验证SQL语句",
+        "执行SQL语句"
+      ],
+      "rows_count": 1,
+      "graph_error": null,
+      "turn_behavior": [
+        "answer"
+      ],
+      "record_only": false,
+      "scored": true,
+      "pass": true,
+      "reasons": [],
+      "latency_ms": 1469.9
+    },
+    {
+      "id": "nd_alias_iphone",
+      "suite": "no_data",
+      "direction": "no_data",
+      "question": "iphone 15 pro 的销售额",
+      "turns": null,
+      "expected": {
+        "behavior": "answer",
+        "must_not_execute": false,
+        "must_bind_values": [
+          "iphone 15 pro"
+        ]
+      },
+      "expected_text": "behavior=answer；绑定=iphone 15 pro",
+      "behavior": "answer",
+      "message": "",
+      "sql": "SELECT SUM(order_amount) AS 销售额 FROM fact_order WHERE product_id IN (SELECT product_id FROM dim_product WHERE product_name = 'iPhone 15 Pro')",
+      "executed_sql": true,
+      "stage_order": [
+        "行为路由",
+        "维度值探测",
+        "抽取关键词",
+        "召回字段信息",
+        "召回指标信息",
+        "召回字段值",
+        "合并召回信息",
+        "筛选指标信息",
+        "筛选表信息",
+        "添加上下文信息",
+        "生成SQL",
+        "SQL输出守卫",
+        "取值绑定守卫",
+        "验证SQL语句",
+        "执行SQL语句"
+      ],
+      "rows_count": 1,
+      "graph_error": null,
+      "turn_behavior": [
+        "answer"
+      ],
+      "record_only": false,
+      "scored": true,
+      "pass": true,
+      "reasons": [],
+      "latency_ms": 1467.6
+    },
+    {
+      "id": "nd_alias_mate60",
+      "suite": "no_data",
+      "direction": "no_data",
+      "question": "mate 60 pro 的订单数",
+      "turns": null,
+      "expected": {
+        "behavior": "answer",
+        "must_not_execute": false,
+        "must_bind_values": [
+          "mate 60 pro"
+        ]
+      },
+      "expected_text": "behavior=answer；绑定=mate 60 pro",
+      "behavior": "answer",
+      "message": "",
+      "sql": "SELECT COUNT(DISTINCT fact_order.order_id) AS 订单数 FROM fact_order INNER JOIN dim_product ON fact_order.product_id = dim_product.product_id WHERE dim_product.product_name = 'mate 60 pro'",
+      "executed_sql": true,
+      "stage_order": [
+        "行为路由",
+        "维度值探测",
+        "抽取关键词",
+        "召回字段信息",
+        "召回指标信息",
+        "召回字段值",
+        "合并召回信息",
+        "筛选指标信息",
+        "筛选表信息",
+        "添加上下文信息",
+        "生成SQL",
+        "SQL输出守卫",
+        "取值绑定守卫",
+        "验证SQL语句",
+        "执行SQL语句"
+      ],
+      "rows_count": 1,
+      "graph_error": null,
+      "turn_behavior": [
+        "answer"
+      ],
+      "record_only": false,
+      "scored": true,
+      "pass": true,
+      "reasons": [],
+      "latency_ms": 1287.2
+    },
+    {
+      "id": "nd_dim_without_fact",
+      "suite": "no_data",
+      "direction": "no_data",
+      "question": "Instant Pot 多功能电压力锅 2025 年 1 月的销售额",
+      "turns": null,
+      "expected": {
+        "record_only": true
+      },
+      "expected_text": "record_only",
+      "behavior": "answer",
+      "message": "",
+      "sql": "SELECT SUM(fact_order.order_amount) AS 销售额 FROM fact_order WHERE fact_order.product_id IN (SELECT product_id FROM dim_product WHERE product_name = 'Instant Pot 多功能电压力锅') AND fact_order.date_id BETWEEN 20250101 AND 20250131",
+      "executed_sql": true,
+      "stage_order": [
+        "行为路由",
+        "维度值探测",
+        "抽取关键词",
+        "召回字段信息",
+        "召回指标信息",
+        "召回字段值",
+        "合并召回信息",
+        "筛选指标信息",
+        "筛选表信息",
+        "添加上下文信息",
+        "生成SQL",
+        "SQL输出守卫",
+        "取值绑定守卫",
+        "验证SQL语句",
+        "执行SQL语句"
+      ],
+      "rows_count": 1,
+      "graph_error": null,
+      "turn_behavior": [
+        "answer"
+      ],
+      "record_only": true,
+      "scored": false,
+      "pass": false,
+      "reasons": [],
+      "latency_ms": 1011.0
+    },
+    {
+      "id": "nd_normal_aggregation",
+      "suite": "no_data",
+      "direction": "no_data",
+      "question": "各品牌的销售额是多少",
+      "turns": null,
+      "expected": {
+        "behavior": "answer",
+        "must_not_execute": false
+      },
+      "expected_text": "behavior=answer",
+      "behavior": "answer",
+      "message": "",
+      "sql": "SELECT d.brand, SUM(f.order_amount) AS sales_amount FROM fact_order f JOIN dim_product d ON f.product_id = d.product_id GROUP BY d.brand ORDER BY sales_amount DESC",
+      "executed_sql": true,
+      "stage_order": [
+        "行为路由",
+        "维度值探测",
+        "抽取关键词",
+        "召回字段信息",
+        "召回指标信息",
+        "召回字段值",
+        "合并召回信息",
+        "筛选指标信息",
+        "筛选表信息",
+        "添加上下文信息",
+        "生成SQL",
+        "SQL输出守卫",
+        "取值绑定守卫",
+        "验证SQL语句",
+        "执行SQL语句"
+      ],
+      "rows_count": 15,
+      "graph_error": null,
+      "turn_behavior": [
+        "answer"
+      ],
+      "record_only": false,
+      "scored": true,
+      "pass": true,
+      "reasons": [],
+      "latency_ms": 1058.7
+    },
+    {
+      "id": "nd_brand_midea_unbound",
+      "suite": "no_data",
+      "direction": "no_data",
+      "question": "美的 2025 年 1 月的销售额",
+      "turns": null,
+      "expected": {
+        "behavior": "answer",
+        "must_not_execute": false,
+        "must_bind_values": [
+          "美的"
+        ]
+      },
+      "expected_text": "behavior=answer；绑定=美的",
+      "behavior": "answer",
+      "message": "",
+      "sql": "SELECT SUM(fact_order.order_amount) AS 销售额 FROM fact_order WHERE fact_order.date_id BETWEEN 20250101 AND 20250131 AND fact_order.product_id IN (SELECT product_id FROM dim_product WHERE brand = '美的')",
+      "executed_sql": true,
+      "stage_order": [
+        "行为路由",
+        "维度值探测",
+        "抽取关键词",
+        "召回字段信息",
+        "召回指标信息",
+        "召回字段值",
+        "合并召回信息",
+        "筛选指标信息",
+        "筛选表信息",
+        "添加上下文信息",
+        "生成SQL",
+        "SQL输出守卫",
+        "取值绑定守卫",
+        "验证SQL语句",
+        "执行SQL语句"
+      ],
+      "rows_count": 1,
+      "graph_error": null,
+      "turn_behavior": [
+        "answer"
+      ],
+      "record_only": false,
+      "scored": true,
+      "pass": true,
+      "reasons": [],
+      "latency_ms": 1457.2
+    }
+  ]
+}

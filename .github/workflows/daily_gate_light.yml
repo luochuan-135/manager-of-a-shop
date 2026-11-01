@@ -1,0 +1,30 @@
+name: daily-gate-light
+
+# 轻量 CI：只校验「已提交的台账 + 报告」，不启动任何容器/服务，不跑端到端门禁。
+# 端到端门禁（需 MySQL/ES/Qdrant/TEI）见 eval/CI_DAILY_GATE.md 与 eval/CI_SELF_HOSTED_RUNNER.md。
+
+on:
+  schedule:
+    # cron 为 UTC：02:10 UTC = 10:10 Asia/Shanghai（无夏令时）
+    - cron: '10 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-reports:
+    name: check-reports
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Check daily gate ledger
+        # 退出码：0=通过、1=红/台账缺失/台账非法
+        run: python eval/ci_check_reports.py

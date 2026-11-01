@@ -1,0 +1,197 @@
+{
+  "version": "C3",
+  "stage": "C",
+  "created_at": "2026-10-28 22:35:00",
+  "project_root": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent",
+  "dataset": {
+    "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\dataset\\nl2sql_C_120.jsonl",
+    "sha256": "8e01f35079203d53b6d2c7d33c953b6c628d4e7f4f571350307d32ccdcc177b8",
+    "count": 120
+  },
+  "split": {
+    "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\split_C_dev80_holdout40.json",
+    "sha256": "3f788649b4036b335feaee45f0661e1b81d87b07391c671f47821ec99ff32883",
+    "dev": "C_dev80(80)",
+    "holdout": "C_holdout40(40)"
+  },
+  "prompts": {
+    "generate_sql": {
+      "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\prompts\\generate_sql.prompt",
+      "sha256": "56f4c198fcc93a43092e2a881ed2a3494e6e332c8c2cc1a17273c059fcf8062a",
+      "changed_since_b5": true,
+      "change": "C3.2 新增规则 11：月份输出整数 1–12（优先 dim_date.month 或 MONTH(...)），日期输出 yyyyMMdd 整数，不用 DATE_FORMAT 生成 'YYYY-MM'"
+    }
+  },
+  "config": {
+    "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\conf\\app_config.yaml",
+    "sha256": "49e186d9f817a01eac830addbb91b605943e84dfdd5acc6525eb88d12677ee7b",
+    "b5_lock_config_sha256_match": true
+  },
+  "effective_config": {
+    "generation": {
+      "schema_render_mode": "compact",
+      "max_examples": 3
+    },
+    "retrieval": {
+      "column_score_threshold": 0.7,
+      "column_limit": 5,
+      "metric_score_threshold": 0.6,
+      "metric_limit": 5
+    },
+    "ablation": {
+      "skip_metric_recall": true,
+      "skip_filter_metric": true,
+      "skip_keyword_extend": true,
+      "skip_filter_table": true,
+      "skip_value_recall": false
+    }
+  },
+  "eval_code": [
+    {
+      "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\run_eval_C.py",
+      "sha256": "6130b75bcc80e7760bb32cfd28f67fc1e583e083b187cfd83a50994ad83afead"
+    },
+    {
+      "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\c_schema.py",
+      "sha256": "6bad869bbac21ba7aec5f822c596947321e56210cc5b06e2311f75a521cff829"
+    },
+    {
+      "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\app\\agent\\sql_column_guard.py",
+      "sha256": "58c512c2d5ad24a2df69104e73504132b89b87da86ee1c75b1dd9f1bac26770e"
+    },
+    {
+      "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\app\\agent\\nodes\\merge_retrieved_info.py",
+      "sha256": "f1f8250ec13b51be49a66417b894d31cceddcc0ea495da93c2df4bd472e025ba"
+    },
+    {
+      "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\test_sql_column_guard.py",
+      "sha256": "91a43bbfb78389bb627daf5e3a6f40097335592e5d1066854a006a82101b5202"
+    }
+  ],
+  "reports": {
+    "c2_baseline": {
+      "json_path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\reports\\c2_baseline_20261028_215951.json",
+      "json_sha256": "aff1d4bb3affc4b80669834549df544df37eb627f0408ad3c543882caa384159",
+      "md_path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\reports\\c2_baseline_20261028_215951.md",
+      "md_sha256": "522d731b3cc405f3c01f4c962bcc52e7f7b923b7e91814cfaca1b7d282db3fc0",
+      "doc_path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\4_eval\\C2_dev80基线报告.md",
+      "doc_sha256": "c2643bffa9c0ca26392604f6f2be10115b2a32b9d7acaf0897eacb5c5051e603",
+      "strict_ea": 0.9206,
+      "semantic_ea": 0.9365,
+      "date_format": 1,
+      "context_precision": 0.8,
+      "schema_token": 472.7,
+      "token_per_query": 1387.5,
+      "p99_ms": 8624.2
+    },
+    "c3_guard": {
+      "json_path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\reports\\c3_guard_20261028_221036.json",
+      "json_sha256": "67c1bb3130c0f946ce3add9170a850e6493c3d79cade9d3ede4519d1d01add90",
+      "md_path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\reports\\c3_guard_20261028_221036.md",
+      "md_sha256": "1df9c75e2c4704d5414b24db62162d06fef59e1029b9368e333c7c3d7d41688d",
+      "strict_ea": 0.9048,
+      "semantic_ea": 0.9206,
+      "date_format": 1,
+      "context_precision": 0.8,
+      "schema_token": 472.7,
+      "token_per_query": 1318.0,
+      "p99_ms": 9535.6
+    },
+    "c3_date": {
+      "json_path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\reports\\c3_date_20261028_221359.json",
+      "json_sha256": "042c622cb57f1a966456f90b6a0b410931af02e43fbccd2ed3a5c4fbf6093866",
+      "md_path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\reports\\c3_date_20261028_221359.md",
+      "md_sha256": "1739dd552e65810b7fe6f0b64233209f84252650e39c054269241a15c5573b32",
+      "strict_ea": 0.9524,
+      "semantic_ea": 0.9524,
+      "date_format": 0,
+      "context_precision": 0.8,
+      "schema_token": 472.7,
+      "token_per_query": 1601.3,
+      "p99_ms": 8834.2
+    },
+    "c3_value": {
+      "json_path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\reports\\c3_value_20261028_221738.json",
+      "json_sha256": "8d1ab43bfbbb59d95d11d716d3a81c8fff575f57a3c8795ed95f3ed0c16a60ad",
+      "md_path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\reports\\c3_value_20261028_221738.md",
+      "md_sha256": "c2ca5ad7b0f7021d758f87d377b08d9b20edf1f0781fd6063d8c48d39b082521",
+      "strict_ea": 0.9524,
+      "semantic_ea": 0.9524,
+      "date_format": 0,
+      "context_precision": 0.8611,
+      "schema_token": 457.5,
+      "token_per_query": 1268.3,
+      "p99_ms": 5091.2
+    },
+    "c3_final": {
+      "json_path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\reports\\c3_final_20261028_222121.json",
+      "json_sha256": "63ea5213d17342e40db53a15b37dcfe05808a832c8a876db78330331cde2a34a",
+      "md_path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\reports\\c3_final_20261028_222121.md",
+      "md_sha256": "b76db1c54c5d0425b40afa32a4ca5a469f7975e67f77ec6fc0ede96a7f168061",
+      "strict_ea": 0.9365,
+      "semantic_ea": 0.9365,
+      "date_format": 0,
+      "context_precision": 0.8611,
+      "schema_token": 457.5,
+      "token_per_query": 1265.5,
+      "p99_ms": 5083.7
+    },
+    "c3_final2": {
+      "json_path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\reports\\c3_final2_20261028_223015.json",
+      "json_sha256": "9c2fc1192f791c814f9ad2033c1db9bfb61ef4337a0296840b2c38f5c6c6bdd6",
+      "md_path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\reports\\c3_final2_20261028_223015.md",
+      "md_sha256": "7793c8681b724cb73fabd8ffc47ed65fe1f31af70c3d940a61943eb11288fc13",
+      "strict_ea": 0.9524,
+      "semantic_ea": 0.9524,
+      "date_format": 0,
+      "behavior_rate": 0.75,
+      "answer_ok": "58/58",
+      "context_precision": 0.8611,
+      "schema_token": 457.5,
+      "token_per_query": 1261.8,
+      "llm_calls_mean": 1.14,
+      "p99_ms": 4996.1
+    },
+    "c4_holdout": {
+      "json_path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\reports\\c4_holdout_20261028_223600.json",
+      "json_sha256": "778f2d42fbe9fa6ea3ce940579b4ed6bc702121a2f19e8ce34994fed20d65cbe",
+      "md_path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\reports\\c4_holdout_20261028_223600.md",
+      "md_sha256": "77c87c1f6a6f59e15992b1eb1db8cb1756b6362d50ba500aa6895ef99f855ebb",
+      "doc_path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\4_eval\\C4_Holdout验收报告.md",
+      "doc_sha256": "126ef311c3c516d5c6cc455cb7a06cd37c4478676ea35d677c1257b97399e054",
+      "split": "C_holdout40",
+      "selected_count": 40,
+      "started_at": "2026-10-28 22:34:33",
+      "finished_at": "2026-10-28 22:36:00",
+      "duration_s": 86.62,
+      "strict_ea": 0.7143,
+      "semantic_ea": 0.7143,
+      "date_format": 0,
+      "behavior_rate": 0.375,
+      "answer_ok": "10/10",
+      "multi_turn_turn1": 0.8,
+      "multi_turn_final": 1.0,
+      "context_precision": 0.7532,
+      "schema_token": 436.9,
+      "token_per_query": 1453.5,
+      "llm_calls_mean": 1.33,
+      "p99_ms": 5180.0,
+      "predicted_exec_error_turns": 1
+    }
+  },
+  "c3_final_report": "c3_final2",
+  "c4_holdout_report": "c4_holdout",
+  "c3_adopted": {
+    "guard_extra_id_expression_fix": true,
+    "date_month_format_prompt_rule": true,
+    "value_recall_dim_table_gate": true,
+    "multi_turn_current_question_guard": true
+  },
+  "holdout_run": true,
+  "c_holdout_run": true,
+  "c_holdout_runs_total": 1,
+  "c_holdout_run_at": "2026-10-28 22:34:33 ~ 2026-10-28 22:36:00",
+  "b5_holdout_run": false,
+  "b5_frozen_dataset_sha256": "6118835cefe4b962ffc70e47cd1af6a6fe209de2b52172bcdfb06ed38724e871",
+  "note": "D 前冻结；C holdout 结果不得用于回改。C 版本；B5 冻结文件未改；C holdout 已唯一一次运行（c4_holdout，c_holdout_runs_total=1），运行后未修改任何代码/prompt/config/数据集/split。prompt generate_sql 仅按 C3.2 增加规则 11（C 版本变更），conf/app_config.yaml 哈希仍与 B5 版本锁一致；C 数据集与 split 哈希未变。"
+}

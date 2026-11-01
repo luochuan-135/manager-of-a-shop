@@ -1,0 +1,121 @@
+{
+  "round": "D0-round1",
+  "created_at": "2026-10-29 12:07:20",
+  "note": "C5_VERSION_LOCK 为 C5-3 时点快照；D0 之后行为层代码变更不影响 C5 holdout 结论，也不得据 C5 holdout 调参。",
+  "c5_freeze_behavior_code": {
+    "app/agent/nodes/behavior_router.py": "41c68871fb2166b9438c397fdad4e47183ba0dbf0cc2bba387220edbe85930ca",
+    "app/agent/nodes/no_data_check.py": "4e2213815a31b24fe136adc90afe7cb744d89d8874178c59946d712ccdd10038",
+    "app/agent/nodes/sql_output_guard.py": "1801a8f8a6681756491696a50ade472c5fe13dc823f8bdda7a390fa400d63742",
+    "app/agent/nodes/generate_sql.py": "a8ac0549fb7d298f9eac3ec07854ff3bc603527ad690b6ed8ff6e82816755697",
+    "app/agent/graph.py": "2b250c7571dc072f701a5f1bdd77bc14fb7b82baf96f5f49065e8b1a689f61ea",
+    "app/agent/state.py": "69b6561cf3ecbc232b370f6dd700432b1daae2f0b822a37fe759b0a8faf90aa0"
+  },
+  "d0_start_sha256": {
+    "app/agent/nodes/behavior_router.py": "41c68871fb2166b9438c397fdad4e47183ba0dbf0cc2bba387220edbe85930ca",
+    "app/agent/nodes/no_data_check.py": "4e2213815a31b24fe136adc90afe7cb744d89d8874178c59946d712ccdd10038",
+    "app/agent/nodes/sql_output_guard.py": "1801a8f8a6681756491696a50ade472c5fe13dc823f8bdda7a390fa400d63742",
+    "app/agent/graph.py": "2b250c7571dc072f701a5f1bdd77bc14fb7b82baf96f5f49065e8b1a689f61ea",
+    "app/agent/state.py": "69b6561cf3ecbc232b370f6dd700432b1daae2f0b822a37fe759b0a8faf90aa0",
+    "app/repositories/mysql/dw_mysql_repository.py": "5b13b5db742e126831f5425f17df34dd545f2101357634480d50c10893bb5ff0",
+    "prompts/behavior_router.prompt": "43c88063763e1afc087247cbd648ed4a0275a3a2780300dc7c1286c82fc2a687",
+    "prompts/generate_sql.prompt": "56f4c198fcc93a43092e2a881ed2a3494e6e332c8c2cc1a17273c059fcf8062a",
+    "conf/app_config.yaml": "49e186d9f817a01eac830addbb91b605943e84dfdd5acc6525eb88d12677ee7b",
+    "eval/run_eval_C5.py": "3c6e46f4c00736faee6ca72a15aec95d85645a499a8c4c4816ab1a143e91ff35",
+    "eval/dataset/nl2sql_C5.jsonl": "80f937d7c136fb6a2a9bfedb3749a595b7d27bcfe8ce45d43460dcb61432b30c",
+    "eval/split_C5_dev_holdout.json": "075573fd0c7b3b7e5523b308a0052c7d9e96f3ec59285be030085a3da9f30514"
+  },
+  "d0_round1_end_sha256": {
+    "generated_at": "2026-10-29 12:51:10",
+    "holdout_run": false,
+    "app/agent/entity_values.py": "b7e740bfa1a568a80424a6841c9d2593c10e36349ab708392eda0492fe935b66",
+    "app/agent/nodes/behavior_router.py": "98f990f4d8de6032b48c2ba926c411cb682ee525532be0bfe7b5ee5bd3797c9b",
+    "app/agent/nodes/no_data_check.py": "f3d55cf1fbb2c3386fe9832ba3386c19aef343a20b2d42f4bb82bf7247f5fdf2",
+    "app/agent/nodes/sql_value_binding_guard.py": "6eb0f2551a820ff090e808c0c92756a6b22dbc7d489089a29ef352ee72c60691",
+    "app/agent/nodes/sql_output_guard.py": "1801a8f8a6681756491696a50ade472c5fe13dc823f8bdda7a390fa400d63742",
+    "app/agent/nodes/generate_sql.py": "a8ac0549fb7d298f9eac3ec07854ff3bc603527ad690b6ed8ff6e82816755697",
+    "app/agent/graph.py": "0ad104f7eff821922096a16ce30a6e47e196b342dfae4e1e19c3d72822ee22cf",
+    "app/agent/state.py": "3fd4616085d3b6fdcf2089beb850d04ee775377e13fbf829eade9053b88e3189",
+    "app/repositories/mysql/dw_mysql_repository.py": "deed73c72b938738b2aa5a4830f8a3c841cb30334bdcc9bc7b98b08e12c08446",
+    "prompts/repair_value_binding.prompt": "12d84fa63d3247664cce94d1cb6c5b64a73958b8c928487f2c63c0f2c32a400d",
+    "prompts/behavior_router.prompt": "43c88063763e1afc087247cbd648ed4a0275a3a2780300dc7c1286c82fc2a687",
+    "prompts/generate_sql.prompt": "56f4c198fcc93a43092e2a881ed2a3494e6e332c8c2cc1a17273c059fcf8062a",
+    "conf/app_config.yaml": "49e186d9f817a01eac830addbb91b605943e84dfdd5acc6525eb88d12677ee7b",
+    "eval/run_eval_C5.py": "3c6e46f4c00736faee6ca72a15aec95d85645a499a8c4c4816ab1a143e91ff35",
+    "eval/dataset/nl2sql_C5.jsonl": "80f937d7c136fb6a2a9bfedb3749a595b7d27bcfe8ce45d43460dcb61432b30c",
+    "eval/split_C5_dev_holdout.json": "075573fd0c7b3b7e5523b308a0052c7d9e96f3ec59285be030085a3da9f30514",
+    "eval/run_probes_D0.py": "8e755bee5a1a1b9fb2da798179fa034ec4a35485c28bc105367b2307d59f1a74",
+    "eval/make_d0_subset.py": "8a3cbfed56c8d259347d117a3ed983cc71228d5b80c599f02c7f07a7128747f8",
+    "eval/probes/D0_no_data_probes.jsonl": "207d7be4c8b77b561abb521dc20f2e41465f4c13f8e1f498c2fa2a495a685164",
+    "eval/probes/D0_clarify_probes.jsonl": "abed7cf501a16794662ab48b937d1b1312645d2a1edd5e91d819b433ceb05e9d",
+    "eval/repro_no_data_binding.py": "8a5dacfc45701950146319eaa8ba0523b712ae3f783ff6e5cdc1bd75f2e2e6dd",
+    "eval/repro_clarify_overtrigger.py": "548b0fb429d9e05b48269e704ede2805ddfc8215fedc4bb51110efb850dfd1cb",
+    "eval/test_behavior_layer.py": "f1d901189abd1bd7372fefa56910eb017304a81a6bcf414d6fd411ed672a32c1",
+    "eval/D0_BOOT_CHECK.md": "6f8ad7ed8867170fbddd18df16f59e5c8d05f31ec908235286bc81c040375858",
+    "eval/D0_FIX_PROTOCOL.md": "f2044e66dde49723439ec1f31d62e27d7693ae46bdecd57248889efdeaf4c46f",
+    "eval/D0_NO_DATA_FIX.md": "48c6981738cd86944b9f86ce0278f005b8291e135ff896e2d5591b26da2dce33",
+    "eval/D0_CLARIFY_FIX.md": "9bcebc9575cd822396bb08cf2cae04db825d961e371a596ad65a5abe2c7d677e",
+    "eval/D0_ROUND1_SUMMARY.md": "24ae3285fcbb1644fb83bbd7c651e756a92e9d16fb705e01065be6409a30309d",
+    "eval/D1_BEHAVIOR_DELIVERY.md": "998f6e38293e9b0190e9c18c9583a621515e2d6d2b8a450f816705bc25875875",
+    "note": "d0_start_sha256 与 c5_freeze_behavior_code 保留不变；sql_output_guard.py / generate_sql.py / prompts 两个 prompt / app_config.yaml / run_eval_C5.py / C5 数据集与 split 的 sha 与 c5_freeze_behavior_code 一致（本轮零改动）"
+  },
+  "reports": {
+    "holdout_run": false,
+    "dev": {
+      "split": "C5_dev",
+      "selected_count": 60,
+      "command": ".venv\\Scripts\\python.exe eval\\run_eval_C5.py --split C5_dev --es-url http://localhost:9080 --tag d0_dev",
+      "started_at": "2026-10-29 12:49:15",
+      "finished_at": "2026-10-29 12:50:17",
+      "json": {
+        "path": "e:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\reports\\d0_dev_20261029_125017.json",
+        "sha256": "c71bc34a68be2e0c79b9235286d0071be970039518783426e813a6fbe129a75e"
+      },
+      "md": {
+        "path": "e:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\reports\\d0_dev_20261029_125017.md",
+        "sha256": "dffce49fbcde8ed9e45f5283ba902dc84daa388ba4aafff872871b8746b0aaad"
+      },
+      "strict_ea": 0.95,
+      "semantic_ea": 0.95,
+      "behavior_round": 0.9683,
+      "behavior_final": 0.9667,
+      "default": 0.75,
+      "clarify": 1.0,
+      "no_data": 1.0,
+      "non_sql": 1.0,
+      "exec_errors": 1,
+      "violation_executions": 0,
+      "token_per_query_total": 807.8,
+      "latency_p99_ms": 3585.8,
+      "diff_vs_baseline_cases": 0
+    },
+    "probes": {
+      "suite": "all",
+      "command": ".venv\\Scripts\\python.exe eval\\run_probes_D0.py --suite all --es-url http://localhost:9080 --tag d0_round1_final",
+      "started_at": "2026-10-29 12:50:41",
+      "finished_at": "2026-10-29 12:51:10",
+      "json": {
+        "path": "e:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\reports\\d0_probes_d0_round1_final_20261029_125110.json",
+        "sha256": "00a553b756c0fb65e18ca6e2ac056798330dc618270b882ec64674cb00f45ba1"
+      },
+      "md": {
+        "path": "e:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\reports\\d0_probes_d0_round1_final_20261029_125110.md",
+        "sha256": "7c2edbf21e395f48340a1b2ef6959288cb5b0e65c2438d03530a8d13d8b0707d"
+      },
+      "probe_count": 25,
+      "pass": 22,
+      "fail": 1,
+      "record_only": 2,
+      "pass_rate": 0.9565,
+      "failed_ids": ["cl_turn2_1"],
+      "no_data": "12/12（修复前 7/12）",
+      "over_trigger": "4/4（修复前 1/4）",
+      "under_trigger": "4/4（修复前 3/4）",
+      "turn2_repeat": "1/2（修复前 0/2）",
+      "answer_guard": "1/1（修复前 1/1）"
+    },
+    "summary": {
+      "path": "e:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\eval\\D0_ROUND1_SUMMARY.md",
+      "sha256": "24ae3285fcbb1644fb83bbd7c651e756a92e9d16fb705e01065be6409a30309d"
+    }
+  }
+}

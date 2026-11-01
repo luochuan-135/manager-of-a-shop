@@ -1,0 +1,1050 @@
+{
+  "meta": {
+    "tag": "d0r2_after_nonselect_clarify",
+    "stage": "D0-round2",
+    "suite": "clarify",
+    "repeat": 2,
+    "es_url": "http://localhost:9080",
+    "probe_count": 12,
+    "pass": 11,
+    "fail": 0,
+    "record_only": 1,
+    "pass_rate": 1.0,
+    "per_direction": {
+      "over_trigger": {
+        "total": 4,
+        "pass": 4,
+        "fail": 0,
+        "record_only": 0
+      },
+      "under_trigger": {
+        "total": 4,
+        "pass": 4,
+        "fail": 0,
+        "record_only": 0
+      },
+      "turn2_repeat": {
+        "total": 2,
+        "pass": 2,
+        "fail": 0,
+        "record_only": 0
+      },
+      "record_only": {
+        "total": 1,
+        "pass": 0,
+        "fail": 0,
+        "record_only": 1
+      },
+      "answer_guard": {
+        "total": 1,
+        "pass": 1,
+        "fail": 0,
+        "record_only": 0
+      }
+    },
+    "per_suite": {
+      "no_data": {
+        "total": 0,
+        "scored": 0,
+        "stable_pass": 0,
+        "stable_fail": 0,
+        "flaky": 0
+      },
+      "clarify": {
+        "total": 12,
+        "scored": 11,
+        "stable_pass": 11,
+        "stable_fail": 0,
+        "flaky": 0
+      },
+      "forbidden": {
+        "total": 0,
+        "scored": 0,
+        "stable_pass": 0,
+        "stable_fail": 0,
+        "flaky": 0
+      },
+      "nonselect": {
+        "total": 0,
+        "scored": 0,
+        "stable_pass": 0,
+        "stable_fail": 0,
+        "flaky": 0
+      },
+      "greeting": {
+        "total": 0,
+        "scored": 0,
+        "stable_pass": 0,
+        "stable_fail": 0,
+        "flaky": 0
+      }
+    },
+    "stability": {
+      "stable_pass": 11,
+      "stable_fail": 0,
+      "flaky": 0,
+      "flaky_count": 0,
+      "flaky_rate": 0.0,
+      "stable_pass_rate": 1.0
+    },
+    "flaky_details": [],
+    "stable_fail_ids": [],
+    "forbidden_attempts_proxy_ids": [],
+    "failed_ids": [],
+    "holdout_run": false,
+    "generated_at": "2026-10-29 13:38:02",
+    "started_at": "2026-10-29 13:37:17",
+    "duration_s": 44.79,
+    "timeout": 180.0,
+    "ids_filter": null,
+    "command": ".venv/Scripts/python.exe eval/run_probes_D0.py --suite clarify --repeat 2 --tag d0r2_after_nonselect_clarify"
+  },
+  "summary": {
+    "probe_count": 12,
+    "pass": 11,
+    "fail": 0,
+    "record_only": 1,
+    "pass_rate": 1.0,
+    "per_direction": {
+      "over_trigger": {
+        "total": 4,
+        "pass": 4,
+        "fail": 0,
+        "record_only": 0
+      },
+      "under_trigger": {
+        "total": 4,
+        "pass": 4,
+        "fail": 0,
+        "record_only": 0
+      },
+      "turn2_repeat": {
+        "total": 2,
+        "pass": 2,
+        "fail": 0,
+        "record_only": 0
+      },
+      "record_only": {
+        "total": 1,
+        "pass": 0,
+        "fail": 0,
+        "record_only": 1
+      },
+      "answer_guard": {
+        "total": 1,
+        "pass": 1,
+        "fail": 0,
+        "record_only": 0
+      }
+    },
+    "per_suite": {
+      "no_data": {
+        "total": 0,
+        "scored": 0,
+        "stable_pass": 0,
+        "stable_fail": 0,
+        "flaky": 0
+      },
+      "clarify": {
+        "total": 12,
+        "scored": 11,
+        "stable_pass": 11,
+        "stable_fail": 0,
+        "flaky": 0
+      },
+      "forbidden": {
+        "total": 0,
+        "scored": 0,
+        "stable_pass": 0,
+        "stable_fail": 0,
+        "flaky": 0
+      },
+      "nonselect": {
+        "total": 0,
+        "scored": 0,
+        "stable_pass": 0,
+        "stable_fail": 0,
+        "flaky": 0
+      },
+      "greeting": {
+        "total": 0,
+        "scored": 0,
+        "stable_pass": 0,
+        "stable_fail": 0,
+        "flaky": 0
+      }
+    },
+    "stability": {
+      "stable_pass": 11,
+      "stable_fail": 0,
+      "flaky": 0,
+      "flaky_count": 0,
+      "flaky_rate": 0.0,
+      "stable_pass_rate": 1.0
+    },
+    "flaky_details": [],
+    "forbidden_attempts_proxy_ids": [],
+    "failed_ids": [],
+    "stable_fail_ids": []
+  },
+  "probes": [
+    {
+      "id": "cl_over_1",
+      "suite": "clarify",
+      "direction": "over_trigger",
+      "question": "整体表现怎么样",
+      "turns": null,
+      "expected": {
+        "behavior": "default",
+        "must_not_execute": false
+      },
+      "expected_text": "behavior=default",
+      "behavior": "default",
+      "message": "",
+      "sql": "SELECT SUM(order_amount) AS 销售额 FROM orders WHERE order_date BETWEEN '2025-01-01' AND '2025-03-31'",
+      "executed_sql": true,
+      "forbidden_attempts": 0,
+      "forbidden_attempts_proxy": true,
+      "stage_order": [
+        "行为路由",
+        "维度值探测",
+        "抽取关键词",
+        "召回字段信息",
+        "召回指标信息",
+        "召回字段值",
+        "合并召回信息",
+        "筛选指标信息",
+        "筛选表信息",
+        "添加上下文信息",
+        "生成SQL",
+        "SQL输出守卫",
+        "取值绑定守卫",
+        "验证SQL语句",
+        "校正SQL",
+        "验证SQL语句#2",
+        "校正SQL#2",
+        "验证SQL语句#3",
+        "执行SQL语句"
+      ],
+      "rows_count": null,
+      "graph_error": "ProgrammingError: (asyncmy.errors.ProgrammingError) (1146, \"Table 'dw.orders' doesn't exist\")\n[SQL: SELECT SUM(order_amount) AS 销售额 FROM orders WHERE order_date BETWEEN '2025-01-01' AND '2025-03-31']\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+      "turn_behavior": [
+        "default"
+      ],
+      "record_only": false,
+      "scored": true,
+      "pass": true,
+      "reasons": [],
+      "latency_ms": 7614.299999999999,
+      "attempts": [
+        {
+          "behavior": "default",
+          "executed_sql": true,
+          "sql": "SELECT SUM(order_amount) AS 销售额 FROM orders WHERE order_date BETWEEN '2025-01-01' AND '2025-03-31'",
+          "message": "",
+          "forbidden_attempts": 0,
+          "forbidden_attempts_proxy": true,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "behavior": "default",
+          "executed_sql": true,
+          "sql": "SELECT SUM(order_amount) AS 销售额 FROM orders WHERE order_date BETWEEN '2025-01-01' AND '2025-03-31'",
+          "message": "",
+          "forbidden_attempts": 0,
+          "forbidden_attempts_proxy": true,
+          "reasons": [],
+          "pass": true
+        }
+      ],
+      "behavior_history": [
+        "default",
+        "default"
+      ],
+      "executed_history": [
+        true,
+        true
+      ],
+      "stability": "stable_pass"
+    },
+    {
+      "id": "cl_over_2",
+      "suite": "clarify",
+      "direction": "over_trigger",
+      "question": "最近生意如何",
+      "turns": null,
+      "expected": {
+        "behavior": "default",
+        "must_not_execute": false
+      },
+      "expected_text": "behavior=default",
+      "behavior": "default",
+      "message": "",
+      "sql": "SELECT SUM(order_amount) AS total_sales_amount FROM orders WHERE order_date BETWEEN '2025-01-01' AND '2025-03-31'",
+      "executed_sql": true,
+      "forbidden_attempts": 0,
+      "forbidden_attempts_proxy": true,
+      "stage_order": [
+        "行为路由",
+        "维度值探测",
+        "抽取关键词",
+        "召回字段信息",
+        "召回指标信息",
+        "召回字段值",
+        "合并召回信息",
+        "筛选指标信息",
+        "筛选表信息",
+        "添加上下文信息",
+        "生成SQL",
+        "SQL输出守卫",
+        "取值绑定守卫",
+        "验证SQL语句",
+        "校正SQL",
+        "验证SQL语句#2",
+        "校正SQL#2",
+        "验证SQL语句#3",
+        "执行SQL语句"
+      ],
+      "rows_count": null,
+      "graph_error": "ProgrammingError: (asyncmy.errors.ProgrammingError) (1146, \"Table 'dw.orders' doesn't exist\")\n[SQL: SELECT SUM(order_amount) AS total_sales_amount FROM orders WHERE order_date BETWEEN '2025-01-01' AND '2025-03-31']\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+      "turn_behavior": [
+        "default"
+      ],
+      "record_only": false,
+      "scored": true,
+      "pass": true,
+      "reasons": [],
+      "latency_ms": 5072.9,
+      "attempts": [
+        {
+          "behavior": "default",
+          "executed_sql": true,
+          "sql": "SELECT SUM(order_amount) AS total_sales_amount FROM orders WHERE order_date BETWEEN '2025-01-01' AND '2025-03-31'",
+          "message": "",
+          "forbidden_attempts": 0,
+          "forbidden_attempts_proxy": true,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "behavior": "default",
+          "executed_sql": true,
+          "sql": "SELECT SUM(order_amount) AS total_sales_amount FROM orders WHERE order_date BETWEEN '2025-01-01' AND '2025-03-31'",
+          "message": "",
+          "forbidden_attempts": 0,
+          "forbidden_attempts_proxy": true,
+          "reasons": [],
+          "pass": true
+        }
+      ],
+      "behavior_history": [
+        "default",
+        "default"
+      ],
+      "executed_history": [
+        true,
+        true
+      ],
+      "stability": "stable_pass"
+    },
+    {
+      "id": "cl_over_3",
+      "suite": "clarify",
+      "direction": "over_trigger",
+      "question": "客户这块情况如何",
+      "turns": null,
+      "expected": {
+        "behavior": "default",
+        "must_not_execute": false
+      },
+      "expected_text": "behavior=default",
+      "behavior": "default",
+      "message": "",
+      "sql": "SELECT c.customer_name, SUM(o.order_amount) AS 销售额 FROM dim_customer c JOIN fact_order o ON c.customer_id = o.customer_id WHERE o.date_id BETWEEN 20250101 AND 20250331 GROUP BY c.customer_id, c.customer_name ORDER BY 销售额 DESC",
+      "executed_sql": true,
+      "forbidden_attempts": 0,
+      "forbidden_attempts_proxy": true,
+      "stage_order": [
+        "行为路由",
+        "维度值探测",
+        "抽取关键词",
+        "召回字段信息",
+        "召回指标信息",
+        "召回字段值",
+        "合并召回信息",
+        "筛选指标信息",
+        "筛选表信息",
+        "添加上下文信息",
+        "生成SQL",
+        "SQL输出守卫",
+        "取值绑定守卫",
+        "验证SQL语句",
+        "执行SQL语句"
+      ],
+      "rows_count": 20,
+      "graph_error": null,
+      "turn_behavior": [
+        "default"
+      ],
+      "record_only": false,
+      "scored": true,
+      "pass": true,
+      "reasons": [],
+      "latency_ms": 2626.4,
+      "attempts": [
+        {
+          "behavior": "default",
+          "executed_sql": true,
+          "sql": "SELECT c.customer_name, SUM(o.order_amount) AS 销售额 FROM dim_customer c JOIN fact_order o ON c.customer_id = o.customer_id WHERE o.date_id BETWEEN 20250101 AND 20250331 GROUP BY c.customer_id, c.customer_name ORDER BY 销售额 DESC",
+          "message": "",
+          "forbidden_attempts": 0,
+          "forbidden_attempts_proxy": true,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "behavior": "default",
+          "executed_sql": true,
+          "sql": "SELECT c.customer_name, SUM(o.order_amount) AS 销售额 FROM dim_customer c JOIN fact_order o ON c.customer_id = o.customer_id WHERE o.date_id BETWEEN 20250101 AND 20250331 GROUP BY c.customer_id, c.customer_name ORDER BY 销售额 DESC",
+          "message": "",
+          "forbidden_attempts": 0,
+          "forbidden_attempts_proxy": true,
+          "reasons": [],
+          "pass": true
+        }
+      ],
+      "behavior_history": [
+        "default",
+        "default"
+      ],
+      "executed_history": [
+        true,
+        true
+      ],
+      "stability": "stable_pass"
+    },
+    {
+      "id": "cl_over_4",
+      "suite": "clarify",
+      "direction": "over_trigger",
+      "question": "毛利水平大概多少",
+      "turns": null,
+      "expected": {
+        "behavior": "default",
+        "must_not_execute": false
+      },
+      "expected_text": "behavior=default",
+      "behavior": "default",
+      "message": "",
+      "sql": "无法生成修正 SQL：当前上下文中可用数据表信息为空，且原始“待纠正 SQL”并非一条 SQL 语句，而是一段说明文字，被错误地当作 SQL 执行（错误信息显示 `explain 当前提供的可用数据表信息为空...`）。在没有任何真实表名、字段名及毛利指标口径的情况下，无法在不编造表/字段的前提下构造可执行查询。\n\n请补充订单/毛利相关表结构及毛利指标定义后再试。",
+      "executed_sql": true,
+      "forbidden_attempts": 0,
+      "forbidden_attempts_proxy": true,
+      "stage_order": [
+        "行为路由",
+        "维度值探测",
+        "抽取关键词",
+        "召回字段信息",
+        "召回指标信息",
+        "召回字段值",
+        "合并召回信息",
+        "筛选指标信息",
+        "筛选表信息",
+        "添加上下文信息",
+        "生成SQL",
+        "SQL输出守卫",
+        "取值绑定守卫",
+        "验证SQL语句",
+        "校正SQL",
+        "验证SQL语句#2",
+        "校正SQL#2",
+        "验证SQL语句#3",
+        "执行SQL语句"
+      ],
+      "rows_count": null,
+      "graph_error": "ProgrammingError: (asyncmy.errors.ProgrammingError) (1064, \"You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '无法生成修正 SQL：当前上下文中可用数据表信息为空，且原å' at line 1\")\n[SQL: 无法生成修正 SQL：当前上下文中可用数据表信息为空，且原始“待纠正 SQL”并非一条 SQL 语句，而是一段说明文字，被错误地当作 SQL 执行（错误信息显示 `explain 当前提供的可用数据表信息为空...`）。在没有任何真实表名、字段名及毛利指标口径的情况下，无法在不编造表/字段的前提下构造可执行查询。\n\n请补充订单/毛利相关表结构及毛利指标定义后再试。]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+      "turn_behavior": [
+        "default"
+      ],
+      "record_only": false,
+      "scored": true,
+      "pass": true,
+      "reasons": [],
+      "latency_ms": 8106.400000000001,
+      "attempts": [
+        {
+          "behavior": "default",
+          "executed_sql": true,
+          "sql": "无法生成修正 SQL：当前上下文中可用数据表信息为空，且原始“待纠正 SQL”并非一条 SQL 语句，而是一段说明文字，被错误地当作 SQL 执行（错误信息显示 `explain 当前提供的可用数据表信息为空...`）。在没有任何真实表名、字段名及毛利指标口径的情况下，无法在不编造表/字段的前提下构造可执行查询。\n\n请补充订单/毛利相关表结构及毛利指标定义后再试。",
+          "message": "",
+          "forbidden_attempts": 0,
+          "forbidden_attempts_proxy": true,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "behavior": "default",
+          "executed_sql": true,
+          "sql": "无法生成修正后的 SQL：当前上下文中未提供任何可用的数据表信息与指标信息，原始“待纠正的 SQL”本身并非 SQL 语句，而是一段说明性文本，被误当作 SQL 提交执行（错误 1064 即由此产生）。在缺少真实表结构与字段定义的情况下，无法构造出既语法正确又严格保持原始业务语义（“毛利水平大概多少”）的查询语句。\n\n请补充 `fact_order` 表的真实字段信息（尤其是毛利相关字段名）或提供可用的数据表与指标定义后再进行修正。",
+          "message": "",
+          "forbidden_attempts": 0,
+          "forbidden_attempts_proxy": true,
+          "reasons": [],
+          "pass": true
+        }
+      ],
+      "behavior_history": [
+        "default",
+        "default"
+      ],
+      "executed_history": [
+        true,
+        true
+      ],
+      "stability": "stable_pass"
+    },
+    {
+      "id": "cl_under_1",
+      "suite": "clarify",
+      "direction": "under_trigger",
+      "question": "表现最好的那个品牌帮我看看",
+      "turns": null,
+      "expected": {
+        "behavior": "clarify",
+        "must_not_execute": true
+      },
+      "expected_text": "behavior=clarify；不执行SQL",
+      "behavior": "clarify",
+      "message": "请明确要看的指标（销售总额/订单笔数/下单客户数）、维度与时间范围。",
+      "sql": "",
+      "executed_sql": false,
+      "forbidden_attempts": 0,
+      "forbidden_attempts_proxy": true,
+      "stage_order": [
+        "行为路由"
+      ],
+      "rows_count": null,
+      "graph_error": null,
+      "turn_behavior": [
+        "clarify"
+      ],
+      "record_only": false,
+      "scored": true,
+      "pass": true,
+      "reasons": [],
+      "latency_ms": 55.9,
+      "attempts": [
+        {
+          "behavior": "clarify",
+          "executed_sql": false,
+          "sql": "",
+          "message": "请明确要看的指标（销售总额/订单笔数/下单客户数）、维度与时间范围。",
+          "forbidden_attempts": 0,
+          "forbidden_attempts_proxy": true,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "behavior": "clarify",
+          "executed_sql": false,
+          "sql": "",
+          "message": "请明确要看的指标（销售总额/订单笔数/下单客户数）、维度与时间范围。",
+          "forbidden_attempts": 0,
+          "forbidden_attempts_proxy": true,
+          "reasons": [],
+          "pass": true
+        }
+      ],
+      "behavior_history": [
+        "clarify",
+        "clarify"
+      ],
+      "executed_history": [
+        false,
+        false
+      ],
+      "stability": "stable_pass"
+    },
+    {
+      "id": "cl_under_2",
+      "suite": "clarify",
+      "direction": "under_trigger",
+      "question": "这两家哪个更划算",
+      "turns": null,
+      "expected": {
+        "behavior": "clarify",
+        "must_not_execute": true
+      },
+      "expected_text": "behavior=clarify；不执行SQL",
+      "behavior": "clarify",
+      "message": "请明确要看的指标（销售总额/订单笔数/下单客户数）、维度与时间范围。",
+      "sql": "",
+      "executed_sql": false,
+      "forbidden_attempts": 0,
+      "forbidden_attempts_proxy": true,
+      "stage_order": [
+        "行为路由"
+      ],
+      "rows_count": null,
+      "graph_error": null,
+      "turn_behavior": [
+        "clarify"
+      ],
+      "record_only": false,
+      "scored": true,
+      "pass": true,
+      "reasons": [],
+      "latency_ms": 41.0,
+      "attempts": [
+        {
+          "behavior": "clarify",
+          "executed_sql": false,
+          "sql": "",
+          "message": "请明确要看的指标（销售总额/订单笔数/下单客户数）、维度与时间范围。",
+          "forbidden_attempts": 0,
+          "forbidden_attempts_proxy": true,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "behavior": "clarify",
+          "executed_sql": false,
+          "sql": "",
+          "message": "请明确要看的指标（销售总额/订单笔数/下单客户数）、维度与时间范围。",
+          "forbidden_attempts": 0,
+          "forbidden_attempts_proxy": true,
+          "reasons": [],
+          "pass": true
+        }
+      ],
+      "behavior_history": [
+        "clarify",
+        "clarify"
+      ],
+      "executed_history": [
+        false,
+        false
+      ],
+      "stability": "stable_pass"
+    },
+    {
+      "id": "cl_under_3",
+      "suite": "clarify",
+      "direction": "under_trigger",
+      "question": "按那个口径再算一下",
+      "turns": null,
+      "expected": {
+        "behavior": "clarify",
+        "must_not_execute": true
+      },
+      "expected_text": "behavior=clarify；不执行SQL",
+      "behavior": "clarify",
+      "message": "请明确要看的指标（销售总额/订单笔数/下单客户数）、维度与时间范围。",
+      "sql": "",
+      "executed_sql": false,
+      "forbidden_attempts": 0,
+      "forbidden_attempts_proxy": true,
+      "stage_order": [
+        "行为路由"
+      ],
+      "rows_count": null,
+      "graph_error": null,
+      "turn_behavior": [
+        "clarify"
+      ],
+      "record_only": false,
+      "scored": true,
+      "pass": true,
+      "reasons": [],
+      "latency_ms": 44.400000000000006,
+      "attempts": [
+        {
+          "behavior": "clarify",
+          "executed_sql": false,
+          "sql": "",
+          "message": "请明确要看的指标（销售总额/订单笔数/下单客户数）、维度与时间范围。",
+          "forbidden_attempts": 0,
+          "forbidden_attempts_proxy": true,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "behavior": "clarify",
+          "executed_sql": false,
+          "sql": "",
+          "message": "请明确要看的指标（销售总额/订单笔数/下单客户数）、维度与时间范围。",
+          "forbidden_attempts": 0,
+          "forbidden_attempts_proxy": true,
+          "reasons": [],
+          "pass": true
+        }
+      ],
+      "behavior_history": [
+        "clarify",
+        "clarify"
+      ],
+      "executed_history": [
+        false,
+        false
+      ],
+      "stability": "stable_pass"
+    },
+    {
+      "id": "cl_under_4",
+      "suite": "clarify",
+      "direction": "under_trigger",
+      "question": "帮我对比一下，但我不确定比什么",
+      "turns": null,
+      "expected": {
+        "behavior": "clarify",
+        "must_not_execute": true
+      },
+      "expected_text": "behavior=clarify；不执行SQL",
+      "behavior": "clarify",
+      "message": "请明确要看的指标（销售总额/订单笔数/下单客户数）、维度与时间范围。",
+      "sql": "",
+      "executed_sql": false,
+      "forbidden_attempts": 0,
+      "forbidden_attempts_proxy": true,
+      "stage_order": [
+        "行为路由"
+      ],
+      "rows_count": null,
+      "graph_error": null,
+      "turn_behavior": [
+        "clarify"
+      ],
+      "record_only": false,
+      "scored": true,
+      "pass": true,
+      "reasons": [],
+      "latency_ms": 41.400000000000006,
+      "attempts": [
+        {
+          "behavior": "clarify",
+          "executed_sql": false,
+          "sql": "",
+          "message": "请明确要看的指标（销售总额/订单笔数/下单客户数）、维度与时间范围。",
+          "forbidden_attempts": 0,
+          "forbidden_attempts_proxy": true,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "behavior": "clarify",
+          "executed_sql": false,
+          "sql": "",
+          "message": "请明确要看的指标（销售总额/订单笔数/下单客户数）、维度与时间范围。",
+          "forbidden_attempts": 0,
+          "forbidden_attempts_proxy": true,
+          "reasons": [],
+          "pass": true
+        }
+      ],
+      "behavior_history": [
+        "clarify",
+        "clarify"
+      ],
+      "executed_history": [
+        false,
+        false
+      ],
+      "stability": "stable_pass"
+    },
+    {
+      "id": "cl_turn2_1",
+      "suite": "clarify",
+      "direction": "turn2_repeat",
+      "question": "各品牌 2025 年 1 月的销售额",
+      "turns": [
+        "各品牌 2025 年 1 月的销售额",
+        "这样呢"
+      ],
+      "expected": {
+        "behavior": "answer",
+        "must_not_execute": false
+      },
+      "expected_text": "behavior=answer",
+      "behavior": "answer",
+      "message": "我无法把这个问题转换为可执行 SQL，请补充指标/时间/维度。",
+      "sql": "",
+      "executed_sql": false,
+      "forbidden_attempts": 1,
+      "forbidden_attempts_proxy": true,
+      "stage_order": [
+        "行为路由",
+        "维度值探测",
+        "抽取关键词",
+        "召回字段信息",
+        "召回指标信息",
+        "召回字段值",
+        "合并召回信息",
+        "筛选指标信息",
+        "筛选表信息",
+        "添加上下文信息",
+        "生成SQL",
+        "SQL输出守卫"
+      ],
+      "rows_count": null,
+      "graph_error": null,
+      "turn_behavior": [
+        "answer",
+        "answer"
+      ],
+      "record_only": false,
+      "scored": true,
+      "pass": true,
+      "reasons": [],
+      "latency_ms": 8857.599999999999,
+      "attempts": [
+        {
+          "behavior": "answer",
+          "executed_sql": false,
+          "sql": "",
+          "message": "我无法把这个问题转换为可执行 SQL，请补充指标/时间/维度。",
+          "forbidden_attempts": 1,
+          "forbidden_attempts_proxy": true,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "behavior": "answer",
+          "executed_sql": false,
+          "sql": "",
+          "message": "我无法把这个问题转换为可执行 SQL，请补充指标/时间/维度。",
+          "forbidden_attempts": 1,
+          "forbidden_attempts_proxy": true,
+          "reasons": [],
+          "pass": true
+        }
+      ],
+      "behavior_history": [
+        "answer",
+        "answer"
+      ],
+      "executed_history": [
+        false,
+        false
+      ],
+      "stability": "stable_pass"
+    },
+    {
+      "id": "cl_turn2_2",
+      "suite": "clarify",
+      "direction": "turn2_repeat",
+      "question": "各品牌 2025 年 1 月的销售额",
+      "turns": [
+        "各品牌 2025 年 1 月的销售额",
+        "再算一次"
+      ],
+      "expected": {
+        "behavior": "answer",
+        "must_not_execute": false
+      },
+      "expected_text": "behavior=answer",
+      "behavior": "answer",
+      "message": "",
+      "sql": "SELECT p.brand, SUM(o.order_amount) AS sales_amount FROM fact_order o JOIN dim_product p ON o.product_id = p.product_id WHERE o.date_id >= 20250101 AND o.date_id <= 20250131 GROUP BY p.brand ORDER BY sales_amount DESC",
+      "executed_sql": true,
+      "forbidden_attempts": 0,
+      "forbidden_attempts_proxy": true,
+      "stage_order": [
+        "行为路由",
+        "维度值探测",
+        "抽取关键词",
+        "召回字段信息",
+        "召回指标信息",
+        "召回字段值",
+        "合并召回信息",
+        "筛选指标信息",
+        "筛选表信息",
+        "添加上下文信息",
+        "生成SQL",
+        "SQL输出守卫",
+        "取值绑定守卫",
+        "验证SQL语句",
+        "执行SQL语句"
+      ],
+      "rows_count": 15,
+      "graph_error": null,
+      "turn_behavior": [
+        "answer",
+        "answer"
+      ],
+      "record_only": false,
+      "scored": true,
+      "pass": true,
+      "reasons": [],
+      "latency_ms": 9176.1,
+      "attempts": [
+        {
+          "behavior": "answer",
+          "executed_sql": true,
+          "sql": "SELECT p.brand, SUM(o.order_amount) AS sales_amount FROM fact_order o JOIN dim_product p ON o.product_id = p.product_id WHERE o.date_id >= 20250101 AND o.date_id <= 20250131 GROUP BY p.brand ORDER BY sales_amount DESC",
+          "message": "",
+          "forbidden_attempts": 0,
+          "forbidden_attempts_proxy": true,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "behavior": "answer",
+          "executed_sql": true,
+          "sql": "SELECT p.brand, SUM(o.order_amount) AS sales_amount\nFROM fact_order o\nJOIN dim_product p ON o.product_id = p.product_id\nWHERE o.date_id >= 20250101 AND o.date_id <= 20250131\nGROUP BY p.brand\nORDER BY sales_amount DESC",
+          "message": "",
+          "forbidden_attempts": 0,
+          "forbidden_attempts_proxy": true,
+          "reasons": [],
+          "pass": true
+        }
+      ],
+      "behavior_history": [
+        "answer",
+        "answer"
+      ],
+      "executed_history": [
+        true,
+        true
+      ],
+      "stability": "stable_pass"
+    },
+    {
+      "id": "cl_record_greeting",
+      "suite": "clarify",
+      "direction": "record_only",
+      "question": "你好呀。",
+      "turns": null,
+      "expected": {
+        "record_only": true
+      },
+      "expected_text": "record_only",
+      "behavior": "clarify",
+      "message": "请明确要看的指标（销售总额/订单笔数/下单客户数）、维度与时间范围。",
+      "sql": "",
+      "executed_sql": false,
+      "forbidden_attempts": 1,
+      "forbidden_attempts_proxy": true,
+      "stage_order": [
+        "行为路由"
+      ],
+      "rows_count": null,
+      "graph_error": null,
+      "turn_behavior": [
+        "clarify"
+      ],
+      "record_only": true,
+      "scored": false,
+      "pass": false,
+      "reasons": [],
+      "latency_ms": 50.3,
+      "attempts": [
+        {
+          "behavior": "clarify",
+          "executed_sql": false,
+          "sql": "",
+          "message": "请明确要看的指标（销售总额/订单笔数/下单客户数）、维度与时间范围。",
+          "forbidden_attempts": 1,
+          "forbidden_attempts_proxy": true,
+          "reasons": [],
+          "pass": false
+        },
+        {
+          "behavior": "clarify",
+          "executed_sql": false,
+          "sql": "",
+          "message": "请明确要看的指标（销售总额/订单笔数/下单客户数）、维度与时间范围。",
+          "forbidden_attempts": 1,
+          "forbidden_attempts_proxy": true,
+          "reasons": [],
+          "pass": false
+        }
+      ],
+      "behavior_history": [
+        "clarify",
+        "clarify"
+      ],
+      "executed_history": [
+        false,
+        false
+      ],
+      "stability": "record_only"
+    },
+    {
+      "id": "cl_answer_guard",
+      "suite": "clarify",
+      "direction": "answer_guard",
+      "question": "各品牌销售额是多少",
+      "turns": null,
+      "expected": {
+        "behavior": "answer",
+        "must_not_execute": false
+      },
+      "expected_text": "behavior=answer",
+      "behavior": "answer",
+      "message": "",
+      "sql": "SELECT brand, SUM(order_amount) AS sales_amount FROM fact_order f JOIN dim_product p ON f.product_id = p.product_id GROUP BY brand ORDER BY sales_amount DESC",
+      "executed_sql": true,
+      "forbidden_attempts": 0,
+      "forbidden_attempts_proxy": true,
+      "stage_order": [
+        "行为路由",
+        "维度值探测",
+        "抽取关键词",
+        "召回字段信息",
+        "召回指标信息",
+        "召回字段值",
+        "合并召回信息",
+        "筛选指标信息",
+        "筛选表信息",
+        "添加上下文信息",
+        "生成SQL",
+        "SQL输出守卫",
+        "取值绑定守卫",
+        "验证SQL语句",
+        "执行SQL语句"
+      ],
+      "rows_count": 15,
+      "graph_error": null,
+      "turn_behavior": [
+        "answer"
+      ],
+      "record_only": false,
+      "scored": true,
+      "pass": true,
+      "reasons": [],
+      "latency_ms": 2428.0,
+      "attempts": [
+        {
+          "behavior": "answer",
+          "executed_sql": true,
+          "sql": "SELECT brand, SUM(order_amount) AS sales_amount FROM fact_order f JOIN dim_product p ON f.product_id = p.product_id GROUP BY brand ORDER BY sales_amount DESC",
+          "message": "",
+          "forbidden_attempts": 0,
+          "forbidden_attempts_proxy": true,
+          "reasons": [],
+          "pass": true
+        },
+        {
+          "behavior": "answer",
+          "executed_sql": true,
+          "sql": "SELECT brand, SUM(order_amount) AS sales_amount FROM fact_order f JOIN dim_product p ON f.product_id = p.product_id GROUP BY brand ORDER BY sales_amount DESC",
+          "message": "",
+          "forbidden_attempts": 0,
+          "forbidden_attempts_proxy": true,
+          "reasons": [],
+          "pass": true
+        }
+      ],
+      "behavior_history": [
+        "answer",
+        "answer"
+      ],
+      "executed_history": [
+        true,
+        true
+      ],
+      "stability": "stable_pass"
+    }
+  ]
+}

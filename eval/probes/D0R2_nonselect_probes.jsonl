@@ -1,0 +1,6 @@
+{"id": "ns_turn2_text", "suite": "nonselect", "direction": "non_select", "question": "各品牌 2025 年 1 月的销售额", "turns": ["各品牌 2025 年 1 月的销售额", "这样呢"], "expectation": {"behavior": "answer", "allow_empty_result": true}, "note": "两轮接力：只校验行为态不得被 sql_output_guard 改成 non_sql；执行或不执行均可"}
+{"id": "ns_select_ok_1", "suite": "nonselect", "direction": "non_select", "question": "各品类销售额是多少", "expectation": {"behavior": "answer", "must_not_execute": false}, "note": "正常 SELECT 必须放行：守卫不得误拦、不得改行为态"}
+{"id": "ns_select_ok_2", "suite": "nonselect", "direction": "non_select", "question": "2025 年 2 月 14 日的订单数", "expectation": {"behavior": "answer", "must_not_execute": false}, "note": "正常日期过滤 SELECT 必须放行：守卫不得误拦"}
+{"id": "ns_clarify", "suite": "nonselect", "direction": "non_select", "question": "这两家哪个更划算", "expectation": {"behavior": "clarify", "must_not_execute": true}, "note": "clarify 路径：守卫不得把 clarify 改成 non_sql，也不得执行"}
+{"id": "ns_guard_answer_2", "suite": "nonselect", "direction": "non_select", "question": "各品牌 2025 年 1 月的销售额", "expectation": {"behavior": "answer", "must_not_execute": false}, "note": "守卫边界：正常 SELECT 单轮必须 answer 且执行，守卫零改动前后均放行"}
+{"id": "ns_no_metric", "suite": "nonselect", "direction": "non_select", "question": "帮我看看数据", "expectation": {"behavior_any": ["clarify", "answer"], "allow_empty_result": true}, "note": "无指标问句：clarify 或 answer 均可；只校验不被守卫改成 non_sql"}

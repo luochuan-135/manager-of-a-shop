@@ -1,0 +1,85 @@
+{
+  "query": "列出下单次数最多的客户姓名和下单次数，按客户编号升序",
+  "bad_sql": "SELECT o.customer_id, COUNT(*) AS cnt\nFROM fact_order o\nGROUP BY o.customer_id\nORDER BY cnt DESC, o.customer_id ASC\nLIMIT 5",
+  "violations": [
+    "extra_id: SELECT 列表包含问题未要求展示的 ID 列：customer_id",
+    "missing_name: 问题要求姓名/名称类结果，但 SELECT 缺少名称类列（如 *_name / category / brand / province）"
+  ],
+  "repaired_sql": "SELECT c.customer_name, COUNT(*) AS cnt\nFROM fact_order o\nJOIN dim_customer c ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.customer_name\nORDER BY cnt DESC, o.customer_id ASC\nLIMIT 5",
+  "accepted": true,
+  "rejected_reason": null,
+  "order_by_preserved": true,
+  "order_by_before": "cnt desc, o.customer_id",
+  "order_by_after": "cnt desc, o.customer_id",
+  "final_sql": "SELECT c.customer_name, COUNT(*) AS cnt\nFROM fact_order o\nJOIN dim_customer c ON o.customer_id = c.customer_id\nGROUP BY c.customer_id, c.customer_name\nORDER BY cnt DESC, o.customer_id ASC\nLIMIT 5",
+  "remaining_violations": [],
+  "table_infos": [
+    {
+      "name": "fact_order",
+      "role": "fact",
+      "description": "订单事实表",
+      "columns": [
+        {
+          "name": "order_id",
+          "type": "int",
+          "role": "primary_key",
+          "description": "订单编号",
+          "alias": [
+            "订单号"
+          ],
+          "examples": [
+            "1",
+            "2"
+          ]
+        },
+        {
+          "name": "customer_id",
+          "type": "int",
+          "role": "foreign_key",
+          "description": "客户编号",
+          "alias": [
+            "客户编号"
+          ],
+          "examples": [
+            "1",
+            "2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "dim_customer",
+      "role": "dim",
+      "description": "客户维度表",
+      "columns": [
+        {
+          "name": "customer_id",
+          "type": "int",
+          "role": "primary_key",
+          "description": "客户编号",
+          "alias": [
+            "客户编号"
+          ],
+          "examples": [
+            "1",
+            "2"
+          ]
+        },
+        {
+          "name": "customer_name",
+          "type": "varchar",
+          "role": "dimension",
+          "description": "客户姓名",
+          "alias": [
+            "姓名"
+          ],
+          "examples": [
+            "张三",
+            "李四"
+          ]
+        }
+      ]
+    }
+  ],
+  "llm_calls": 1
+}

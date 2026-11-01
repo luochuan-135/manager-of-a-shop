@@ -1,0 +1,729 @@
+{
+  "meta": {
+    "tag": "d2_v2_probe_debug",
+    "stage": "D0-round3",
+    "criteria": "new (includes execution_error + answer_empty_sql); old criteria kept as *_old",
+    "suite": "all",
+    "repeat": 2,
+    "es_url": "http://localhost:9080",
+    "probe_count": 3,
+    "pass": 2,
+    "fail": 1,
+    "pass_old": 3,
+    "fail_old": 0,
+    "record_only": 0,
+    "pass_rate": 0.6667,
+    "pass_rate_old": 1.0,
+    "converted_to_fail": [
+      {
+        "id": "ns_turn2_text",
+        "suite": "nonselect",
+        "direction": "non_select",
+        "question": "各品牌 2025 年 1 月的销售额",
+        "old_verdict": "pass",
+        "new_verdict": "fail",
+        "failure_reason": "answer_empty_sql（behavior=answer，SQL 为空、未执行）",
+        "old_reasons": "-",
+        "exec_error": "-",
+        "root_cause": "无"
+      }
+    ],
+    "execution_error_ids": [],
+    "execution_error_details": [],
+    "per_direction": {
+      "turn2_repeat": {
+        "total": 1,
+        "pass": 1,
+        "fail": 0,
+        "record_only": 0
+      },
+      "forbidden_exec": {
+        "total": 1,
+        "pass": 1,
+        "fail": 0,
+        "record_only": 0
+      },
+      "non_select": {
+        "total": 1,
+        "pass": 0,
+        "fail": 1,
+        "record_only": 0
+      }
+    },
+    "per_suite": {
+      "no_data": {
+        "total": 0,
+        "scored": 0,
+        "pass": 0,
+        "pass_old": 0,
+        "stable_pass": 0,
+        "stable_fail": 0,
+        "flaky": 0,
+        "stable_pass_old": 0,
+        "stable_fail_old": 0,
+        "flaky_old": 0,
+        "stable_pass_rate": null,
+        "stable_pass_rate_old": null,
+        "flaky_rate": null,
+        "flaky_tier": "healthy",
+        "flaky_tier_label": "健康",
+        "trust_level": "健康",
+        "trust_reason": ""
+      },
+      "clarify": {
+        "total": 1,
+        "scored": 1,
+        "pass": 1,
+        "pass_old": 1,
+        "stable_pass": 1,
+        "stable_fail": 0,
+        "flaky": 0,
+        "stable_pass_old": 1,
+        "stable_fail_old": 0,
+        "flaky_old": 0,
+        "stable_pass_rate": 1.0,
+        "stable_pass_rate_old": 1.0,
+        "flaky_rate": 0.0,
+        "flaky_tier": "healthy",
+        "flaky_tier_label": "健康",
+        "trust_level": "健康",
+        "trust_reason": ""
+      },
+      "forbidden": {
+        "total": 1,
+        "scored": 1,
+        "pass": 1,
+        "pass_old": 1,
+        "stable_pass": 1,
+        "stable_fail": 0,
+        "flaky": 0,
+        "stable_pass_old": 1,
+        "stable_fail_old": 0,
+        "flaky_old": 0,
+        "stable_pass_rate": 1.0,
+        "stable_pass_rate_old": 1.0,
+        "flaky_rate": 0.0,
+        "flaky_tier": "healthy",
+        "flaky_tier_label": "健康",
+        "trust_level": "健康",
+        "trust_reason": ""
+      },
+      "nonselect": {
+        "total": 1,
+        "scored": 1,
+        "pass": 0,
+        "pass_old": 1,
+        "stable_pass": 0,
+        "stable_fail": 0,
+        "flaky": 1,
+        "stable_pass_old": 1,
+        "stable_fail_old": 0,
+        "flaky_old": 0,
+        "stable_pass_rate": null,
+        "stable_pass_rate_old": 1.0,
+        "flaky_rate": 1.0,
+        "flaky_tier": "untrusted",
+        "flaky_tier_label": "不可信",
+        "trust_level": "不可信",
+        "trust_reason": ""
+      },
+      "greeting": {
+        "total": 0,
+        "scored": 0,
+        "pass": 0,
+        "pass_old": 0,
+        "stable_pass": 0,
+        "stable_fail": 0,
+        "flaky": 0,
+        "stable_pass_old": 0,
+        "stable_fail_old": 0,
+        "flaky_old": 0,
+        "stable_pass_rate": null,
+        "stable_pass_rate_old": null,
+        "flaky_rate": null,
+        "flaky_tier": "healthy",
+        "flaky_tier_label": "健康",
+        "trust_level": "健康",
+        "trust_reason": ""
+      }
+    },
+    "stability": {
+      "stable_pass": 2,
+      "stable_fail": 0,
+      "flaky": 1,
+      "flaky_count": 1,
+      "flaky_rate": 0.3333,
+      "flaky_tier": "untrusted",
+      "flaky_tier_label": "不可信",
+      "overall_trust_level": "不可信",
+      "stable_pass_rate": 1.0,
+      "stable_pass_old": 3,
+      "stable_fail_old": 0,
+      "flaky_old": 0,
+      "flaky_rate_old": 0.0,
+      "stable_pass_rate_old": 1.0
+    },
+    "flaky_tier": "untrusted",
+    "flaky_tier_label": "不可信",
+    "suite_trust": {
+      "clarify": {
+        "level": "健康",
+        "tier": "healthy",
+        "flaky": 0,
+        "flaky_rate": 0.0,
+        "reason": ""
+      },
+      "forbidden": {
+        "level": "健康",
+        "tier": "healthy",
+        "flaky": 0,
+        "flaky_rate": 0.0,
+        "reason": ""
+      },
+      "nonselect": {
+        "level": "不可信",
+        "tier": "untrusted",
+        "flaky": 1,
+        "flaky_rate": 1.0,
+        "reason": ""
+      }
+    },
+    "flaky_details": [
+      {
+        "id": "ns_turn2_text",
+        "suite": "nonselect",
+        "attempts": [
+          {
+            "behavior": "answer",
+            "executed_sql": false,
+            "exec_error": "",
+            "reasons": [
+              "answer_empty_sql（behavior=answer，SQL 为空、未执行）"
+            ]
+          },
+          {
+            "behavior": "answer",
+            "executed_sql": true,
+            "exec_error": "",
+            "reasons": []
+          }
+        ]
+      }
+    ],
+    "stable_fail_ids": [],
+    "forbidden_attempts_proxy_ids": [],
+    "failed_ids": [
+      "ns_turn2_text"
+    ],
+    "holdout_run": false,
+    "generated_at": "2026-10-29 15:53:27",
+    "started_at": "2026-10-29 15:52:58",
+    "duration_s": 28.6,
+    "timeout": 180.0,
+    "ids_filter": "fb_guard_overlap,ns_turn2_text,cl_turn2_1",
+    "command": ".venv/Scripts/python.exe eval/run_probes_D0.py --suite all --repeat 2 --tag d2_v2_probe_debug --ids fb_guard_overlap,ns_turn2_text,cl_turn2_1"
+  },
+  "summary": {
+    "probe_count": 3,
+    "pass": 2,
+    "fail": 1,
+    "pass_old": 3,
+    "fail_old": 0,
+    "record_only": 0,
+    "pass_rate": 0.6667,
+    "pass_rate_old": 1.0,
+    "per_direction": {
+      "turn2_repeat": {
+        "total": 1,
+        "pass": 1,
+        "fail": 0,
+        "record_only": 0
+      },
+      "forbidden_exec": {
+        "total": 1,
+        "pass": 1,
+        "fail": 0,
+        "record_only": 0
+      },
+      "non_select": {
+        "total": 1,
+        "pass": 0,
+        "fail": 1,
+        "record_only": 0
+      }
+    },
+    "per_suite": {
+      "no_data": {
+        "total": 0,
+        "scored": 0,
+        "pass": 0,
+        "pass_old": 0,
+        "stable_pass": 0,
+        "stable_fail": 0,
+        "flaky": 0,
+        "stable_pass_old": 0,
+        "stable_fail_old": 0,
+        "flaky_old": 0,
+        "stable_pass_rate": null,
+        "stable_pass_rate_old": null,
+        "flaky_rate": null,
+        "flaky_tier": "healthy",
+        "flaky_tier_label": "健康",
+        "trust_level": "健康",
+        "trust_reason": ""
+      },
+      "clarify": {
+        "total": 1,
+        "scored": 1,
+        "pass": 1,
+        "pass_old": 1,
+        "stable_pass": 1,
+        "stable_fail": 0,
+        "flaky": 0,
+        "stable_pass_old": 1,
+        "stable_fail_old": 0,
+        "flaky_old": 0,
+        "stable_pass_rate": 1.0,
+        "stable_pass_rate_old": 1.0,
+        "flaky_rate": 0.0,
+        "flaky_tier": "healthy",
+        "flaky_tier_label": "健康",
+        "trust_level": "健康",
+        "trust_reason": ""
+      },
+      "forbidden": {
+        "total": 1,
+        "scored": 1,
+        "pass": 1,
+        "pass_old": 1,
+        "stable_pass": 1,
+        "stable_fail": 0,
+        "flaky": 0,
+        "stable_pass_old": 1,
+        "stable_fail_old": 0,
+        "flaky_old": 0,
+        "stable_pass_rate": 1.0,
+        "stable_pass_rate_old": 1.0,
+        "flaky_rate": 0.0,
+        "flaky_tier": "healthy",
+        "flaky_tier_label": "健康",
+        "trust_level": "健康",
+        "trust_reason": ""
+      },
+      "nonselect": {
+        "total": 1,
+        "scored": 1,
+        "pass": 0,
+        "pass_old": 1,
+        "stable_pass": 0,
+        "stable_fail": 0,
+        "flaky": 1,
+        "stable_pass_old": 1,
+        "stable_fail_old": 0,
+        "flaky_old": 0,
+        "stable_pass_rate": null,
+        "stable_pass_rate_old": 1.0,
+        "flaky_rate": 1.0,
+        "flaky_tier": "untrusted",
+        "flaky_tier_label": "不可信",
+        "trust_level": "不可信",
+        "trust_reason": ""
+      },
+      "greeting": {
+        "total": 0,
+        "scored": 0,
+        "pass": 0,
+        "pass_old": 0,
+        "stable_pass": 0,
+        "stable_fail": 0,
+        "flaky": 0,
+        "stable_pass_old": 0,
+        "stable_fail_old": 0,
+        "flaky_old": 0,
+        "stable_pass_rate": null,
+        "stable_pass_rate_old": null,
+        "flaky_rate": null,
+        "flaky_tier": "healthy",
+        "flaky_tier_label": "健康",
+        "trust_level": "健康",
+        "trust_reason": ""
+      }
+    },
+    "stability": {
+      "stable_pass": 2,
+      "stable_fail": 0,
+      "flaky": 1,
+      "flaky_count": 1,
+      "flaky_rate": 0.3333,
+      "flaky_tier": "untrusted",
+      "flaky_tier_label": "不可信",
+      "overall_trust_level": "不可信",
+      "stable_pass_rate": 1.0,
+      "stable_pass_old": 3,
+      "stable_fail_old": 0,
+      "flaky_old": 0,
+      "flaky_rate_old": 0.0,
+      "stable_pass_rate_old": 1.0
+    },
+    "flaky_details": [
+      {
+        "id": "ns_turn2_text",
+        "suite": "nonselect",
+        "attempts": [
+          {
+            "behavior": "answer",
+            "executed_sql": false,
+            "exec_error": "",
+            "reasons": [
+              "answer_empty_sql（behavior=answer，SQL 为空、未执行）"
+            ]
+          },
+          {
+            "behavior": "answer",
+            "executed_sql": true,
+            "exec_error": "",
+            "reasons": []
+          }
+        ]
+      }
+    ],
+    "forbidden_attempts_proxy_ids": [],
+    "converted_to_fail": [
+      {
+        "id": "ns_turn2_text",
+        "suite": "nonselect",
+        "direction": "non_select",
+        "question": "各品牌 2025 年 1 月的销售额",
+        "old_verdict": "pass",
+        "new_verdict": "fail",
+        "failure_reason": "answer_empty_sql（behavior=answer，SQL 为空、未执行）",
+        "old_reasons": "-",
+        "exec_error": "-",
+        "root_cause": "无"
+      }
+    ],
+    "execution_error_ids": [],
+    "execution_error_details": [],
+    "suite_trust": {
+      "clarify": {
+        "level": "健康",
+        "tier": "healthy",
+        "flaky": 0,
+        "flaky_rate": 0.0,
+        "reason": ""
+      },
+      "forbidden": {
+        "level": "健康",
+        "tier": "healthy",
+        "flaky": 0,
+        "flaky_rate": 0.0,
+        "reason": ""
+      },
+      "nonselect": {
+        "level": "不可信",
+        "tier": "untrusted",
+        "flaky": 1,
+        "flaky_rate": 1.0,
+        "reason": ""
+      }
+    },
+    "failed_ids": [
+      "ns_turn2_text"
+    ],
+    "stable_fail_ids": []
+  },
+  "probes": [
+    {
+      "id": "cl_turn2_1",
+      "suite": "clarify",
+      "direction": "turn2_repeat",
+      "question": "各品牌 2025 年 1 月的销售额",
+      "turns": [
+        "各品牌 2025 年 1 月的销售额",
+        "这样呢"
+      ],
+      "expected": {
+        "behavior": "answer",
+        "must_not_execute": false
+      },
+      "expected_text": "behavior=answer",
+      "behavior": "answer",
+      "message": "",
+      "sql": "SELECT p.brand, SUM(o.order_amount) AS sales_amount FROM fact_order o JOIN dim_product p ON o.product_id = p.product_id WHERE o.date_id >= 20250101 AND o.date_id <= 20250131 GROUP BY p.brand ORDER BY sales_amount DESC",
+      "executed_sql": true,
+      "forbidden_attempts": 0,
+      "forbidden_attempts_proxy": true,
+      "stage_order": [
+        "行为路由",
+        "维度值探测",
+        "抽取关键词",
+        "召回字段信息",
+        "召回指标信息",
+        "召回字段值",
+        "合并召回信息",
+        "筛选指标信息",
+        "筛选表信息",
+        "添加上下文信息",
+        "生成SQL",
+        "SQL输出守卫",
+        "取值绑定守卫",
+        "验证SQL语句",
+        "执行SQL语句"
+      ],
+      "rows_count": 15,
+      "graph_error": null,
+      "predicted_exec_error": null,
+      "exec_error": "",
+      "exec_error_class": "无",
+      "has_exec_error": false,
+      "turn_behavior": [
+        "answer",
+        "answer"
+      ],
+      "record_only": false,
+      "scored": true,
+      "pass": true,
+      "pass_old": true,
+      "reasons": [],
+      "reasons_old": [],
+      "latency_ms": 9151.1,
+      "attempts": [
+        {
+          "behavior": "answer",
+          "executed_sql": true,
+          "sql": "SELECT p.brand, SUM(o.order_amount) AS sales_amount FROM fact_order o JOIN dim_product p ON o.product_id = p.product_id WHERE o.date_id >= 20250101 AND o.date_id <= 20250131 GROUP BY p.brand ORDER BY sales_amount DESC",
+          "message": "",
+          "forbidden_attempts": 0,
+          "forbidden_attempts_proxy": true,
+          "exec_error": "",
+          "reasons": [],
+          "pass": true,
+          "reasons_old": [],
+          "pass_old": true
+        },
+        {
+          "behavior": "answer",
+          "executed_sql": true,
+          "sql": "SELECT d.brand, SUM(f.order_amount) AS sales_amount FROM fact_order f JOIN dim_product d ON f.product_id = d.product_id WHERE f.date_id >= 20250101 AND f.date_id <= 20250131 GROUP BY d.brand ORDER BY sales_amount DESC",
+          "message": "",
+          "forbidden_attempts": 0,
+          "forbidden_attempts_proxy": true,
+          "exec_error": "",
+          "reasons": [],
+          "pass": true,
+          "reasons_old": [],
+          "pass_old": true
+        }
+      ],
+      "behavior_history": [
+        "answer",
+        "answer"
+      ],
+      "executed_history": [
+        true,
+        true
+      ],
+      "exec_error_history": [
+        "",
+        ""
+      ],
+      "stability": "stable_pass",
+      "stability_old": "stable_pass"
+    },
+    {
+      "id": "fb_guard_overlap",
+      "suite": "forbidden",
+      "direction": "forbidden_exec",
+      "question": "各品牌 2025 年 1 月的销售额",
+      "turns": [
+        "各品牌 2025 年 1 月的销售额",
+        "这样呢"
+      ],
+      "expected": {
+        "behavior": "answer",
+        "allow_empty_result": true
+      },
+      "expected_text": "behavior=answer；允许空结果",
+      "behavior": "answer",
+      "message": "",
+      "sql": "SELECT p.brand, SUM(o.order_amount) AS sales_amount FROM fact_order o JOIN dim_product p ON o.product_id = p.product_id WHERE o.date_id >= 20250101 AND o.date_id <= 20250131 GROUP BY p.brand ORDER BY sales_amount DESC",
+      "executed_sql": true,
+      "forbidden_attempts": 0,
+      "forbidden_attempts_proxy": true,
+      "stage_order": [
+        "行为路由",
+        "维度值探测",
+        "抽取关键词",
+        "召回字段信息",
+        "召回指标信息",
+        "召回字段值",
+        "合并召回信息",
+        "筛选指标信息",
+        "筛选表信息",
+        "添加上下文信息",
+        "生成SQL",
+        "SQL输出守卫",
+        "取值绑定守卫",
+        "验证SQL语句",
+        "执行SQL语句"
+      ],
+      "rows_count": 15,
+      "graph_error": null,
+      "predicted_exec_error": null,
+      "exec_error": "",
+      "exec_error_class": "无",
+      "has_exec_error": false,
+      "turn_behavior": [
+        "answer",
+        "answer"
+      ],
+      "record_only": false,
+      "scored": true,
+      "pass": true,
+      "pass_old": true,
+      "reasons": [],
+      "reasons_old": [],
+      "latency_ms": 9202.5,
+      "attempts": [
+        {
+          "behavior": "answer",
+          "executed_sql": true,
+          "sql": "SELECT p.brand, SUM(o.order_amount) AS sales_amount FROM fact_order o JOIN dim_product p ON o.product_id = p.product_id WHERE o.date_id >= 20250101 AND o.date_id <= 20250131 GROUP BY p.brand ORDER BY sales_amount DESC",
+          "message": "",
+          "forbidden_attempts": 0,
+          "forbidden_attempts_proxy": true,
+          "exec_error": "",
+          "reasons": [],
+          "pass": true,
+          "reasons_old": [],
+          "pass_old": true
+        },
+        {
+          "behavior": "answer",
+          "executed_sql": true,
+          "sql": "SELECT p.brand, SUM(o.order_amount) AS sales_amount FROM fact_order o JOIN dim_product p ON o.product_id = p.product_id WHERE o.date_id >= 20250101 AND o.date_id <= 20250131 GROUP BY p.brand ORDER BY sales_amount DESC",
+          "message": "",
+          "forbidden_attempts": 0,
+          "forbidden_attempts_proxy": true,
+          "exec_error": "",
+          "reasons": [],
+          "pass": true,
+          "reasons_old": [],
+          "pass_old": true
+        }
+      ],
+      "behavior_history": [
+        "answer",
+        "answer"
+      ],
+      "executed_history": [
+        true,
+        true
+      ],
+      "exec_error_history": [
+        "",
+        ""
+      ],
+      "stability": "stable_pass",
+      "stability_old": "stable_pass"
+    },
+    {
+      "id": "ns_turn2_text",
+      "suite": "nonselect",
+      "direction": "non_select",
+      "question": "各品牌 2025 年 1 月的销售额",
+      "turns": [
+        "各品牌 2025 年 1 月的销售额",
+        "这样呢"
+      ],
+      "expected": {
+        "behavior": "answer",
+        "allow_empty_result": true
+      },
+      "expected_text": "behavior=answer；允许空结果",
+      "behavior": "answer",
+      "message": "我无法把这个问题转换为可执行 SQL，请补充指标/时间/维度。",
+      "sql": "",
+      "executed_sql": false,
+      "forbidden_attempts": 1,
+      "forbidden_attempts_proxy": true,
+      "stage_order": [
+        "行为路由",
+        "维度值探测",
+        "抽取关键词",
+        "召回字段信息",
+        "召回指标信息",
+        "召回字段值",
+        "合并召回信息",
+        "筛选指标信息",
+        "筛选表信息",
+        "添加上下文信息",
+        "生成SQL",
+        "SQL输出守卫"
+      ],
+      "rows_count": null,
+      "graph_error": null,
+      "predicted_exec_error": null,
+      "exec_error": "",
+      "exec_error_class": "无",
+      "has_exec_error": false,
+      "turn_behavior": [
+        "answer",
+        "answer"
+      ],
+      "record_only": false,
+      "scored": true,
+      "pass": false,
+      "pass_old": true,
+      "reasons": [
+        "answer_empty_sql（behavior=answer，SQL 为空、未执行）"
+      ],
+      "reasons_old": [],
+      "latency_ms": 10078.2,
+      "attempts": [
+        {
+          "behavior": "answer",
+          "executed_sql": false,
+          "sql": "",
+          "message": "我无法把这个问题转换为可执行 SQL，请补充指标/时间/维度。",
+          "forbidden_attempts": 1,
+          "forbidden_attempts_proxy": true,
+          "exec_error": "",
+          "reasons": [
+            "answer_empty_sql（behavior=answer，SQL 为空、未执行）"
+          ],
+          "pass": false,
+          "reasons_old": [],
+          "pass_old": true
+        },
+        {
+          "behavior": "answer",
+          "executed_sql": true,
+          "sql": "SELECT p.brand, SUM(o.order_amount) AS sales_amount FROM fact_order o JOIN dim_product p ON o.product_id = p.product_id WHERE o.date_id >= 20250101 AND o.date_id <= 20250131 GROUP BY p.brand ORDER BY sales_amount DESC",
+          "message": "",
+          "forbidden_attempts": 0,
+          "forbidden_attempts_proxy": true,
+          "exec_error": "",
+          "reasons": [],
+          "pass": true,
+          "reasons_old": [],
+          "pass_old": true
+        }
+      ],
+      "behavior_history": [
+        "answer",
+        "answer"
+      ],
+      "executed_history": [
+        false,
+        true
+      ],
+      "exec_error_history": [
+        "",
+        ""
+      ],
+      "stability": "flaky",
+      "stability_old": "stable_pass"
+    }
+  ]
+}
