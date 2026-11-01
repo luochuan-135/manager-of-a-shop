@@ -142,3 +142,57 @@
 - 提升方法：`IsPromoted=1` + 重启 explorer，或手动拖到托盘（**非阻断项**）。
 - 结论：**固定 `ShowWindow=7`**；`0` 与 `1` 均不采用。`run_daily_gate.ps1` 新 sha256 以主控汇报为准。
 
+## 9. `.wslconfig` 与宿主机内存（2026-11-01 14:20 改造）
+
+**最终配置**（`C:\Users\luochuan\.wslconfig`）：
+
+```ini
+[wsl2]
+memory=16GB
+processors=4
+swap=4GB
+
+[experimental]
+autoMemoryReclaim=gradual
+```
+
+| 指标 | 改造前（20GB，无回收） | 改造后（16GB + gradual） |
+| --- | --- | --- |
+| `vmmemWSL` | 16.66GB | **15.04GB**（冷启后）/ 14.74GB（空闲 3 分钟后） |
+| 宿主机可用 | 5.08GB | **6.65–7.17GB** |
+| WSL 内 `MemTotal` | — | **16.38GB**（配置生效） |
+| WSL 内 `MemAvailable` | — | 2.55GB |
+
+**自愈与门禁可用性**：`docker desktop stop` → `run_daily_gate.ps1 -DryRun -ScheduledDate 2026-11-02` 实测：引擎 **31s**、四服务 **106s**、总 **137s**、`exit 0`（600s 窗口充裕）；`finally` 终态日志正常输出（`gateExit=null`）。
+
+**关键发现（未达预期）**：内存大头不是页缓存，而是**容器实际占用**：
+
+| 容器 | 内存 |
+| --- | --- |
+| `elasticsearch` | **7.25GB** |
+| `ragflow-es-01` | 3.23GB |
+| `embedding` | 1.26GB |
+| mysql | 0.31GB |
+| qdrant | 0.14GB |
+
+ES 未设置堆上限，默认吃满容器可见内存的约 50%；把 WSL 上限从 20GB 降到 16GB **不会**让 ES 变小，只会把 VM 余量压到 **<1GB（15.04/15.62）**，明早反而更容易 OOM/引擎 500。
+
+**建议（待确认，本轮未执行）**：
+1. 给 ES 设堆上限（compose 加 `ES_JAVA_OPTS=-Xms2g -Xmx2g`），可释放约 5GB；配合 20GB 上限后宿主机预计剩余 12GB+；
+2. 或停掉 `ragflow-es-01`（3.2GB，与门禁无关）；
+3. 或把 `memory` 回到 20GB（VM 余量 3.3GB），但宿主机只剩 ~4.8GB。
+
+### 9.1 执行结果（2026-11-01 14:45，ES 堆 2GB + WSL 20GB + 停 ragflow）
+
+| 项 | 改造前 | 改造后 |
+| --- | --- | --- |
+| ES `heap_max` | 7.78GB（默认 50% 容器内存） | **2.00GB**（`-Xms2g -Xmx2g`） |
+| ES 容器内存 | 7.25GB | **2.51GB** |
+| `vmmemWSL` | 14.95GB（上限 15.62GB） | **8.43GB**（上限 19.54GB） |
+| 宿主可用 | 6.79GB | **13.64GB** |
+| 运行容器 | 6 个（含 ragflow-es-01 3.23GB / ragflow-mysql） | **4 个核心**（mysql/ES/Qdrant/TEI） |
+
+- 数据完整：`_cat/indices/data_agent` → **docs.count=75**（与改造前一致），卷 `dataagent_es_data` 未动。
+- 四服务：ES/Qdrant/TEI 均 200、MySQL 3307 通；DryRun（11-02）`环境就绪 0s`、`tag=D2R2L_20261102`、`rolling_window healthy=true`、`exit 0`、台账 sha 未变。
+- 说明：compose 位于 `2_ziliao/docker`（**不在任何 git 仓库**），该改动只落盘不入库；恢复 ragflow：`docker start ragflow-es-01 ragflow-mysql`。
+

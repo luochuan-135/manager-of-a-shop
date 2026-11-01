@@ -15,6 +15,8 @@
 
 ## 2. 三项检查（逐条打勾）
 
+0. **宿主内存与 WSL 余量**（2026-11-01 新增，当晚已压降）：`Get-Process vmmemWSL` 与 `Win32_OperatingSystem.FreePhysicalMemory`。**16:45 实测：`vmmem=8.43GB`（上限 19.5GB）、宿主剩 13.64GB → 已宽裕**（ES 堆限 2GB 生效、ragflow 容器已停）。若 10:00 自愈拉起后仍出现引擎 500：`docker desktop stop` → `wsl --shutdown` → 再用 WMI 重拉，恢复后手动补跑 `-Tag D2R2L_20261102_FIX -ScheduledDate 2026-11-02 -CountsTowardWindow true -TriggeredBy manual_backfill -Reason engine_500_after_selfheal`。
+
 1. **日期 tag**：最新报告名与台账 tag 是否为 `D2R2L_20261101`（不再是 `DAY<n>`）。
 2. **滚动窗口**：台账 `rolling_window` 是否为
    - `days = ["2026-10-30","2026-10-31","2026-11-01"]`（升序，取最近 3 天）
