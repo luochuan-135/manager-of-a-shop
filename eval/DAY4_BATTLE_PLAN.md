@@ -44,6 +44,42 @@
 ## 5. 缺口审计（本轮新增）
 
 1. **跨年 tag**：`yyyyMMdd` 纯数值，已由 C22 验证 `2027-01-01 → D2R2L_20270101`，无截断。
-2. **台账提交方案（关键缺口）**：该目录**不是 git 仓库**，轻量 CI **无处可 checkout**。轻量 CI 要真正跑起来，必须先初始化仓库并推到远端（或在 CI 侧挂载台账 artifact）；在此之前只能本地跑 `eval/ci_check_reports.py`。
+2. **台账提交方案（关键缺口）**：仓库已 `git init`（提交 `1bdb045` / `c1f0e70`），但**无远端**，轻量 CI 仍无法在云端 checkout；要上线需先配置远端并推送（或在 CI 侧挂载台账 artifact）。在此之前本地校验用 `eval/ci_check_reports.py`。
 3. **Runner 与本地端口冲突**：双保险方案要求串行或端口重映射（3308/9081/6335/8082）并隔离数据集，否则可能读到同一库仍判绿——已在 `CI_SELF_HOSTED_RUNNER.md` 写明。
-4. **内存压力（新发现）**：`vmmemWSL` 已占 ~15.8GB（WSL 默认上限约 50% = 15.9GB），整机剩余 ~4GB；今晚引擎出现两次 “500 但进程存在”。建议（待确认）：调 `.wslconfig`（如 `memory=20GB`）或停掉其它项目容器（neo4j/kibana/ragflow）后再跑门禁。
+4. **内存压力（已处理 2026-11-01 14:45）**：ES 堆限 2GB（`heap_max` 7.78→2.00GB）、`vmmemWSL` 14.95→8.41GB、宿主剩余 6.79→13.75GB；`ragflow-es-01`/`ragflow-mysql` 已停（`docker start` 可恢复）。
+
+## 6. 明早故障树与抢救命令（2026-11-01 晚固化）
+
+> 第一步永远是：`.\eval\schedule\check_health.ps1`（全绿打印 `All services healthy` 且 exit 0；有红则打印具体服务并 exit 1）。
+
+### 场景 A：10:00 触发但 `exit 2`（环境未就绪、未写台账）
+1. 看日志 `eval\reports\schedule\daily_gate_20261102.log`，确认是“引擎/服务未就绪”。
+2. `docker ps -a --filter name=elasticsearch`：
+   - `Exited` → `docker start elasticsearch` → 等 20 秒 → `curl http://localhost:9080/`（**注意是 9080，不是 9200**）应 200。
+   - 若 `ragflow-es-01` 抢了 9080 → `docker stop ragflow-es-01`。
+3. 补跑：
+   ```powershell
+   .\eval\schedule\run_daily_gate.ps1 -Tag D2R2L_20261102_FIX -ScheduledDate 2026-11-02 `
+     -CountsTowardWindow $true -TriggeredBy manual_backfill -Reason env_not_ready_exit2
+   ```
+
+### 场景 B：Docker 引擎假死（`docker version` 超时 / API 500）
+```powershell
+docker desktop stop
+wsl --shutdown
+# 等 5 秒后用 WMI 重拉（脱离进程树，避免被任务树回收）
+$p = "C:\Program Files\Docker\Docker\Docker Desktop.exe"
+$si = New-CimInstance -ClassName Win32_ProcessStartup -ClientOnly -Property @{ ShowWindow = [uint16]7 }
+$r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create `
+      -Arguments @{ CommandLine = ('"{0}"' -f $p); ProcessStartupInformation = $si }
+```
+然后：`check_health.ps1` → `run_daily_gate.ps1 -DryRun -ScheduledDate 2026-11-02 -CountsTowardWindow $true` → 若主任务已失败，按场景 A 补跑。
+
+### 场景 C：门禁 red（业务/模型退化）
+1. 打开 `D2R2L_20261102_*.json`，定位失败的 smoke 或探针与 `failure_type`。
+2. **不当场改码**；先在下方“待归因项”登记，完成取证（报告 + 日志 + 逐题 diff）后再决定是否另起小批修复。
+
+| 日期 | 用例 | failure_type | 证据路径 | 结论 |
+| --- | --- | --- | --- | --- |
+|  |  |  |  |  |
+
