@@ -1,11 +1,6 @@
-version: 1.0
+version: "1.0"
 name: daily-gate-light
 displayName: 每日门禁轻量校验
-
-triggers:
-  schedule:
-    - cron: '10 10 ? * *'
-
 stages:
   - stage:
     name: check
@@ -16,8 +11,15 @@ stages:
       - step: shell@agent
         name: check_ledger
         displayName: 校验台账与滚动窗口
+        scheduleType: DISTRIBUTED
+        gitClone: "true"
         script: |
           set -e
           if command -v python3 >/dev/null 2>&1; then PY=python3; else PY=python; fi
           $PY --version
           $PY eval/ci_check_reports.py
+triggers:
+  trigger: auto
+  schedule:
+    - cron: 0 10 10 * *
+notify: []
