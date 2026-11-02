@@ -1,8 +1,10 @@
 # Gitee Go 轻量门禁（只读台账/报告，不启动任何容器）
-# 说明：Gitee 不会执行 .github/workflows；本文件供 Gitee Go 使用。
-# 启用步骤见 eval/CI_GITEE.md。
-# 注意：cron 为 6 段（分钟 小时 日 月 周 年，秒由系统填充）；时区以 Gitee 服务端为准，
-# 若服务端为 UTC，请把 `10 10 * * ?` 改成 `10 2 * * ?`（02:10 UTC = 10:10 北京）。
+# 说明：Gitee 不执行 .github/workflows；本文件给 Gitee Go 用。
+# 启用步骤见 eval/CI_GITEE_GO_MANUAL.md。
+# cron 为 6 段（分钟 小时 日 月 周 年，秒由系统填充）；时区以 Gitee 服务端为准：
+#   - 若服务端为中国时区：`10 10 * * ?` = 每天 10:10
+#   - 若服务端为 UTC：     `10 2 * * ?`  = 每天 10:10 北京时间
+# 首次启用后连续两天对时确认，再决定是否调整。
 
 version: 1.0
 name: daily-gate-light
@@ -23,5 +25,7 @@ stages:
           name: check_ledger
           displayName: 校验台账与滚动窗口
           script: |
-            python3 --version
-            python3 eval/ci_check_reports.py
+            set -e
+            if command -v python3 >/dev/null 2>&1; then PY=python3; else PY=python; fi
+            $PY --version
+            $PY eval/ci_check_reports.py
