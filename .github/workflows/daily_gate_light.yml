@@ -16,6 +16,7 @@ jobs:
   check-reports:
     name: check-reports
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -28,3 +29,16 @@ jobs:
       - name: Check daily gate ledger
         # 退出码：0=通过、1=红/台账缺失/台账非法
         run: python eval/ci_check_reports.py
+
+      - name: Upload ledger and latest reports
+        # 无论红绿都上传，便于事后取证（不设为 required check）
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-gate-ledger
+          path: |
+            eval/reports/D2R2L_DAYS.json
+            eval/reports/D2R2L_2*.json
+            eval/reports/D2R2L_2*.md
+          if-no-files-found: warn
+          retention-days: 14
