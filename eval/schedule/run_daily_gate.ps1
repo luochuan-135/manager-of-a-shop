@@ -929,14 +929,17 @@ try {
             $md.Add('')
             $md.Add('## KNOWN_FAILS')
             $md.Add('')
-            $md.Add(('- 登记条数：{0}' -f @($known.known_fails.PSObject.Properties.Name).Count))
+            $md.Add(('- 登记条数：{0}' -f @($known.known_fails.PSObject.Properties.Name | Where-Object { $_ }).Count))
             $md.Add(('- 命中：`{0}`' -f (@($known.registered_hit) -join '、')))
             $md.Add(('- 未登记 stable_fail：`{0}`' -f (@($known.unregistered) -join '、')))
             $md.Add(('- 可缩表：`{0}`' -f (@($known.shrink_candidates) -join '、')))
         }
         $md.Add('')
-        $md.Add(('窗口进度：**{0}/{1} 天**（按不同 scheduled_date；`counts_toward_window=false` 不计入；台账 `{2}`）' -f `
-            @($days | Where-Object { -not (Test-Invalidated $_) -and (Test-CountsTowardWindow $_) } | ForEach-Object { Get-EffectiveScheduledDate $_ } | Sort-Object -Unique).Count, $WindowDays, $LedgerPath))
+        $winDaysCount = @($rw.Meta.days | Where-Object { $_ }).Count
+        $winSize      = if ($rw.Meta.size) { [int]$rw.Meta.size } else { $WindowDays }
+        $validDateCnt = @($days | Where-Object { -not (Test-Invalidated $_) -and (Test-CountsTowardWindow $_) } | ForEach-Object { Get-EffectiveScheduledDate $_ } | Sort-Object -Unique).Count
+        $md.Add(('窗口进度：**{0}/{1} 天**（滚动窗口最近 {1} 天；有效日期共 {2} 个；`counts_toward_window=false` 不计入；台账 `{3}`）' -f `
+            $winDaysCount, $winSize, $validDateCnt, $LedgerPath))
         $md.Add('')
         $md.Add('> 本摘要由 `eval/schedule/run_daily_gate.ps1` 自动生成；门禁红则只做只读归因，不改码。')
 

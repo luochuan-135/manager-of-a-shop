@@ -44,11 +44,13 @@
 ## 5. 缺口审计（本轮新增）
 
 1. **跨年 tag**：`yyyyMMdd` 纯数值，已由 C22 验证 `2027-01-01 → D2R2L_20270101`，无截断。
-2. **台账提交方案（关键缺口）**：仓库已 `git init`（提交 `1bdb045` / `c1f0e70`），但**无远端**，轻量 CI 仍无法在云端 checkout；要上线需先配置远端并推送（或在 CI 侧挂载台账 artifact）。在此之前本地校验用 `eval/ci_check_reports.py`。
+2. **台账提交方案**：仓库已推到 Gitee（`origin/master`，`65c5753`），云端可读到台账；但 **Gitee 不执行 `.github/workflows`**，需在 Gitee Go 导入 `.workflow/daily-gate-light.yml`（待后台核对插件/时区），或按 `eval/CI_GITEE.md §4` 走 GitHub 镜像。
 3. **Runner 与本地端口冲突**：双保险方案要求串行或端口重映射（3308/9081/6335/8082）并隔离数据集，否则可能读到同一库仍判绿——已在 `CI_SELF_HOSTED_RUNNER.md` 写明。
 4. **内存压力（已处理 2026-11-01 14:45）**：ES 堆限 2GB（`heap_max` 7.78→2.00GB）、`vmmemWSL` 14.95→8.41GB、宿主剩余 6.79→13.75GB；`ragflow-es-01`/`ragflow-mysql` 已停（`docker start` 可恢复）。
 
 ## 6. 明早故障树与抢救命令（2026-11-01 晚固化）
+
+> 任务静默状态（2026-11-02 09:08 实测）：两个任务的 `<Arguments>` 均含 `-WindowStyle Hidden`，手动 `/run` 期间 **可见 PowerShell 窗口 = 0**，日志正常写入、同日去重 exit 0。**仍可见的只是 Docker Desktop 窗口（最小化 `ShowWindow=7`，Electron 无法真正隐藏）**，不影响门禁。
 
 > 第一步永远是：`.\eval\schedule\check_health.ps1`（全绿打印 `All services healthy` 且 exit 0；有红则打印具体服务并 exit 1）。
 
