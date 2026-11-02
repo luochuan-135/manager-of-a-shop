@@ -1,0 +1,66 @@
+# 应用编排：只定义 api 服务，四个基础服务由 2_ziliao/docker 的 compose 项目（dataagent）管理，
+# 本文件通过 external 网络 dataagent_default 复用它们，不重复定义、不接管其生命周期。
+#
+# 关于 depends_on：
+#   Docker Compose v2.40 仍不支持 depends_on 引用未在“同一项目模型”内定义的服务，
+#   实测 `depends_on: [mysql]` 与长语法 required: false 均报
+#   "service \"api\" depends on undefined service \"mysql\": invalid compose project"。
+#   因此在“不重复定义基础服务”的前提下无法声明 depends_on，改用：
+#     restart: unless-stopped + 基础服务常驻 + 启动前置检查（见 README 排障章节）。
+#   （备选方案 include 基础 compose 会被迫接管 mysql/ES 端口与生命周期，且 base 与 c5smoke
+#     覆盖文件无法同时 include，故不采用。）
+#
+# 端口说明（宿主发布端口 != 容器内部端口，容器内一律用内部端口）：
+#   mysql: 3307 -> 3306 | elasticsearch: 9080 -> 9200 | qdrant: 仅容器网络 6333（宿主未发布） | embedding: 8081 -> 80
+
+name: dataagent-app
+
+services:
+  api:
+    build:
+      context: ..            # 仓库根（main.py 所在目录）
+      dockerfile: deploy/Dockerfile.app
+    image: ${API_IMAGE:-data-agent/api:0.1.0}
+    container_name: dataagent-api
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false       # 允许未创建 .env 时 compose config 仍可校验；缺失 LLM_API_KEY 时容器启动会明确报错
+    environment:
+      # 显式收敛时区，日志时间与宿主机一致
+      TZ: ${TZ:-Asia/Shanghai}
+    ports:
+      - "${API_PORT:-8000}:8000"
+    volumes:
+      # 容器内配置覆盖：仓库 conf/app_config.yaml 保持不动，地址指向 Docker 网络服务名
+      - ./app_config.container.yaml:/app/conf/app_config.yaml:ro
+      # 日志（Dockerfile 已创建 /app/logs，命名卷首次挂载继承 app 用户属主）
+      - api_logs:/app/logs
+    networks:
+      - dataagent
+    healthcheck:
+      # main.py 未提供 health 路由，只探测端口，不编造路径
+      test:
+        - CMD
+        - python
+        - -c
+        - "import socket; s=socket.create_connection(('127.0.0.1', 8000), 3); s.close()"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  dataagent:
+    external: true
+    name: dataagent_default
+
+volumes:
+  api_logs:
+    name: dataagent_api_logs

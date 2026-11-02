@@ -1,0 +1,13 @@
+# 构建上下文忽略清单（配合 deploy/Dockerfile.app 使用；BuildKit 会读取 <Dockerfile>.dockerignore）
+.venv/
+logs/
+eval/
+.git/
+.gitignore
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.idea/
+.vscode/
+2_ziliao/
+deploy/

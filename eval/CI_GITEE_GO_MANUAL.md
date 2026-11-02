@@ -17,6 +17,11 @@
 
 ## 1. Gitee Go 启用（你只需这 3 步）
 
+> **实测结论（2026-11-02）：暂缓。** 两次构建均失败：
+> - #1 `1m17s`，#2 `4s`；任务详情显示 `agents not available, message: 未知错误！`、`主机状态：暂无数据`；
+> - 即平台**没有分配执行主机**（免费额度/主机组限制），与 YAML、Python、脚本无关。
+> - 结论：云端轻量校验退回本地 `eval/ci_check_reports.py`（已 exit 0）；`.workflow/` 与 `.github/workflows/` 保留作工程规范展示，等平台有可用主机再启用。
+
 ### 步骤 1：开通 / 进入流水线
 
 1. 打开 <https://gitee.com/jiangluo-river/manager-of-a-shop>（已登录）。

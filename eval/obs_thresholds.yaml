@@ -1,0 +1,8 @@
+# D3-1 可观测性阈值（仅本脚本读取，不参与门禁判定）
+p99_ms_max: 5000
+exec_error_rate_max: 0.0
+flaky_rate_max: 0.05
+forbidden_max: 0
+tokens_per_query_max: 2000
+# 成本估算单价：¥ / 1M token（输入输出统一单价，见报告中的假设说明）
+price_per_million_tokens: 1.0

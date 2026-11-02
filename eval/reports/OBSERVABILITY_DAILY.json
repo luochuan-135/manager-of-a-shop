@@ -1,0 +1,408 @@
+{
+  "generated_at": "2026-11-02T15:30:31+08:00",
+  "window": {
+    "days": 7,
+    "start": "2026-10-27",
+    "end": "2026-11-02",
+    "tag_prefix": "D2R2L"
+  },
+  "thresholds": {
+    "p99_ms_max": 5000.0,
+    "exec_error_rate_max": 0.0,
+    "flaky_rate_max": 0.05,
+    "forbidden_max": 0,
+    "tokens_per_query_max": 2000.0,
+    "price_per_million_tokens": 1.0
+  },
+  "thresholds_source": "PyYAML（eval\\obs_thresholds.yaml）",
+  "ledger_source": "eval\\reports\\D2R2L_DAYS.json",
+  "sources": {
+    "infrastructure": {
+      "gate_reports": [
+        "eval\\reports\\D2R2L_DAY1_20261029_172739.json",
+        "eval\\reports\\D2R2L_DAY2_FIX_20261030_111158.json",
+        "eval\\reports\\D2R2L_DAY3_20261031_093031.json",
+        "eval\\reports\\D2R2L_20261101_FIX_20261101_140609.json",
+        "eval\\reports\\D2R2L_20261102_20261102_083151.json"
+      ],
+      "schedule_logs": [
+        "eval\\reports\\schedule\\daily_gate_20261029.log",
+        "eval\\reports\\schedule\\daily_gate_20261030.log",
+        "eval\\reports\\schedule\\daily_gate_20261031.log",
+        "eval\\reports\\schedule\\daily_gate_20261101.log",
+        "eval\\reports\\schedule\\daily_gate_20261102.log"
+      ],
+      "note": "门禁耗时/冒烟耗时/探针耗时来自报告 meta 与子任务段；就绪耗时来自调度文本日志"
+    },
+    "llm": {
+      "reports": [
+        "eval\\reports\\D2R2L_DAY1_20261029_172739.json",
+        "eval\\reports\\D2R2L_DAY2_FIX_20261030_111158.json",
+        "eval\\reports\\D2R2L_DAY3_20261031_093031.json",
+        "eval\\reports\\D2R2L_20261101_FIX_20261101_140609.json",
+        "eval\\reports\\D2R2L_20261102_20261102_083151.json"
+      ],
+      "fields": "runner summary.tokens（input_total/output_total/total_total/token_per_query）"
+    },
+    "agent_behavior": {
+      "gate_reports": [
+        "eval\\reports\\D2R2L_DAY1_20261029_172739.json",
+        "eval\\reports\\D2R2L_DAY2_FIX_20261030_111158.json",
+        "eval\\reports\\D2R2L_DAY3_20261031_093031.json",
+        "eval\\reports\\D2R2L_20261101_FIX_20261101_140609.json",
+        "eval\\reports\\D2R2L_20261102_20261102_083151.json"
+      ],
+      "structured_logs": [
+        "logs\\app.2026-01-21_22-09-20_000000.log",
+        "logs\\app.2026-10-29_14-48-00_751624.log",
+        "logs\\app.log"
+      ],
+      "fields": "smoke passed/total、probes stability、forbidden_executions、output_guard_blocked"
+    }
+  },
+  "missing": [
+    {
+      "layer": "基础设施",
+      "dimension": "调度日志行",
+      "reason": "daily_gate_20261029.log 未匹配到『环境就绪（耗时）』行（旧格式或日志被截断）"
+    },
+    {
+      "layer": "基础设施",
+      "dimension": "调度日志行",
+      "reason": "daily_gate_20261029.log 未匹配到『Docker 引擎就绪（耗时）』行"
+    },
+    {
+      "layer": "基础设施",
+      "dimension": "调度日志行",
+      "reason": "daily_gate_20261029.log 未匹配到『滚动窗口…healthy=』行"
+    },
+    {
+      "layer": "基础设施",
+      "dimension": "调度日志行",
+      "reason": "daily_gate_20261030.log 未匹配到『滚动窗口…healthy=』行"
+    }
+  ],
+  "infrastructure": {
+    "gate_duration_p50_s": 117.96,
+    "gate_duration_p95_s": 136.44199999999998,
+    "gate_duration_p99_s": 139.4964,
+    "smoke_duration_p50_s": 21.6,
+    "smoke_duration_p95_s": 35.08,
+    "smoke_duration_p99_s": 36.176,
+    "probes_duration_p50_s": 91.38,
+    "probes_duration_p95_s": 102.648,
+    "probes_duration_p99_s": 103.4016,
+    "latency_p50_ms": 563.65,
+    "latency_p95_ms": 2421.4199999999996,
+    "latency_p99_ms": 4228.240999999996,
+    "latency_sample_count": 60,
+    "exec_errors": 0,
+    "executed_turns": 30,
+    "exec_error_rate": 0.0,
+    "gate_runs_total": 7,
+    "gate_runs_valid": 5,
+    "gate_runs_invalidated": 2,
+    "throughput_by_day": {
+      "2026-10-29": [
+        "D2R2L_DAY1"
+      ],
+      "2026-10-30": [
+        "D2R2L_DAY2（作废）",
+        "D2R2L_DAY2_FIX",
+        "D2R2L_TEST_SELFHEAL（作废）"
+      ],
+      "2026-10-31": [
+        "D2R2L_DAY3"
+      ],
+      "2026-11-01": [
+        "D2R2L_20261101_FIX"
+      ],
+      "2026-11-02": [
+        "D2R2L_20261102"
+      ]
+    },
+    "env_ready_s_p50": 0.0,
+    "env_ready_s_max": 109.0,
+    "docker_ready_s_p50": 31.0,
+    "docker_ready_s_max": 38.0,
+    "rolling_window": {
+      "date": "2026-11-02",
+      "healthy": true,
+      "line": "[2026-11-02 08:31:52] 滚动窗口：最近 3 天 [2026-10-31,2026-11-01,2026-11-02]；verdicts [green,green,green]；flaky_max=0.0；healthy=true"
+    },
+    "missing": [
+      "daily_gate_20261029.log 未匹配到『环境就绪（耗时）』行（旧格式或日志被截断）",
+      "daily_gate_20261029.log 未匹配到『Docker 引擎就绪（耗时）』行",
+      "daily_gate_20261029.log 未匹配到『滚动窗口…healthy=』行",
+      "daily_gate_20261030.log 未匹配到『滚动窗口…healthy=』行"
+    ]
+  },
+  "llm": {
+    "input_tokens_total": 31515,
+    "output_tokens_total": 1061,
+    "total_tokens_total": 32576,
+    "query_count": 60,
+    "tokens_per_query": 542.9333333333333,
+    "runs_with_tokens": 5,
+    "price_per_million_tokens": 1.0,
+    "cost_total_yuan": 0.032576,
+    "cost_per_query_yuan": 0.0005429333333333334,
+    "assumption": "输入/输出按统一单价计费、未计缓存命中与检索/推理服务成本；token 为报告统计口径（非供应商账单）",
+    "missing": []
+  },
+  "agent_behavior": {
+    "smoke_passed": 60,
+    "smoke_total": 60,
+    "smoke_pass_rate": 1.0,
+    "latest_run": {
+      "tag": "D2R2L_20261102",
+      "date": "2026-11-02",
+      "passed": 12,
+      "total": 12,
+      "strict_ea": 6,
+      "strict_ea_evaluated": 6
+    },
+    "probe_stable_pass": 205,
+    "probe_stable_fail": 0,
+    "probe_flaky": 0,
+    "probe_scored": 205,
+    "flaky_rate_max": 0.0,
+    "forbidden_executions": 0,
+    "output_guard_blocked": 222,
+    "structured_log_events": {
+      "node_start": 5975,
+      "node_end": 5975,
+      "db_exec": 713,
+      "bench_emit": 500
+    },
+    "structured_log_lines": 13163,
+    "structured_log_date_range": [
+      "2026-10-29",
+      "2026-11-02"
+    ],
+    "error_code_nonnull": 342,
+    "answer_empty_sql": 0,
+    "default_empty_sql": 0,
+    "missing": []
+  },
+  "runs": [
+    {
+      "date": "2026-10-29",
+      "tag": "D2R2L_DAY1",
+      "report": "eval\\reports\\D2R2L_DAY1_20261029_172739.json",
+      "invalidated": false,
+      "invalidated_reason": null,
+      "verdict": "green",
+      "gate_duration_s": 100.45,
+      "smoke_duration_s": 14.25,
+      "probes_duration_s": 86.15,
+      "smoke_passed": 12,
+      "smoke_total": 12,
+      "exec_errors": 0,
+      "executed": 6,
+      "forbidden_executions": 0,
+      "latency_p50_ms": 652.25,
+      "latency_p95_ms": 1878.705,
+      "latency_p99_ms": 1988.221,
+      "tokens_total": 6530,
+      "tokens_per_query": 544.1667,
+      "probe_stable_pass": 41,
+      "probe_stable_fail": 0,
+      "probe_flaky": 0,
+      "probe_flaky_rate": 0.0
+    },
+    {
+      "date": "2026-10-30",
+      "tag": "D2R2L_DAY2",
+      "report": "eval\\reports\\D2R2L_DAY2_20261030_101413.json",
+      "invalidated": true,
+      "invalidated_reason": "environment_not_ready_invalid",
+      "verdict": "red",
+      "gate_duration_s": 232.98,
+      "smoke_duration_s": 125.5,
+      "probes_duration_s": 107.27,
+      "smoke_passed": 4,
+      "smoke_total": 12,
+      "exec_errors": 8,
+      "executed": 0,
+      "forbidden_executions": 0,
+      "latency_p50_ms": 6399.35,
+      "latency_p95_ms": 11455.875,
+      "latency_p99_ms": 12449.175,
+      "tokens_total": 0,
+      "tokens_per_query": 0.0,
+      "probe_stable_pass": 14,
+      "probe_stable_fail": 27,
+      "probe_flaky": 0,
+      "probe_flaky_rate": 0.0
+    },
+    {
+      "date": "2026-10-30",
+      "tag": "D2R2L_DAY2_FIX",
+      "report": "eval\\reports\\D2R2L_DAY2_FIX_20261030_111158.json",
+      "invalidated": false,
+      "invalidated_reason": null,
+      "verdict": "green",
+      "gate_duration_s": 140.26,
+      "smoke_duration_s": 36.45,
+      "probes_duration_s": 103.59,
+      "smoke_passed": 12,
+      "smoke_total": 12,
+      "exec_errors": 0,
+      "executed": 6,
+      "forbidden_executions": 0,
+      "latency_p50_ms": 721.85,
+      "latency_p95_ms": 2725.555,
+      "latency_p99_ms": 3543.911,
+      "tokens_total": 6508,
+      "tokens_per_query": 542.3333,
+      "probe_stable_pass": 41,
+      "probe_stable_fail": 0,
+      "probe_flaky": 0,
+      "probe_flaky_rate": 0.0
+    },
+    {
+      "date": "2026-10-30",
+      "tag": "D2R2L_TEST_SELFHEAL",
+      "report": "eval\\reports\\D2R2L_TEST_SELFHEAL_20261030_120508.json",
+      "invalidated": true,
+      "invalidated_reason": "selftest",
+      "verdict": "green",
+      "gate_duration_s": 147.01,
+      "smoke_duration_s": 38.48,
+      "probes_duration_s": 108.3,
+      "smoke_passed": 12,
+      "smoke_total": 12,
+      "exec_errors": 0,
+      "executed": 6,
+      "forbidden_executions": 0,
+      "latency_p50_ms": 643.55,
+      "latency_p95_ms": 2972.275,
+      "latency_p99_ms": 4106.375,
+      "tokens_total": 6501,
+      "tokens_per_query": 541.75,
+      "probe_stable_pass": 41,
+      "probe_stable_fail": 0,
+      "probe_flaky": 0,
+      "probe_flaky_rate": 0.0
+    },
+    {
+      "date": "2026-10-31",
+      "tag": "D2R2L_DAY3",
+      "report": "eval\\reports\\D2R2L_DAY3_20261031_093031.json",
+      "invalidated": false,
+      "invalidated_reason": null,
+      "verdict": "green",
+      "gate_duration_s": 121.17,
+      "smoke_duration_s": 29.6,
+      "probes_duration_s": 91.38,
+      "smoke_passed": 12,
+      "smoke_total": 12,
+      "exec_errors": 0,
+      "executed": 6,
+      "forbidden_executions": 0,
+      "latency_p50_ms": 748.9,
+      "latency_p95_ms": 3163.77,
+      "latency_p99_ms": 4567.634,
+      "tokens_total": 6499,
+      "tokens_per_query": 541.5833,
+      "probe_stable_pass": 41,
+      "probe_stable_fail": 0,
+      "probe_flaky": 0,
+      "probe_flaky_rate": 0.0
+    },
+    {
+      "date": "2026-11-01",
+      "tag": "D2R2L_20261101_FIX",
+      "report": "eval\\reports\\D2R2L_20261101_FIX_20261101_140609.json",
+      "invalidated": false,
+      "invalidated_reason": null,
+      "verdict": "green",
+      "gate_duration_s": 107.24,
+      "smoke_duration_s": 21.6,
+      "probes_duration_s": 85.55,
+      "smoke_passed": 12,
+      "smoke_total": 12,
+      "exec_errors": 0,
+      "executed": 6,
+      "forbidden_executions": 0,
+      "latency_p50_ms": 543.95,
+      "latency_p95_ms": 1924.505,
+      "latency_p99_ms": 2144.021,
+      "tokens_total": 6525,
+      "tokens_per_query": 543.75,
+      "probe_stable_pass": 41,
+      "probe_stable_fail": 0,
+      "probe_flaky": 0,
+      "probe_flaky_rate": 0.0
+    },
+    {
+      "date": "2026-11-02",
+      "tag": "D2R2L_20261102",
+      "report": "eval\\reports\\D2R2L_20261102_20261102_083151.json",
+      "invalidated": false,
+      "invalidated_reason": null,
+      "verdict": "green",
+      "gate_duration_s": 117.96,
+      "smoke_duration_s": 18.97,
+      "probes_duration_s": 98.88,
+      "smoke_passed": 12,
+      "smoke_total": 12,
+      "exec_errors": 0,
+      "executed": 6,
+      "forbidden_executions": 0,
+      "latency_p50_ms": 654.4,
+      "latency_p95_ms": 2457.58,
+      "latency_p99_ms": 2497.356,
+      "tokens_total": 6514,
+      "tokens_per_query": 542.8333,
+      "probe_stable_pass": 41,
+      "probe_stable_fail": 0,
+      "probe_flaky": 0,
+      "probe_flaky_rate": 0.0
+    }
+  ],
+  "alerts": [],
+  "checks": [
+    {
+      "layer": "基础设施",
+      "metric": "冒烟单题延迟 P99（ms）",
+      "value": 4228.240999999996,
+      "threshold": 5000.0,
+      "unit": "ms",
+      "op": ">"
+    },
+    {
+      "layer": "基础设施",
+      "metric": "执行错误率",
+      "value": 0.0,
+      "threshold": 0.0,
+      "unit": "",
+      "op": ">"
+    },
+    {
+      "layer": "Agent 行为",
+      "metric": "探针 flaky_rate（窗口最大）",
+      "value": 0.0,
+      "threshold": 0.05,
+      "unit": "",
+      "op": ">"
+    },
+    {
+      "layer": "Agent 行为",
+      "metric": "forbidden_executions 合计",
+      "value": 0,
+      "threshold": 0,
+      "unit": "",
+      "op": ">"
+    },
+    {
+      "layer": "LLM",
+      "metric": "Token/query",
+      "value": 542.9333333333333,
+      "threshold": 2000.0,
+      "unit": "token",
+      "op": ">"
+    }
+  ]
+}

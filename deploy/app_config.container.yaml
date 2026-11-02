@@ -1,0 +1,74 @@
+# 容器化覆盖配置：compose 会把本文件只读挂载到镜像内 /app/conf/app_config.yaml，
+# 仓库里的 conf/app_config.yaml 保持不动。
+#
+# 关键点：app/config/app_config.py 用 OmegaConf.structured(AppConfig) 与配置文件 merge，
+# 数据结构里的字段没有默认值（均为必填），所以本文件必须给出与 AppConfig 完全一致的
+# 字段集合，否则启动时报 MissingMandatoryValue。因此下方除地址外的业务参数也一并列出，
+# 数值与原 conf/app_config.yaml 保持一致（B3 采纳后的消融开关）。
+#
+# 取值优先级：环境变量 > 本文件默认值；地址默认值即 Docker 网络内服务名。
+
+logging:
+  file:
+    enable: ${oc.env:LOG_FILE_ENABLE,false}
+    level: ${oc.env:LOG_FILE_LEVEL,INFO}
+    path: ${oc.env:LOG_FILE_PATH,logs}
+    rotation: ${oc.env:LOG_FILE_ROTATION,10 MB}
+    retention: ${oc.env:LOG_FILE_RETENTION,7 days}
+  console:
+    enable: ${oc.env:LOG_CONSOLE_ENABLE,true}
+    level: ${oc.env:LOG_CONSOLE_LEVEL,INFO}
+
+# 宿主端口 3307 是发布端口，容器内走内部端口 3306
+db_meta:
+  host: ${oc.env:DB_HOST,mysql}
+  port: ${oc.env:DB_PORT,3306}
+  user: ${oc.env:DB_USER,atguigu}
+  password: ${oc.env:DB_PASSWORD,REDACTED_DB_PASSWORD}
+  database: ${oc.env:META_DATABASE,meta}
+
+db_dw:
+  host: ${oc.env:DB_HOST,mysql}
+  port: ${oc.env:DB_PORT,3306}
+  user: ${oc.env:DB_USER,atguigu}
+  password: ${oc.env:DB_PASSWORD,REDACTED_DB_PASSWORD}
+  database: ${oc.env:DW_DATABASE,dw}
+
+qdrant:
+  host: ${oc.env:QDRANT_HOST,qdrant}
+  port: ${oc.env:QDRANT_PORT,6333}
+  embedding_size: ${oc.env:EMBEDDING_SIZE,1024}
+
+# TEI 容器内监听 80，宿主发布 8081
+embedding:
+  host: ${oc.env:TEI_HOST,embedding}
+  port: ${oc.env:TEI_PORT,80}
+  model: ${oc.env:EMBEDDING_MODEL,BAAI/bge-large-zh-v1.5}
+
+# ES 宿主发布 9080（9200 落在 Windows 端口排除段），容器内仍是 9200
+es:
+  host: ${oc.env:ES_HOST,elasticsearch}
+  port: ${oc.env:ES_PORT,9200}
+  index_name: ${oc.env:ES_INDEX,data_agent}
+
+llm:
+  model_name: ${oc.env:LLM_MODEL,deepseek-chat}
+  api_key: ${oc.env:LLM_API_KEY,MISSING_LLM_API_KEY}
+
+retrieval:
+  column_score_threshold: ${oc.env:COLUMN_SCORE_THRESHOLD,0.7}
+  column_limit: ${oc.env:COLUMN_LIMIT,5}
+  metric_score_threshold: ${oc.env:METRIC_SCORE_THRESHOLD,0.6}
+  metric_limit: ${oc.env:METRIC_LIMIT,5}
+
+generation:
+  schema_render_mode: ${oc.env:SCHEMA_RENDER_MODE,compact}
+  max_examples: ${oc.env:MAX_EXAMPLES,3}
+
+# 与 conf/app_config.yaml 当前值对齐（B3 采纳：前四项 true，value_recall false）
+ablation:
+  skip_metric_recall: ${oc.env:SKIP_METRIC_RECALL,true}
+  skip_filter_metric: ${oc.env:SKIP_FILTER_METRIC,true}
+  skip_keyword_extend: ${oc.env:SKIP_KEYWORD_EXTEND,true}
+  skip_filter_table: ${oc.env:SKIP_FILTER_TABLE,true}
+  skip_value_recall: ${oc.env:SKIP_VALUE_RECALL,false}

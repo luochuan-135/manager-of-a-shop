@@ -1,6 +1,9 @@
 # D3 阶段计划（容器化收口 + 可观测性聚合 + 可选自托管 Runner）
 
-> 状态：**仅计划，未开始实现**。前置条件已满足：D2 竣工（`eval/D2_FINAL_REPORT.md`），滚动窗口 3 天全绿。
+> **D3 已启动（2026-11-02 15:2x）**。
+> **云端 CI 暂缓**：Gitee Go 两次构建（#1 1m17s、#2 4s）均失败，节点详情为 `agents not available, message: 未知错误！` / `主机状态：暂无数据`——平台未分配执行主机（免费额度/主机组限制），非 YAML 或脚本问题。`.github/workflows` 与 `.workflow` 保留作为工程规范展示；轻量校验退回本地 `eval/ci_check_reports.py`（exit 0）。
+> 本地 `schtasks` 两个任务继续保留（唯一真实端到端入口）。
+> 状态：D3-1/D3-2 已落地；D3-3（Runner）暂缓。
 
 ## D3-1 可观测性聚合（第一小批）
 
