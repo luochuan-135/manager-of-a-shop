@@ -18,6 +18,8 @@
 
 ## D3-2 容器化收口（第二小批）
 
+**状态：已实测（2026-11-02 22:10）**
+
 **目标**：`docker compose up -d` 一键起“应用 + 四服务”，启动自检 fail-fast。
 
 - 新增 `deploy/docker-compose.app.yaml`（或在现有 `2_ziliao/docker` 增补）：
@@ -27,6 +29,20 @@
   - 端口：3307/9080/6333/8081 不变，API 预留 8000。
 - 启动自检：`app` 容器入口做 `check deps → fail-fast`（连不上 MySQL/ES/TEI 直接退出非 0）。
 - 门禁：`docker compose config` 通过；冷启动 ≤ 5 分钟；容器健康检查全绿；`daily_gate.py` 在容器内可跑（或明确“仅宿主跑”）。
+
+**实测记录**
+
+| 项 | 结果 |
+|---|---|
+| `compose config` | exit 0 |
+| 镜像 | `data-agent/api:0.1.0`，721 MB；增量构建 30.5s（基础镜像层已缓存） |
+| 容器状态 | `dataagent-api` Up / **healthy**，`0.0.0.0:8000->8000` |
+| 启动自检 | 日志 `startup dependency check passed (mysql_dw/mysql_meta/es/qdrant/tei)` |
+| fail-fast | `docker stop elasticsearch` + 重启 api → `CRITICAL 依赖不可用: elasticsearch` → `RuntimeError: dependency not ready: elasticsearch` → `Application startup failed. Exiting.`；恢复 ES 后 10s 回到 healthy |
+| 接口冒烟 | `POST /api/query` 返回 SSE，9 个 stage 全部走通；末片 `401 Authentication Fails`（`deploy/.env` 仍是占位 Key）→ 仅缺真实 Key，链路本身可用 |
+| 网络适配 | `ghcr.io` 拉取 uv 镜像约 15 分钟；`pypi.org` 超时、`tuna` 403 → Dockerfile 固定 `UV_DEFAULT_INDEX=https://mirrors.aliyun.com/pypi/simple` |
+| 与计划的差异 | Compose v2.40 不允许 `depends_on` 引用未在同一项目模型内定义的服务，改用 external 网络 + `restart: unless-stopped` + 启动自检 fail-fast |
+
 
 ## D3-3 可选：自托管 Runner（第三小批）
 

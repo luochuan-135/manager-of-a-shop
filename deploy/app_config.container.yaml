@@ -53,7 +53,7 @@ es:
 
 llm:
   model_name: ${oc.env:LLM_MODEL,deepseek-chat}
-  api_key: ${oc.env:LLM_API_KEY,MISSING_LLM_API_KEY}
+  api_key: ${oc.env:DEEPSEEK_API_KEY,''}
 
 retrieval:
   column_score_threshold: ${oc.env:COLUMN_SCORE_THRESHOLD,0.7}

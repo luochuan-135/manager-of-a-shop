@@ -1,6 +1,6 @@
 # data-agent 容器化部署
 
-把 FastAPI 应用（`main.py`）容器化，与四个基础服务（MySQL/Elasticsearch/Qdrant/TEI）解耦：基础服务由 `2_ziliao/docker` 的 compose 项目（project 名 `dataagent`）管理，本目录只负责应用本身。**只新增了部署配置，未改动任何业务代码。**
+把 FastAPI 应用（`main.py`）容器化，与四个基础服务（MySQL/Elasticsearch/Qdrant/TEI）解耦：基础服务由 `2_ziliao/docker` 的 compose 项目（project 名 `dataagent`）管理，本目录只负责应用本身。应用侧仅新增「密钥环境变量化 + 启动自检 fail-fast」，未改评测、提示词与业务逻辑。
 
 ## 一、前置：先起四个基础服务（必须）
 
@@ -27,9 +27,9 @@ docker compose -f 2_ziliao/docker/docker-compose.yaml -f 2_ziliao/docker/docker-
 以下命令在**应用仓库根 `3_code/data-agent/data-agent`** 下执行（compose 文件在 `deploy/`，构建上下文由相对路径 `..` 指向本目录，与当前工作目录无关）：
 
 ```powershell
-# 1. 首次：创建环境变量（必填 LLM_API_KEY，其余可保持默认）
+# 1. 首次：创建环境变量（必填 DEEPSEEK_API_KEY，其余可保持默认）
 Copy-Item deploy\.env.example deploy\.env
-#    编辑 deploy\.env，至少把 LLM_API_KEY 换成真实 Key
+#    编辑 deploy\.env，至少把 DEEPSEEK_API_KEY 换成真实 Key（该文件已被 gitignore）
 
 # 2. 构建并启动（--build 会在镜像不存在或代码变更时重建；日志 json-file 上限 10MB×3）
 docker compose -f deploy/docker-compose.app.yaml up -d --build
@@ -40,6 +40,44 @@ docker logs -f dataagent-api
 # 验证（无 /health 路由，只有 FastAPI 默认 /docs）
 Invoke-RestMethod http://localhost:8000/docs -Method Head
 ```
+
+### 密钥配置（必读）
+
+- 仓库内**不再存在任何明文 Key**：`conf/app_config.yaml` 与 `deploy/app_config.container.yaml` 都是 `${oc.env:DEEPSEEK_API_KEY,''}`。
+- `deploy/.env` 已被 `.gitignore` 忽略，**绝不提交**；`deploy/.env.example` 只保留占位符。
+- 真实 Key 必须由你在 DeepSeek 后台**新建**（旧 Key 请先禁用/删除），然后只改这一行：
+
+```powershell
+# 编辑 deploy\.env
+DEEPSEEK_API_KEY=sk-你的新Key
+```
+
+- `deploy/.env` 同时服务两条链路：容器（compose `env_file`）与宿主 `eval/daily_gate.py`（`app/agent/llm.py` 会兜底读取 `deploy/.env`）。**只需填这一处**。
+- 缺失 Key 时应用**启动即失败**（`RuntimeError: DEEPSEEK_API_KEY is not set`），不会“半死不活”地对外服务。
+
+### 启动自检（fail-fast）
+
+`app/core/lifespan.py` 在 uvicorn 启动阶段逐项探测（单项超时 2s）：
+
+| 依赖 | 探测方式 |
+|---|---|
+| MySQL（meta/dw） | `SELECT 1` |
+| Elasticsearch | `GET /_cluster/health` |
+| Qdrant | `GET /collections` |
+| TEI | `GET /info` |
+
+任一失败 → `logger.critical("依赖不可用: <name> (<url>) <异常类>")` → `RuntimeError("dependency not ready: ...")` → 进程退出非 0。配合 `restart: unless-stopped`，依赖恢复后容器会自动重新拉起。
+
+### 冒烟
+
+```powershell
+# PowerShell 下不要直接 -d '{"query":...}'（会被参数解析吃掉引号），用文件体：
+'{"query": "帮我看下今年第一季度整体销售额怎么样"}' | Set-Content -Encoding UTF8 "$env:TEMP\q.json"
+curl.exe -N -sS --max-time 180 -X POST http://localhost:8000/api/query `
+  -H "Content-Type: application/json" --data-binary "@$env:TEMP\q.json"
+```
+
+预期：9 个 `data: {"stage": ...}` 分片后返回 SQL 与结果。若末片是 `401 Authentication Fails`，说明 `deploy/.env` 还是占位 Key，替换后重试即可。
 
 ## 三、停止 / 重启 / 销毁
 
@@ -54,9 +92,10 @@ docker compose -f deploy/docker-compose.app.yaml down -v     # 连同 api_logs �
 
 | 现象 | 处理 |
 |---|---|
-| 容器反复重启（Restarting） | `docker logs dataagent-api` 看启动报错；最常见是 `.env` 缺 `LLM_API_KEY`（报 `Environment variable 'LLM_API_KEY' not found`）；其次是配置路径问题：`docker exec dataagent-api ls conf` 应显示 `app_config.yaml` |
+| 容器反复重启（Restarting） | `docker logs dataagent-api` 看启动报错；最常见是 `.env` 缺 `DEEPSEEK_API_KEY`（报 `RuntimeError: DEEPSEEK_API_KEY is not set`）；其次是配置路径问题：`docker exec dataagent-api ls conf` 应显示 `app_config.yaml` |
 | 连不上 MySQL/ES/Qdrant/TEI | 先确认基础服务活着：`docker ps`（mysql/elasticsearch/embedding/qdrant）；再确认 `docker exec dataagent-api cat conf/app_config.yaml` 里 host 是 `mysql/elasticsearch/embedding/qdrant`（容器网络服务名），且端口是内部端口（3306/9200/6333/80） |
 | 宿主机直连测试通、容器内不通 | 检查 `.env` 是否把端口误写成宿主发布端口（3307/9080/8081） |
+| 冒烟返回 `401 Authentication Fails` | `deploy/.env` 的 `DEEPSEEK_API_KEY` 仍是占位符或已失效；换成后台新生成的 Key 后 `docker compose -f deploy/docker-compose.app.yaml up -d` 重建容器 |
 | 回滚 | 见下节 |
 | 基础服务被误停 | 用第一节的命令重新 up（`up -d` 幂等，不会破坏数据卷） |
 
@@ -85,3 +124,5 @@ docker compose -f deploy/docker-compose.app.yaml up -d --no-build
 - **镜像**：多阶段（uv sync 构建 + slim 运行），非 root（uid 10001），依赖按 `uv.lock` 精确安装（`--frozen`，保证与本地 `.venv` 一致），`.venv`/`eval`/日志不进镜像。
 - **构建上下文瘦身**：`deploy/Dockerfile.app.dockerignore` 会排除 `.venv/`、`eval/`、`logs/` 等；该文件只在 BuildKit 下生效（Docker Desktop 默认即是）。若用旧版 builder，请在仓库根另加 `.dockerignore`。
 - **qdrant 端口未发布**：基础 compose 未给 qdrant 发布宿主端口，容器间经 `dataagent_default` 网络直连，无需发布。
+- **构建网络适配**：实测 `pypi.org` 超时、清华 `tuna` 403，`Dockerfile.app` 固定 `UV_DEFAULT_INDEX=https://mirrors.aliyun.com/pypi/simple`；首次构建还需从 `docker.io` / `ghcr.io` 拉基础镜像，国内网络可能耗时较长（本次 uv 镜像约 15 分钟），层缓存后增量构建约 30s。
+- **密钥来源**：`conf/app_config.yaml` → `${oc.env:DEEPSEEK_API_KEY,''}`；容器由 compose `env_file: deploy/.env` 注入，宿主由 `app/agent/llm.py` 兜底读取仓库根 `.env` 或 `deploy/.env`，两条链路共用同一处配置。

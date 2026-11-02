@@ -42,7 +42,8 @@ es:
 
 llm:
   model_name: deepseek-chat
-  api_key: REDACTED_DEEPSEEK_API_KEY
+  # 密钥不再入库：由环境变量 DEEPSEEK_API_KEY 注入（缺失时启动即失败，见 app/agent/llm.py）
+  api_key: ${oc.env:DEEPSEEK_API_KEY,''}
 
 
 retrieval:

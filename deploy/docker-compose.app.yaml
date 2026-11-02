@@ -25,7 +25,7 @@ services:
     restart: unless-stopped
     env_file:
       - path: .env
-        required: false       # 允许未创建 .env 时 compose config 仍可校验；缺失 LLM_API_KEY 时容器启动会明确报错
+        required: false       # 允许未创建 .env 时 compose config 仍可校验；缺失 DEEPSEEK_API_KEY 时容器启动会明确报错
     environment:
       # 显式收敛时区，日志时间与宿主机一致
       TZ: ${TZ:-Asia/Shanghai}

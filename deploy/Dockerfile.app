@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1
+﻿# syntax=docker/dockerfile:1
 # 应用镜像：data-agent FastAPI 服务
 # 构建上下文必须是仓库根目录（main.py 所在目录），见 deploy/docker-compose.app.yaml
 ARG PYTHON_VERSION=3.11
@@ -6,9 +6,12 @@ ARG PYTHON_VERSION=3.11
 # ---------- 构建阶段：按 uv.lock 精确安装依赖 ----------
 FROM python:${PYTHON_VERSION}-slim AS builder
 
+# PyPI 源：pypi.org 与 tuna 在本网络环境超时/403，改用阿里云镜像（uv 读取该环境变量）
 ENV UV_LINK_MODE=copy \
     UV_COMPILE_BYTECODE=1 \
     UV_PYTHON_DOWNLOADS=never \
+    UV_DEFAULT_INDEX=https://mirrors.aliyun.com/pypi/simple \
+    UV_INDEX_URL=https://mirrors.aliyun.com/pypi/simple \
     PYTHONDONTWRITEBYTECODE=1
 
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
