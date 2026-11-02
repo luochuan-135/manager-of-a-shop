@@ -49,7 +49,7 @@ Invoke-RestMethod http://localhost:8000/docs -Method Head
 
 ```powershell
 # 编辑 deploy\.env
-DEEPSEEK_API_KEY=sk-你的新Key
+DEEPSEEK_API_KEY=<粘贴你在 DeepSeek 后台新生成的 Key>
 ```
 
 - `deploy/.env` 同时服务两条链路：容器（compose `env_file`）与宿主 `eval/daily_gate.py`（`app/agent/llm.py` 会兜底读取 `deploy/.env`）。**只需填这一处**。
