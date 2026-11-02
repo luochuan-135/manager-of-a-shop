@@ -153,4 +153,4 @@ D 阶段上线前必须同时满足：
 
 - **未实现（保留，不得声称已实现）：真实 session / checkpointer**。多轮仍为“对话历史注入”（`meta.behavior_layer.session_state=false`），澄清后回填、指代消解、跨轮槽位继承均未在真实会话中验证；D2 期间未启动 C6（无 `app/agent/session/`、无 `compile(checkpointer=...)`）。
 - 当前判定指标：严格 EA **0.9750**、行为逐轮 **62/63（0.9841）**、Final 59/60、default 7/8（仅 `C5B014#1`）、clarify 8/8、no_data 7/7、non_sql 7/7、answer 33/33、回归 30/30、多轮 3/3、违规 0、误拦 0、执行错误 0、answer-空 0。
-- **D2-4 仅完成 Day1（1/3 个自然日）**：Day2/Day3 待跑，未跑满不得判 D2-4 通过（见 `eval/D2_DAILY_GATE_3DAYS.md`）。
+- **D2-4 已完成（3/3）**：10-31 green（ONLOGON + 自愈）、11-01 green（同日补跑 `D2R2L_20261101_FIX`）、11-02 green（**开机自动补跑 + WMI 自愈 16s + 四服务 107s + 门禁 117.96s**）。滚动窗口 `days=[10-31,11-01,11-02]`、`healthy=true`、`flaky_max=0`；10-29 与 10-30_FIX 已滑出（`in_window=false`）。详见 `eval/D2_FINAL_REPORT.md`。

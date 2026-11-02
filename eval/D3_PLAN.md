@@ -1,0 +1,51 @@
+# D3 阶段计划（容器化收口 + 可观测性聚合 + 可选自托管 Runner）
+
+> 状态：**仅计划，未开始实现**。前置条件已满足：D2 竣工（`eval/D2_FINAL_REPORT.md`），滚动窗口 3 天全绿。
+
+## D3-1 可观测性聚合（第一小批）
+
+**目标**：把已埋点的三层指标从“可查”升级为“可视化报告 + 阈值”。
+
+- 新增 `eval/generate_obs_report.py`：
+  - 输入：`eval/reports/*.json`、`logs/*.log`（结构化 JSON 行）。
+  - 输出：`eval/reports/OBS_<date>.md` + `OBS_<date>.json`。
+  - 三层：基础设施（P50/P95/P99、错误率、吞吐）、LLM（in/out token、每会话成本、TTFT、Provider 错误率）、Agent 行为（步数分布、工具成功率、结束原因分布、任务成功率、`forbidden_execution_attempts`、`output_guard_blocked`、`answer_empty_sql`、`default_empty_sql`）。
+- 阈值文件 `eval/obs_thresholds.yaml`：P99 ≤ 5000ms、执行错误 0、违规执行 0、flaky ≤ 0.05；超阈只告警不改门禁。
+- 门禁：报告可生成、字段齐全、不改变 `daily_gate` 结果、不新增外部依赖（标准库为准）。
+
+## D3-2 容器化收口（第二小批）
+
+**目标**：`docker compose up -d` 一键起“应用 + 四服务”，启动自检 fail-fast。
+
+- 新增 `deploy/docker-compose.app.yaml`（或在现有 `2_ziliao/docker` 增补）：
+  - `api`（FastAPI/`app` 服务）、`web`（前端，若有）；
+  - 复用现网四服务（mysql/ES/Qdrant/TEI），通过 `depends_on` + `healthcheck`；
+  - 环境变量分离 `.env.example`（DB/ES/Qdrant/TEI 地址、模型路径、embedding 维度）；
+  - 端口：3307/9080/6333/8081 不变，API 预留 8000。
+- 启动自检：`app` 容器入口做 `check deps → fail-fast`（连不上 MySQL/ES/TEI 直接退出非 0）。
+- 门禁：`docker compose config` 通过；冷启动 ≤ 5 分钟；容器健康检查全绿；`daily_gate.py` 在容器内可跑（或明确“仅宿主跑”）。
+
+## D3-3 可选：自托管 Runner（第三小批）
+
+- 依据 `eval/CI_SELF_HOSTED_RUNNER.md`：Ubuntu Runner（推荐）或 Windows+WSL2。
+- 双保险模式：CI 用 `D2R2L_CI_*` tag + `invalidated=true`，不参与本地滚动窗口。
+- 端口隔离 3308/9081/6335/8082，或串行调度。
+- 门禁：CI 端连续 3 天结果与本地一致（verdict、flaky），耗时可比。
+
+## D3-4 文档与交付（收口）
+
+- `deploy/README.md`：一键启动/停止/排障/回滚。
+- `eval/D3_ACCEPTANCE.md`：验收项与证据路径。
+- 面试讲稿素材：自愈链路（WMI/引擎恢复）、滚动窗口、日期 tag、内存调优前后数据。
+
+## 顺序与依赖
+
+- D3-1 与 D3-2 可并行（互不改同一文件；D3-2 只碰 `deploy/` 与 compose）。
+- D3-3 依赖 D3-2（需要稳定的容器化环境）。
+- D3-4 依赖前三批。
+
+## 明确不做
+
+- 不重构 session/checkpointer（C6 独立排期）。
+- 不跑任何 holdout。
+- 不把 CI 设为 required check（先观察一周）。

@@ -3,9 +3,9 @@
     "rolling_window":  {
                            "size":  3,
                            "days":  [
-                                        "2026-10-30",
                                         "2026-10-31",
-                                        "2026-11-01"
+                                        "2026-11-01",
+                                        "2026-11-02"
                                     ],
                            "verdicts":  [
                                             "green",
@@ -16,7 +16,7 @@
                            "flaky_max":  0,
                            "healthy":  true,
                            "critical_flaky_zero":  true,
-                           "evaluated_at":  "2026-11-01T14:06:09+08:00",
+                           "evaluated_at":  "2026-11-02T08:31:52+08:00",
                            "rules":  {
                                          "all_green":  true,
                                          "flaky_le":  0.05,
@@ -61,7 +61,7 @@
                      "reason":  "same_day_retry_after_env_fix",
                      "counts_toward_window":  true,
                      "invalidated":  false,
-                     "in_window":  true
+                     "in_window":  false
                  },
                  {
                      "n":  3,
@@ -103,6 +103,20 @@
                      "exit":  0,
                      "triggered_by":  "manual_backfill",
                      "reason":  "missed_1000_machine_off",
+                     "counts_toward_window":  true,
+                     "invalidated":  false,
+                     "in_window":  true
+                 },
+                 {
+                     "n":  5,
+                     "scheduled_date":  "2026-11-02",
+                     "run_date":  "2026-11-02",
+                     "tag":  "D2R2L_20261102",
+                     "report":  "eval/reports/D2R2L_20261102_20261102_083151.json",
+                     "verdict":  "green",
+                     "exit":  0,
+                     "triggered_by":  "scheduled",
+                     "reason":  "",
                      "counts_toward_window":  true,
                      "invalidated":  false,
                      "in_window":  true
