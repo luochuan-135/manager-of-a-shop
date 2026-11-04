@@ -65,6 +65,13 @@ python -m app.scripts.build_meta_knowledge -c conf/meta_config.yaml
 
 > 该步骤只在**首次换机/灾难恢复**时执行；日常启动不要加 `-RebuildIndex`，否则会重复重建索引。
 
+### 备份状态（2026-11-04）
+
+- 本地副本：`D:\backup\portability_bundle.zip`（0.70 GB）；
+- 校验文件：`D:\backup\portability_bundle.sha256`；
+- SHA256：`51FE1D2CDD8C4BBC234AFC390EB2F2DE60CF2EC69255537790ECF070816658DE`；
+- **外置副本仍待用户复制到 U 盘/移动硬盘/网盘**（本机 D 盘副本只能防仓库误删，不能防硬盘故障）。
+
 ### 重建验证（2026-11-04 11:49）
 
 - `bootstrap.ps1 -SkipBuild -RebuildIndex` 实际执行 **14.6s**，容器内 `build_meta_knowledge` 全流程成功。

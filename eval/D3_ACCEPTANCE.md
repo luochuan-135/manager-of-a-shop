@@ -79,6 +79,7 @@
 | 导出 | `deploy/dist/portability_bundle.zip` 0.70GB（源 1.22GB），耗时 98.1s，SHA256 `51FE1D2C…1658DE` |
 | 导入（临时工作区） | 全量 SHA256 校验通过；SQL/ES 插件/模型 1.21GB/compose 全部还原，耗时 7.1s |
 | 索引重建 | `bootstrap.ps1 -SkipBuild -RebuildIndex` 实测 14.6s；计数全 PASS（MySQL 5/4、ES 16/75、Qdrant 2/106），重建后冒烟 `279159.5` | PASS |
+| 本地备份 | `D:\backup\portability_bundle.zip` 0.70GB + `.sha256`，SHA256 与源一致 | PASS（外置副本待用户复制） |
 | 磁盘实测 | C 剩余 60.44GB；Docker 数据在 `D:\DockerData\DockerDesktopWSL\disk\docker_data.vhdx`（35.47GB）；Docker 可回收约 22GB |
 
 ## 五、调度韧性（2026-11-04 补测）
