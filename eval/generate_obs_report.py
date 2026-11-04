@@ -8,6 +8,7 @@
 - LLM：门禁报告中 ``smoke.report`` 指向的 C5 runner 报告 ``summary.tokens``。
 - Agent 行为：门禁报告 ``smoke``/``probes`` 段、探针报告 ``summary``、
   ``logs/app*.log`` 中的 observability 结构化 JSON 行（output_guard_blocked 等）。
+- 体积：C/D/E 磁盘占用、Docker VHDX、portability bundle、TEI 模型权重（只读文件系统/文件大小）。
 
 用法：
   .venv/Scripts/python.exe eval/generate_obs_report.py
@@ -19,7 +20,9 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import re
+import shutil
 from collections import defaultdict
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -113,6 +116,67 @@ def num(value, digits: int = 2, suffix: str = "") -> str:
 
 def pct(value) -> str:
     return "无数据" if value is None else f"{value * 100:.2f}%"
+
+
+def _gb(value) -> float:
+    return round(float(value) / (1024 ** 3), 2)
+
+
+def collect_disk_stats() -> dict:
+    """只读采集磁盘/VHDX/bundle/模型体积；不调用 Docker，不改变任何状态。"""
+    repo_root = Path(__file__).resolve().parents[1]
+    drives: dict = {}
+    for name in ("C", "D", "E"):
+        try:
+            usage = shutil.disk_usage(f"{name}:\\")
+            drives[name] = {
+                "total_gb": _gb(usage.total),
+                "used_gb": _gb(usage.used),
+                "free_gb": _gb(usage.free),
+            }
+        except Exception as exc:  # noqa: BLE001
+            drives[name] = {"error": type(exc).__name__}
+
+    candidates: list[Path] = []
+    settings = Path(os.path.expanduser("~")) / "AppData" / "Roaming" / "Docker" / "settings-store.json"
+    try:
+        if settings.is_file():
+            payload = json.loads(settings.read_text(encoding="utf-8"))
+            custom = payload.get("CustomWslDistroDir")
+            if custom:
+                candidates.append(Path(custom) / "disk" / "docker_data.vhdx")
+    except Exception:  # noqa: BLE001
+        pass
+    candidates.extend([
+        Path(os.path.expanduser("~")) / "AppData" / "Local" / "Docker" / "wsl" / "disk" / "docker_data.vhdx",
+        Path("D:/DockerData/DockerDesktopWSL/disk/docker_data.vhdx"),
+    ])
+    vhdx = None
+    for candidate in candidates:
+        try:
+            if candidate.is_file():
+                vhdx = {"path": str(candidate), "size_gb": _gb(candidate.stat().st_size)}
+                break
+        except Exception:  # noqa: BLE001
+            continue
+
+    bundle = repo_root / "deploy" / "dist" / "portability_bundle.zip"
+    bundle_info = {"path": str(bundle), "size_gb": _gb(bundle.stat().st_size)} if bundle.is_file() else None
+
+    model_info = None
+    for base in [repo_root] + list(repo_root.parents):
+        candidate = base / "2_ziliao" / "docker" / "embedding" / "bge-large-zh-v1.5"
+        if candidate.is_dir():
+            total = sum(f.stat().st_size for f in candidate.rglob("*") if f.is_file())
+            model_info = {"path": str(candidate), "size_gb": _gb(total)}
+            break
+
+    return {
+        "drives": drives,
+        "docker_vhdx": vhdx,
+        "portability_bundle": bundle_info,
+        "model_weights": model_info,
+    }
 
 
 def load_json(path: Path):
@@ -597,6 +661,7 @@ def aggregate(args: argparse.Namespace) -> dict:
         "runs": runs_json,
         "alerts": alerts,
         "checks": checks,
+        "disk": collect_disk_stats(),
     }
 
 
@@ -712,6 +777,35 @@ def render_md(report: dict) -> str:
     add("")
     missing_agent = agent["missing"]
     add("缺失说明：" + ("；".join(missing_agent) if missing_agent else "无（各维度均有实测值）"))
+    add("")
+
+    add("## 四、体积与磁盘")
+    add("")
+    disk = report.get("disk") or {}
+    add("| 项 | 值 |")
+    add("| --- | --- |")
+    for name, info in (disk.get("drives") or {}).items():
+        if "free_gb" in info:
+            add(f"| {name} 盘 | 已用 {info['used_gb']} GB / 总 {info['total_gb']} GB；**剩余 {info['free_gb']} GB** |")
+        else:
+            add(f"| {name} 盘 | 采集失败（{info.get('error', 'unknown')}） |")
+    vhdx = disk.get("docker_vhdx")
+    if vhdx:
+        add(f"| Docker VHDX | `{vhdx['path']}`（{vhdx['size_gb']} GB） |")
+    else:
+        add("| Docker VHDX | 未找到 |")
+    bundle = disk.get("portability_bundle")
+    if bundle:
+        add(f"| Portability bundle | `{bundle['path']}`（{bundle['size_gb']} GB） |")
+    else:
+        add("| Portability bundle | 未生成 |")
+    model = disk.get("model_weights")
+    if model:
+        add(f"| TEI 模型权重 | `{model['path']}`（{model['size_gb']} GB） |")
+    else:
+        add("| TEI 模型权重 | 未找到 |")
+    add("")
+    add("> 体积数据为只读采集（磁盘/文件大小），不调用 Docker，不影响门禁。")
     add("")
 
     add("## 逐次门禁明细")

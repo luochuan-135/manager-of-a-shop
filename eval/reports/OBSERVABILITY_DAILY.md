@@ -1,6 +1,6 @@
 # 可观测性日报（三层聚合）
 
-- 生成时间：2026-11-04T10:50:02+08:00
+- 生成时间：2026-11-04T11:47:18+08:00
 - 统计窗口：2026-10-29 ~ 2026-11-04（最近 7 天，窗口终点取报告最新日期）
 - 门禁运行：9 次（有效 7，台账作废 2；门槛口径 D2R2L 前缀，与同名副本已去重）
 - 阈值文件：PyYAML（eval\obs_thresholds.yaml）
@@ -62,6 +62,19 @@
 数据来源：门禁报告 smoke/probes 段 + 探针报告 summary + 结构化日志 3 个文件（15179 条 emit，覆盖 2026-10-29 ~ 2026-11-04，事件 node_start, node_end, db_exec, bench_emit）。
 
 缺失说明：无（各维度均有实测值）
+
+## 四、体积与磁盘
+
+| 项 | 值 |
+| --- | --- |
+| C 盘 | 已用 88.38 GB / 总 148.8 GB；**剩余 60.42 GB** |
+| D 盘 | 已用 103.92 GB / 总 391.0 GB；**剩余 287.08 GB** |
+| E 盘 | 已用 258.78 GB / 总 390.2 GB；**剩余 131.41 GB** |
+| Docker VHDX | `D:\DockerData\DockerDesktopWSL\disk\docker_data.vhdx`（35.47 GB） |
+| Portability bundle | `E:\Project\ai_product\xiangmu2zu\6_agentwenjiaoxitong\3_code\data-agent\data-agent\deploy\dist\portability_bundle.zip`（0.7 GB） |
+| TEI 模型权重 | `E:\Project\ai_product\xiangmu2zu\6_agentwenjiaoxitong\2_ziliao\docker\embedding\bge-large-zh-v1.5`（1.21 GB） |
+
+> 体积数据为只读采集（磁盘/文件大小），不调用 Docker，不影响门禁。
 
 ## 逐次门禁明细
 

@@ -65,6 +65,17 @@ python -m app.scripts.build_meta_knowledge -c conf/meta_config.yaml
 
 > 该步骤只在**首次换机/灾难恢复**时执行；日常启动不要加 `-RebuildIndex`，否则会重复重建索引。
 
+### 重建验证（2026-11-04 11:49）
+
+- `bootstrap.ps1 -SkipBuild -RebuildIndex` 实际执行 **14.6s**，容器内 `build_meta_knowledge` 全流程成功。
+- 重建前后计数一致（`verify_portability.ps1 -Compare` 全 PASS）：
+  - MySQL：`dw=5` 张表、`meta=4` 张表；
+  - Elasticsearch：16 个 index、75 条 docs；
+  - Qdrant：2 个 collection（`data_agent_metric` / `data_agent_column`）、106 个 points；
+  - 模型：`pytorch_model.bin` 存在，1.21 GB。
+- 重建后冒烟：`{"result": [{"销售额": 279159.5}]}`，无 `error`。
+- 说明：文件级恢复在临时工作区完成；索引重建在当前环境验证幂等，未起第二套 Docker 栈。
+
 ### 第 4 步：验收
 
 ```powershell
@@ -160,4 +171,18 @@ exit
 | `deploy/export_portability.ps1` | 生成带 SHA256 清单的可移植 bundle |
 | `deploy/import_portability.ps1` | 在新机器还原 SQL/模型/compose/配置 |
 | `deploy/bootstrap.ps1` | 拉起四服务 + api；`-RebuildIndex` 重建 Qdrant/ES |
+| `deploy/verify_portability.ps1` | 只读对比 MySQL/ES/Qdrant/模型计数；`-Save` 存基线、`-Compare` 比对 |
 | `eval/stress_test.py` | D4 压测入口（不读 holdout） |
+
+## 六、灾备 STAR（1 分钟）
+
+- **S**：项目已有每日门禁与容器化，但换机可移植性是 PARTIAL：`2_ziliao` 的 SQL/模型/编排不在 Git，Docker VHDX 膨胀导致启动慢，灾难恢复没有闭环。
+- **T**：把“换电脑/硬盘坏了”变成可执行的三步恢复，并给出安全的磁盘瘦身路径。
+- **A**：
+  1. 扫盘定位 SQL（`dw.sql`/`meta.sql`）、ES IK 插件、TEI 模型（1.21GB）与 compose；
+  2. 写 `export_portability.ps1` 生成带 SHA256 清单的 bundle，`import_portability.ps1` 在新机器还原；
+  3. `bootstrap.ps1 -RebuildIndex` 从 MySQL + `meta_config.yaml` 重建 Qdrant/ES，而不是搬运几十 GB 向量库；
+  4. 用 `verify_portability.ps1` 对比表数/索引数/集合数/points，证明恢复一致；
+  5. 磁盘侧给出 `docker system df → prune -a（不含 --volumes）→ wsl --shutdown → Optimize-VHD` 的安全顺序。
+- **R**：bundle 0.70GB，全量 SHA256 校验通过；临时目录导入 7.1s；重建 14.6s；计数全 PASS；重建后冒烟仍返回 `279159.5`。
+- **一句话**：可移植性不是“把文件拷走”，而是“新机器上能重建出同样的知识库，并且能用计数证明它一致”。

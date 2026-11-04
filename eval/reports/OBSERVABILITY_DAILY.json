@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-04T10:50:02+08:00",
+  "generated_at": "2026-11-04T11:47:18+08:00",
   "window": {
     "days": 7,
     "start": "2026-10-29",
@@ -478,5 +478,36 @@
       "unit": "token",
       "op": ">"
     }
-  ]
+  ],
+  "disk": {
+    "drives": {
+      "C": {
+        "total_gb": 148.8,
+        "used_gb": 88.38,
+        "free_gb": 60.42
+      },
+      "D": {
+        "total_gb": 391.0,
+        "used_gb": 103.92,
+        "free_gb": 287.08
+      },
+      "E": {
+        "total_gb": 390.2,
+        "used_gb": 258.78,
+        "free_gb": 131.41
+      }
+    },
+    "docker_vhdx": {
+      "path": "D:\\DockerData\\DockerDesktopWSL\\disk\\docker_data.vhdx",
+      "size_gb": 35.47
+    },
+    "portability_bundle": {
+      "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\deploy\\dist\\portability_bundle.zip",
+      "size_gb": 0.7
+    },
+    "model_weights": {
+      "path": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\2_ziliao\\docker\\embedding\\bge-large-zh-v1.5",
+      "size_gb": 1.21
+    }
+  }
 }

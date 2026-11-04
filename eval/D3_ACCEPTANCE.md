@@ -78,7 +78,7 @@
 | --- | --- |
 | 导出 | `deploy/dist/portability_bundle.zip` 0.70GB（源 1.22GB），耗时 98.1s，SHA256 `51FE1D2C…1658DE` |
 | 导入（临时工作区） | 全量 SHA256 校验通过；SQL/ES 插件/模型 1.21GB/compose 全部还原，耗时 7.1s |
-| 索引重建 | `bootstrap.ps1 -RebuildIndex` 已接入（容器内执行 `build_meta_knowledge`）；待换机模拟实跑 |
+| 索引重建 | `bootstrap.ps1 -SkipBuild -RebuildIndex` 实测 14.6s；计数全 PASS（MySQL 5/4、ES 16/75、Qdrant 2/106），重建后冒烟 `279159.5` | PASS |
 | 磁盘实测 | C 剩余 60.44GB；Docker 数据在 `D:\DockerData\DockerDesktopWSL\disk\docker_data.vhdx`（35.47GB）；Docker 可回收约 22GB |
 
 ## 五、调度韧性（2026-11-04 补测）
@@ -94,7 +94,7 @@
 1. **旧 Key 禁用未独立验证**：用户已生成新 Key（`sk-73…`）并完成冒烟/门禁；但 DeepSeek 后台是否已禁用 `sk-5465…` / `sk-f427…` 无法从代码侧确认，必须由用户在控制台确认。
 2. 历史提交 `1bdb045` 仍含两枚旧 Key；按约定不改写历史，只能靠后台禁用兜底。
 3. 云端 CI 仍未落地（见第三节）。
-4. 换机可移植性已提供 bundle + import + `-RebuildIndex`，但索引重建尚未在真实换机环境实跑；模型权重 1.21GB 需外置存储，不能进 Git。
+4. 换机可移植性已提供 bundle + import + `-RebuildIndex`；重建在当前环境验证幂等（14.6s，计数全 PASS），但尚未起第二套独立 Docker 栈模拟“全新机器”；模型权重 1.21GB 需外置存储，不能进 Git。
 5. D4 只跑了 8 请求基线（5 秒内完成），尚未做持续压测、容量拐点与长稳测试。
 
 ## 七、安全审计（工作区）
