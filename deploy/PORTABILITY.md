@@ -70,7 +70,7 @@ python -m app.scripts.build_meta_knowledge -c conf/meta_config.yaml
 - 本地副本：`D:\backup\portability_bundle.zip`（0.70 GB，端口迁移后于 2026-11-04 14:15 重新生成）；
 - 校验文件：`D:\backup\portability_bundle.sha256`；
 - SHA256：`ADD2AE2EC7EEDCF7FE30BEE1F4ECE4F9823C8DE8834D2099A3BDD11DFD96F200`；
-- **外置副本**：你已复制的是旧版（SHA256 `51FE…`）；因 MySQL 端口迁移，请用新版覆盖 U 盘/网盘中的同名文件（新 SHA256 `ADD2AE2E…96F200`）。
+- **外置副本**：已用新版覆盖 U 盘（2026-11-04 校验通过，SHA256 `ADD2AE2E…96F200`）。
 
 ### 重建验证（2026-11-04 11:49）
 
@@ -132,6 +132,7 @@ Docker 空间构成（`docker system df`）：
 
 ### 4.2 安全清理顺序（逐条执行，不要跳步）
 
+> **本轮（2026-11-04）用户明确选择不执行磁盘瘦身**；当前 C 盘 60.4GB 空闲，安全。以下步骤保留为后续备用。
 > 也可以直接运行 `deploy\slim_docker.ps1`：默认 **dry-run** 只打印计划；加 `-Execute`（管理员 PowerShell）才会执行 prune + 停 Docker/WSL + 压缩 VHDX + 重启验证。
 
 ```powershell

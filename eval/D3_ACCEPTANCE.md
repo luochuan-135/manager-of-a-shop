@@ -80,7 +80,7 @@
 | 导出 | `deploy/dist/portability_bundle.zip` 0.70GB（源 1.22GB），耗时 98.7s，SHA256 `ADD2AE2E…96F200`（端口迁移后重新生成） |
 | 导入（临时工作区） | 全量 SHA256 校验通过；SQL/ES 插件/模型 1.21GB/compose 全部还原，耗时 7.1s |
 | 索引重建 | `bootstrap.ps1 -SkipBuild -RebuildIndex` 实测 14.6s；计数全 PASS（MySQL 5/4、ES 16/75、Qdrant 2/106），重建后冒烟 `279159.5` | PASS |
-| 本地备份 | `D:\backup\portability_bundle.zip` 0.70GB + `.sha256`，SHA256 与源一致 | PASS（端口迁移后新版；外置旧版需覆盖） |
+| 本地备份 | `D:\backup\portability_bundle.zip` 0.70GB + `.sha256`，SHA256 与源一致 | PASS（新版已覆盖 U 盘，SHA256 一致） |
 | 磁盘实测 | C 剩余 60.44GB；Docker 数据在 `D:\DockerData\DockerDesktopWSL\disk\docker_data.vhdx`（35.47GB）；Docker 可回收约 22GB |
 
 ## 五、调度韧性（2026-11-04 补测）
@@ -98,6 +98,7 @@
 3. 云端 CI 仍未落地（见第三节）。
 4. 换机可移植性已提供 bundle + import + `-RebuildIndex`；重建在当前环境验证幂等（14.6s，计数全 PASS），但尚未起第二套独立 Docker 栈模拟“全新机器”；模型权重 1.21GB 需外置存储，不能进 Git。
 5. D4 只跑了 8 请求基线（5 秒内完成），尚未做持续压测、容量拐点与长稳测试。
+6. **磁盘瘦身：用户明确选择不执行**（2026-11-04）；当前 C 盘 60.4GB 空闲，非紧急；VHDX 保持 35.47GB；`deploy/slim_docker.ps1` 已备好，后续需要时再执行。
 
 ## 七、安全审计（工作区）
 
