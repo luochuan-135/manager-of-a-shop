@@ -126,7 +126,40 @@
 - **Result**：镜像 721MB、api healthy、停依赖秒退/恢复自愈；调度测试 34/34；`docker stop mysql` 后门禁 `环境就绪 0s`；SSE 9 个 stage 全通，末片 401 被定位为“缺真实 Key”而非链路故障。
 - **一句话**：这次不是“把服务跑起来”，而是把“跑不起来时能否自己恢复、能否说清原因”做成了工程能力。
 
-## 十一、验收结论
+## 十二、密钥就绪后的复测顺序（待执行）
+
+> 以下命令在 `3_code/data-agent/data-agent` 下执行；只有 `deploy/.env` 填入**真实 Key**后才可运行。
+
+```powershell
+# 1. 重建 api，使新 Key 注入容器
+docker compose -f deploy/docker-compose.app.yaml up -d --force-recreate
+
+# 2. 冒烟：末片应含 result/message，而不是 error/401
+'{"query": "帮我看下今年第一季度整体销售额怎么样"}' | Set-Content -Encoding UTF8 "$env:TEMP\q.json"
+curl.exe -N -sS --max-time 180 -X POST http://localhost:8000/api/query `
+  -H "Content-Type: application/json" --data-binary "@$env:TEMP\q.json"
+
+# 3. 补 11-03（缺失日）
+.\eval\schedule\run_daily_gate.ps1 -ScheduledDate 2026-11-03 `
+  -TriggeredBy manual_backfill -Reason missing_placeholder_key `
+  -Tag D2R2L_20261103_FIX -CountsTowardWindow true
+
+# 4. 补 11-04（当天未产出）
+.\eval\schedule\run_daily_gate.ps1 -ScheduledDate 2026-11-04 `
+  -TriggeredBy manual_backfill -Reason missing_placeholder_key `
+  -Tag D2R2L_20261104_FIX -CountsTowardWindow true
+
+# 5. 校验滚动窗口应变为 [11-02,11-03,11-04] 且 healthy=true
+.\.venv\Scripts\python.exe eval\ci_check_reports.py
+```
+
+验收标准：
+- 冒烟 SSE 无 `error`，至少一片含 `result` 或 `message`；
+- 两次门禁 `verdict=green`、`exit=0`，台账新增两条有效记录；
+- `rolling_window.days = ["2026-11-02","2026-11-03","2026-11-04"]`、`healthy=true`；
+- 最终提交 `feat: fully dockerized, env secure, D3 accepted` 并推送。
+
+## 十三、验收结论
 
 - D3-1：**通过**
 - D3-2：**基础设施与启动自检通过；业务冒烟 `PENDING`（缺真实 Key）**
