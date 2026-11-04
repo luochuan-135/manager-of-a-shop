@@ -42,6 +42,8 @@
 | 接口冒烟 | `POST /api/query` 返回 SSE，9 个 stage 全部走通；末片 `401 Authentication Fails`（`deploy/.env` 仍是占位 Key）→ 仅缺真实 Key，链路本身可用 |
 | 网络适配 | `ghcr.io` 拉取 uv 镜像约 15 分钟；`pypi.org` 超时、`tuna` 403 → Dockerfile 固定 `UV_DEFAULT_INDEX=https://mirrors.aliyun.com/pypi/simple` |
 | 与计划的差异 | Compose v2.40 不允许 `depends_on` 引用未在同一项目模型内定义的服务，改用 external 网络 + `restart: unless-stopped` + 启动自检 fail-fast |
+| 换机拉起 | 新增 `deploy/bootstrap.ps1`：自动定位 `2_ziliao/docker`、只拉起四服务（不含 kibana）、校验真实 Key、构建并等待 api healthy；`-InfraOnly` 可只起基础设施 |
+| 调度韧性（11-04 补测） | 引擎就绪后显式 `docker start` 四服务；等待上限 600→900s；锁先判 PID 存活再判 age；`test_dedup_scheduled_date.ps1` 34/34 PASS |
 
 
 ## D3-3 可选：自托管 Runner（第三小批）
@@ -54,7 +56,8 @@
 ## D3-4 文档与交付（收口）
 
 - `deploy/README.md`：一键启动/停止/排障/回滚。
-- `eval/D3_ACCEPTANCE.md`：验收项与证据路径。
+- `eval/D3_ACCEPTANCE.md`：验收项与证据路径（已生成；D3-2 基础设施通过，冒烟 `PENDING` 真实 Key）。
+- `eval/stress_test.py`：D4 压测入口（标准库、SSE 解析、p50/p95/p99；默认 dev 题，不读 holdout）。
 - 面试讲稿素材：自愈链路（WMI/引擎恢复）、滚动窗口、日期 tag、内存调优前后数据。
 
 ## 顺序与依赖

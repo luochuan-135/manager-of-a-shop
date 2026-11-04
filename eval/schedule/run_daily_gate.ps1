@@ -49,8 +49,10 @@
 #      每 15s 重探，直到 -EngineWaitSeconds（默认与 -ServiceWaitSeconds 相同）；
 #      路径不存在 / 启动异常 / 超时 → 日志“Docker 引擎拉起失败/超时 … → exit 2”，
 #      **不跑门禁、不写报告、不写台账**。
-#   2. 四服务探测（默认端口 3307,9080,6333,8081）：未就绪最多等待
-#      -ServiceWaitSeconds（默认 **600s**），超时 → exit 2，
+#   2. 四服务探测（默认端口 3307,9080,6333,8081）：引擎就绪后先显式
+#      `docker start mysql/elasticsearch/qdrant/embedding`（避免 Docker Desktop
+#      自动重启队列把 mysql 排到最后；11-03 实测晚了 13 分钟），再等待
+#      -ServiceWaitSeconds（默认 **900s**），超时 → exit 2，
 #      **不跑门禁、不写报告、不写台账**（避免把“容器没起来”误记为环境型 red）。
 #   日志区分：`Docker 引擎原本就绪` / `Docker 引擎由本脚本拉起` / `容器启动慢`。
 #
@@ -78,7 +80,7 @@
 #   -ServicePorts         环境前置检查端口（逗号分隔），默认 "3307,9080,6333,8081"；
 #                         **宿主机 MySQL 映射端口是 3307**（3307->3306），不是 3306；
 #                         传空/非法 → 跳过检查（仅供单测提速）
-#   -ServiceWaitSeconds   容器/四服务等待上限（秒），默认 **600**；每 15s 重试一次
+#   -ServiceWaitSeconds   容器/四服务等待上限（秒），默认 **900**；每 15s 重试一次
 #   -DockerDesktopPath     Docker Desktop 可执行路径，默认
 #                         C:\Program Files\Docker\Docker\Docker Desktop.exe；
 #                         供单测注入假启动器
@@ -109,7 +111,7 @@ param(
     [object]$CountsTowardWindow = $null,
     [int]$LockTimeoutMinutes = 30,
     [string]$ServicePorts = '3307,9080,6333,8081',
-    [int]$ServiceWaitSeconds = 600,
+    [int]$ServiceWaitSeconds = 900,
     [string]$DockerDesktopPath = 'C:\Program Files\Docker\Docker\Docker Desktop.exe',
     [ValidateSet('auto', 'wmi', 'start')]
     [string]$DockerLauncher = 'auto',
@@ -548,8 +550,36 @@ function Ensure-DockerEngine {
     }
 }
 
+function Start-BaseServices {
+    # 引擎就绪 ≠ 容器已启动：Docker Desktop 会按自动重启队列慢慢拉起，
+    # 11-03 实测 mysql 在引擎就绪 13 分钟后才启动，直接把 600s 等待耗光。
+    # 这里显式 start 四个基础服务，保证探测窗口从“容器已请求启动”开始计时。
+    param([string[]]$Names = @('mysql', 'elasticsearch', 'qdrant', 'embedding'))
+    if ([string]::IsNullOrWhiteSpace($Names)) { return }
+    $running  = @(& docker ps --format '{{.Names}}' 2>$null)
+    $existing = @(& docker ps -a --format '{{.Names}}' 2>$null)
+    foreach ($name in $Names) {
+        if ($running -contains $name) {
+            Write-Log ('基础服务已运行：{0}' -f $name)
+            continue
+        }
+        if ($existing -notcontains $name) {
+            Write-Log ('基础服务不存在（跳过）：{0}' -f $name)
+            continue
+        }
+        & docker start $name 2>$null | Out-Null
+        $startExit = $LASTEXITCODE
+        if ($startExit -eq 0) {
+            Write-Log ('基础服务已显式启动：{0}' -f $name)
+        }
+        else {
+            Write-Log ('基础服务启动失败：{0}（docker start exit={1}）' -f $name, $startExit)
+        }
+    }
+}
+
 function Wait-ForServices {
-    param([string]$Ports, [int]$WaitSeconds = 600, [string]$DesktopPath = '', [int]$EngineWait = 0, [string]$Launcher = 'auto')
+    param([string]$Ports, [int]$WaitSeconds = 900, [string]$DesktopPath = '', [int]$EngineWait = 0, [string]$Launcher = 'auto')
 
     $list = @()
     if (-not [string]::IsNullOrWhiteSpace($Ports)) {
@@ -571,6 +601,7 @@ function Wait-ForServices {
     if (-not (Ensure-DockerEngine -DesktopPath $DesktopPath -WaitSeconds $EngineWait -Launcher $Launcher)) {
         return $false
     }
+    Start-BaseServices
 
     $spec = ($list | ForEach-Object { [string]$_ }) -join ','
     Write-Log ('环境前置检查开始：端口 {0}；等待上限 {1}s；每 15s 重试（9080/6333/8081 额外校验 HTTP 200）' -f $spec, $WaitSeconds)
@@ -632,13 +663,23 @@ function Enter-DailyGateLock {
                 continue
             }
             $age = ((Get-Date) - (Get-Item -LiteralPath $Path).LastWriteTime).TotalSeconds
-            if ($age -lt $TimeoutSeconds) {
-                $pidText = 'unknown'
-                try {
-                    $line = Get-Content -LiteralPath $Path -TotalCount 1 -ErrorAction SilentlyContinue
-                    if ($null -ne $line -and ([string]$line) -match '^pid=([0-9]+)') { $pidText = $Matches[1] }
+            # 先判 PID 是否还活着：任务被 Ctrl+C / 计划任务“结束”杀掉时不会走 finally，
+            # 锁会残留；只按 age 判会把下一次触发挡在门外（11-03/11-04 实测）。
+            $pidText = 'unknown'
+            try {
+                $line = Get-Content -LiteralPath $Path -TotalCount 1 -ErrorAction SilentlyContinue
+                if ($null -ne $line -and ([string]$line) -match '^pid=([0-9]+)') { $pidText = $Matches[1] }
+            }
+            catch { }
+            if ($pidText -match '^[0-9]+$') {
+                $owner = Get-Process -Id ([int]$pidText) -ErrorAction SilentlyContinue
+                if ($null -eq $owner) {
+                    Write-Log ('stale lock removed：{0}（pid={1} 已不存在，age={2:F0}s，视为残留）' -f $Path, $pidText, $age)
+                    Remove-Item -LiteralPath $Path -Force -ErrorAction SilentlyContinue
+                    continue
                 }
-                catch { }
+            }
+            if ($age -lt $TimeoutSeconds) {
                 return [PSCustomObject]@{ Acquired = $false; Age = $age; Pid = $pidText }
             }
             Write-Log ('stale lock removed：{0}（age={1:F0}s >= {2} 分钟 / {3}s，视为残留）' -f $Path, $age, $LockTimeoutMinutes, $TimeoutSeconds)

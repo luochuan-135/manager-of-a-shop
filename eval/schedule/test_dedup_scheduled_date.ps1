@@ -185,7 +185,7 @@ try {
     $log5 = Join-Path $TempRoot 'log5'; New-Item -ItemType Directory -Path $log5 -Force | Out-Null
     $led5 = Join-Path $TempRoot 'ledger5.json'
     Write-TempLedger -Path $led5 -Days @( (New-Day -N 1 -Date '2026-10-29' -Tag 'D2R2L_DAY1' -Extra $null) )
-    [System.IO.File]::WriteAllText($LockPath, "pid=999999`r`ncreated=fake", $Utf8NoBom)
+    [System.IO.File]::WriteAllText($LockPath, ("pid={0}`r`ncreated=fake" -f $PID), $Utf8NoBom)
     $lockCreatedByTest = $true
     (Get-Item -LiteralPath $LockPath).LastWriteTime = (Get-Date).AddMinutes(-20)
     $r5 = Invoke-Runner @('-DryRun', '-ScheduledDate', '2026-10-30', '-CountsTowardWindow', 'true', '-ServicePorts', $svcPort, '-LedgerPath', $led5, '-LogDir', $log5)
@@ -201,7 +201,7 @@ try {
     $log6 = Join-Path $TempRoot 'log6'; New-Item -ItemType Directory -Path $log6 -Force | Out-Null
     $led6 = Join-Path $TempRoot 'ledger6.json'
     Write-TempLedger -Path $led6 -Days @( (New-Day -N 1 -Date '2026-10-29' -Tag 'D2R2L_DAY1' -Extra $null) )
-    [System.IO.File]::WriteAllText($LockPath, "pid=999999`r`ncreated=stale", $Utf8NoBom)
+    [System.IO.File]::WriteAllText($LockPath, ("pid={0}`r`ncreated=stale" -f $PID), $Utf8NoBom)
     $lockCreatedByTest = $true
     (Get-Item -LiteralPath $LockPath).LastWriteTime = (Get-Date).AddHours(-3)
     $r6 = Invoke-Runner @('-DryRun', '-ScheduledDate', '2026-10-30', '-CountsTowardWindow', 'true', '-ServicePorts', $svcPort, '-LedgerPath', $led6, '-LogDir', $log6)
@@ -210,6 +210,22 @@ try {
     if (Test-Path -LiteralPath $LockPath) { Remove-Item -LiteralPath $LockPath -Force }
     $lockCreatedByTest = $false
     Add-Result 'C6 残留锁超时(3h>=30m)后清理并继续' $ok6 ('exit={0}; stale日志={1}; 30m阈值={2}; 继续执行={3}' -f $r6.Code, ($t6 -match 'stale lock removed'), ($t6 -match '30 分钟'), ($r6.Output -match 'tag=D2R2L_20261030'))
+
+    # =========================================================================
+    # 用例 C6b：锁未超时但 pid 已不存在 → 立即清理并继续（11-04 Ctrl+C 残留锁修复）
+    # =========================================================================
+    $log6b = Join-Path $TempRoot 'log6b'; New-Item -ItemType Directory -Path $log6b -Force | Out-Null
+    $led6b = Join-Path $TempRoot 'ledger6b.json'
+    Write-TempLedger -Path $led6b -Days @( (New-Day -N 1 -Date '2026-10-29' -Tag 'D2R2L_DAY1' -Extra $null) )
+    [System.IO.File]::WriteAllText($LockPath, "pid=999998`r`ncreated=orphan", $Utf8NoBom)
+    $lockCreatedByTest = $true
+    (Get-Item -LiteralPath $LockPath).LastWriteTime = (Get-Date).AddMinutes(-5)
+    $r6b = Invoke-Runner @('-DryRun', '-ScheduledDate', '2026-10-30', '-CountsTowardWindow', 'true', '-ServicePorts', $svcPort, '-LedgerPath', $led6b, '-LogDir', $log6b)
+    $t6b = Get-LogText $log6b
+    $ok6b = ($r6b.Code -eq 0) -and ($t6b -match 'pid=999998 已不存在') -and ($r6b.Output -match 'tag=D2R2L_20261030')
+    if (Test-Path -LiteralPath $LockPath) { Remove-Item -LiteralPath $LockPath -Force }
+    $lockCreatedByTest = $false
+    Add-Result 'C6b 锁PID已死则立即清理' $ok6b ('exit={0}; 死PID日志={1}; 继续执行={2}' -f $r6b.Code, ($t6b -match 'pid=999998 已不存在'), ($r6b.Output -match 'tag=D2R2L_20261030'))
 
     # =========================================================================
     # 用例 7（改写，2026-10-31 滚动窗口）：台账已有 3 个有效日期
@@ -476,7 +492,7 @@ f.Close
     if (Test-Path -LiteralPath $markerS7) { Remove-Item -LiteralPath $markerS7 -Force -ErrorAction SilentlyContinue }
 
     # =========================================================================
-    # 用例 C16：-ServiceWaitSeconds 默认值 = 600（DryRun 日志“等待上限 600s”）
+    # 用例 C16：-ServiceWaitSeconds 默认值 = 900（DryRun 日志“等待上限 900s”）
     # =========================================================================
     $log16 = Join-Path $TempRoot 'log16'; New-Item -ItemType Directory -Path $log16 -Force | Out-Null
     $led16 = Join-Path $TempRoot 'ledger16.json'
@@ -484,8 +500,8 @@ f.Close
     # 不传 -ServiceWaitSeconds，走默认值
     $r16 = Invoke-Runner @('-DryRun', '-ScheduledDate', '2026-10-30', '-CountsTowardWindow', 'true', '-ServicePorts', $svcPort, '-LedgerPath', $led16, '-LogDir', $log16)
     $t16 = Get-LogText $log16
-    $ok16 = ($r16.Code -eq 0) -and ($t16 -match '等待上限 600s') -and ($r16.Output -match 'tag=D2R2L_20261030')
-    Add-Result 'C16 ServiceWait默认600s' $ok16 ('exit={0}; 等待上限600s={1}; tag=D2R2L_20261030={2}' -f $r16.Code, ($t16 -match '等待上限 600s'), ($r16.Output -match 'tag=D2R2L_20261030'))
+    $ok16 = ($r16.Code -eq 0) -and ($t16 -match '等待上限 900s') -and ($r16.Output -match 'tag=D2R2L_20261030')
+    Add-Result 'C16 ServiceWait默认900s' $ok16 ('exit={0}; 等待上限900s={1}; tag=D2R2L_20261030={2}' -f $r16.Code, ($t16 -match '等待上限 900s'), ($r16.Output -match 'tag=D2R2L_20261030'))
 
     # =========================================================================
     # 用例 C17：锁原子化
@@ -495,16 +511,16 @@ f.Close
     $log17a = Join-Path $TempRoot 'log17a'; New-Item -ItemType Directory -Path $log17a -Force | Out-Null
     $led17a = Join-Path $TempRoot 'ledger17a.json'
     Write-TempLedger -Path $led17a -Days @( (New-Day -N 1 -Date '2026-10-29' -Tag 'D2R2L_DAY1' -Extra $null) )
-    [System.IO.File]::WriteAllText($LockPath, "pid=999998`r`ncreated=fresh", $Utf8NoBom)
+    [System.IO.File]::WriteAllText($LockPath, ("pid={0}`r`ncreated=fresh" -f $PID), $Utf8NoBom)
     $lockCreatedByTest = $true
     (Get-Item -LiteralPath $LockPath).LastWriteTime = (Get-Date).AddMinutes(-20)
     $r17a1 = Invoke-Runner @('-DryRun', '-ScheduledDate', '2026-10-30', '-CountsTowardWindow', 'true', '-ServicePorts', $svcPort, '-LedgerPath', $led17a, '-LogDir', $log17a)
     $r17a2 = Invoke-Runner @('-DryRun', '-ScheduledDate', '2026-10-30', '-CountsTowardWindow', 'true', '-ServicePorts', $svcPort, '-LedgerPath', $led17a, '-LogDir', $log17a)
     $t17a = Get-LogText $log17a
-    $ok17a = ($r17a1.Code -eq 0) -and ($r17a2.Code -eq 0) -and ($t17a -match '锁被占用') -and ($t17a -match 'pid=999998')
+    $ok17a = ($r17a1.Code -eq 0) -and ($r17a2.Code -eq 0) -and ($t17a -match '锁被占用') -and ($t17a -match ("pid={0}" -f $PID))
     if (Test-Path -LiteralPath $LockPath) { Remove-Item -LiteralPath $LockPath -Force -ErrorAction SilentlyContinue }
     $lockCreatedByTest = $false
-    Add-Result 'C17a 新鲜锁两次均被占用' $ok17a ('第1次exit={0}; 第2次exit={1}; 锁被占用日志={2}; 读到pid={3}' -f $r17a1.Code, $r17a2.Code, ($t17a -match '锁被占用'), ($t17a -match 'pid=999998'))
+    Add-Result 'C17a 新鲜锁两次均被占用' $ok17a ('第1次exit={0}; 第2次exit={1}; 锁被占用日志={2}; 读到pid={3}' -f $r17a1.Code, $r17a2.Code, ($t17a -match '锁被占用'), ($t17a -match ("pid={0}" -f $PID)))
 
     $log17b = Join-Path $TempRoot 'log17b'; New-Item -ItemType Directory -Path $log17b -Force | Out-Null
     $led17b = Join-Path $TempRoot 'ledger17b.json'

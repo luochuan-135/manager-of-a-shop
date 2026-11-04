@@ -1,0 +1,87 @@
+# D3 验收记录（容器化 + 可观测性 + 调度韧性）
+
+- 生成日期：2026-11-04
+- 验收范围：D3-1 可观测性聚合、D3-2 容器化与启动自检、D3-4 部署文档；D3-3 云端 Runner 暂缓
+- 判定口径：只记录**已实测**证据；未跑通或依赖外部凭证的项标记为 `PENDING`，不冒充通过
+
+## 一、D3-1 可观测性聚合
+
+| 验收项 | 证据 | 结论 |
+| --- | --- | --- |
+| 三层日报可生成 | `eval/reports/OBSERVABILITY_DAILY.md`（2026-11-02T15:30:31+08:00） | PASS |
+| 基础设施层 | 门禁 P50/P95/P99 = 118.0s / 136.4s / 139.5s；冒烟单题 P99 = 4228ms（阈值 ≤5000ms）；执行错误率 0.00% | PASS |
+| LLM 层 | Token/query = 542.9（阈值 ≤2000）；估算成本 ¥0.0326 合计 / ¥0.000543 每题 | PASS |
+| Agent 行为层 | 冒烟通过率 100%（60/60）；探针 stable 205 / fail 0；flaky 0；forbidden 0；`answer_empty_sql` 0；`default_empty_sql` 0 | PASS |
+| 告警 | 0 条（全部受检指标在阈值内） | PASS |
+| 不改变门禁 | 日报仅聚合已有报告/日志，不参与判定、不改台账 | PASS |
+
+证据文件：
+- `eval/reports/OBSERVABILITY_DAILY.md`
+- `eval/obs_thresholds.yaml`
+- `eval/generate_obs_report.py`
+
+## 二、D3-2 容器化与启动自检
+
+| 验收项 | 证据 | 结论 |
+| --- | --- | --- |
+| compose 配置合法 | `docker compose -f deploy/docker-compose.app.yaml config` exit 0 | PASS |
+| 镜像可构建 | `data-agent/api:0.1.0`，721 MB；层缓存后增量构建 30.5s | PASS |
+| 容器健康 | `dataagent-api` `running/healthy`，`0.0.0.0:8000->8000`；healthcheck 只探测 8000 TCP | PASS |
+| 启动依赖自检 | 日志 `startup dependency check passed (mysql_dw/mysql_meta/es/qdrant/tei)` | PASS |
+| fail-fast | 停 ES 后重启 api → `CRITICAL 依赖不可用: elasticsearch` → `RuntimeError: dependency not ready: elasticsearch` → `Application startup failed. Exiting.`；恢复 ES 后 10s 回到 healthy | PASS |
+| 容器网络解析 | 五项探测全部通过，证明 `mysql/elasticsearch/qdrant/embedding` 服务名可解析 | PASS |
+| 无明文密钥 | 配置为 `${oc.env:DEEPSEEK_API_KEY,''}`；`git grep "sk-"` 仅命中 `.env.example` 占位符 | PASS |
+| 接口冒烟 | SSE 9 个 stage 全通；末片 `401 Authentication Fails`（`deploy/.env` 仍为占位 Key） | `PENDING`（缺真实 Key） |
+
+关键文件：
+- `deploy/Dockerfile.app`
+- `deploy/docker-compose.app.yaml`
+- `deploy/app_config.container.yaml`
+- `app/core/lifespan.py`
+- `app/agent/llm.py`
+- `deploy/README.md`
+
+## 三、D3-3 云端 CI（暂缓）
+
+| 项 | 状态 | 说明 |
+| --- | --- | --- |
+| Gitee Go 流水线 | DEFERRED | 两次构建失败：`agents not available` / `主机状态：暂无数据`，平台未分配执行主机 |
+| GitHub Actions | DEFERRED | 本机 `github.com` / `api.github.com` 不可达（000） |
+| 本地门禁 | ACTIVE | Windows `schtasks` 两个任务为唯一真实端到端入口；`eval/ci_check_reports.py` 做轻量校验 |
+
+结论：不把云端 CI 作为 D3 验收阻塞项，保留 `.workflow` / `.github/workflows` 作为工程规范展示。
+
+## 四、D3-4 部署文档与回滚
+
+| 验收项 | 证据 | 结论 |
+| --- | --- | --- |
+| 一键启动 | `deploy/README.md` 第二节；`deploy/bootstrap.ps1` 自动定位 `2_ziliao` 并拉起四服务 + api | PASS |
+| 停止/重启/销毁 | `deploy/README.md` 第三节 | PASS |
+| 排障表 | 缺 Key、依赖不通、端口写错、401、基础服务误停 | PASS |
+| 回滚 | 日期 tag + `--no-build` | PASS |
+| 换机可移植性 | `bootstrap.ps1` 显式定位 `2_ziliao/docker/docker-compose.yaml`，缺目录时给出明确错误；不复制服务定义 | PARTIAL（数据目录与模型权重仍需随工作区提供） |
+
+## 五、调度韧性（2026-11-04 补测）
+
+| 问题 | 根因 | 修复 | 验证 |
+| --- | --- | --- | --- |
+| 11-03 门禁等 MySQL 3307 超时 | MySQL 本身 3.5s 就绪；Docker Desktop 冷启动排队，MySQL 在引擎就绪 13 分钟后才启动 | 引擎就绪后显式 `docker start` 四服务；等待上限 600s → 900s | 真实环境 DryRun 环境就绪 0s |
+| 残留锁挡住下一次触发 | 运行被 Ctrl+C/任务结束杀掉时不走 finally，锁只按 age 判 | 锁先判 PID 存活，死了立即清理 | `C6b 锁PID已死则立即清理` PASS |
+| 调度脚本回归 | — | — | `eval/schedule/test_dedup_scheduled_date.ps1` 34/34 PASS |
+
+## 六、未完成项（必须如实保留）
+
+1. `deploy/.env` 的 `DEEPSEEK_API_KEY` 仍为占位符，接口冒烟与每日门禁在真实 Key 填入前无法判定通过。
+2. 2026-11-03 / 2026-11-04 门禁记录缺失；需在 Key 就绪后补跑，滚动窗口才能推进到 `[11-02, 11-03, 11-04]`。
+3. 历史提交 `1bdb045` 仍含两枚旧 Key；按约定不改写历史，必须在 DeepSeek 后台禁用。
+4. D4 压测脚本 `eval/stress_test.py` 已准备，尚未在真实环境跑出压测报告。
+5. 云端 CI 仍未落地（见第三节）。
+
+## 七、验收结论
+
+- D3-1：**通过**
+- D3-2：**基础设施与启动自检通过；业务冒烟 `PENDING`（缺真实 Key）**
+- D3-3：**暂缓（不阻塞）**
+- D3-4：**文档与回滚通过；换机可移植性 PARTIAL**
+
+D3 整体结论：**条件通过（Conditional PASS）**。真实 Key 填入并完成冒烟 + 两日门禁补跑后，可升级为完全通过。
