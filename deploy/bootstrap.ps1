@@ -130,7 +130,7 @@ function Wait-BaseServices {
     $deadline = (Get-Date).AddSeconds($WaitSeconds)
     while ((Get-Date) -lt $deadline) {
         $bad = New-Object System.Collections.Generic.List[string]
-        if (-not (Test-TcpPort 3307)) { $bad.Add('3307(mysql)') }
+        if (-not (Test-TcpPort 13307)) { $bad.Add('13307(mysql)') }
         if (-not (Test-HttpOk 9080 '/')) { $bad.Add('9080(es)') }
         if (-not (Test-TcpPort 6333)) { $bad.Add('6333(qdrant)') }
         if (-not (Test-HttpOk 8081 '/info')) { $bad.Add('8081(tei)') }

@@ -45,7 +45,7 @@
 
 | 条件 | 检查 |
 | --- | --- |
-| 四服务可达 | `mysql`（`127.0.0.1:3307`）、`elasticsearch`（`http://localhost:9080`）、`qdrant`（`http://localhost:6333/collections`）、`embedding`（`http://localhost:8081/info`）均返回正常 |
+| 四服务可达 | `mysql`（`127.0.0.1:13307`）、`elasticsearch`（`http://localhost:9080`）、`qdrant`（`http://localhost:6333/collections`）、`embedding`（`http://localhost:8081/info`）均返回正常 |
 | docker 启动 | `docker ps` 四容器 `Up`；compose 起服务后需等待就绪（ES/MySQL 有启动窗口） |
 | ES 端口 | **9080**（宿主映射 9200），不是 9200 |
 | Python 环境 | 仓库 `.venv`（`.venv\Scripts\python.exe`）与 `uv.lock` 一致 |

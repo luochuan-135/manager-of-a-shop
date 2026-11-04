@@ -3,6 +3,7 @@
 > 起因：2026-10-30 10:10 的 Day2 定时任务在 Docker 未就绪时补跑，产出“环境型 red”
 > （`D2R2L_DAY2_20261030_101413.json`）。本文件说明包装器新增的服务前置检查口径。
 > 实现位置：`eval/schedule/run_daily_gate.ps1` 的 `Wait-ForServices` / `Test-TcpPort` / `Test-HttpOk`。
+> **2026-11-04 端口迁移**：Windows 动态排除段覆盖 3307-3806，MySQL 宿主端口已改为 **13307**；本文历史默认值 3307 为迁移前事实。
 
 ## 1. 检查项
 

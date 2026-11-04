@@ -26,7 +26,7 @@
   - `api`（FastAPI/`app` 服务）、`web`（前端，若有）；
   - 复用现网四服务（mysql/ES/Qdrant/TEI），通过 `depends_on` + `healthcheck`；
   - 环境变量分离 `.env.example`（DB/ES/Qdrant/TEI 地址、模型路径、embedding 维度）；
-  - 端口：3307/9080/6333/8081 不变，API 预留 8000。
+  - 端口：13307/9080/6333/8081 不变，API 预留 8000。
 - 启动自检：`app` 容器入口做 `check deps → fail-fast`（连不上 MySQL/ES/TEI 直接退出非 0）。
 - 门禁：`docker compose config` 通过；冷启动 ≤ 5 分钟；容器健康检查全绿；`daily_gate.py` 在容器内可跑（或明确“仅宿主跑”）。
 

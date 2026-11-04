@@ -11,7 +11,7 @@
 #     覆盖文件无法同时 include，故不采用。）
 #
 # 端口说明（宿主发布端口 != 容器内部端口，容器内一律用内部端口）：
-#   mysql: 3307 -> 3306 | elasticsearch: 9080 -> 9200 | qdrant: 仅容器网络 6333（宿主未发布） | embedding: 8081 -> 80
+#   mysql: 13307 -> 3306 | elasticsearch: 9080 -> 9200 | qdrant: 仅容器网络 6333（宿主未发布） | embedding: 8081 -> 80
 
 name: dataagent-app
 

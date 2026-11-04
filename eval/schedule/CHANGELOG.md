@@ -1,5 +1,26 @@
 # 调度配置变更记录（eval/schedule/）
 
+## 2026-11-04 14:10 —— MySQL 宿主端口迁移 3307 → 13307（Windows 排除段）
+
+### 背景
+
+- Docker/WSL 重启后，Windows TCP 排除段变为 `3011-3210`、`3307-3806` 等；3307 无法绑定，`docker ps` 只显示 `3306/tcp`，宿主门禁 TCP 3307 被拒绝。
+- 容器内 API 仍 healthy（走内部 3306），但宿主 `daily_gate` 会失败。
+
+### 改动
+
+1. 基础 compose `2_ziliao/docker/docker-compose.yaml`：mysql `13307:3306`。
+2. 宿主配置 `conf/app_config.yaml`：`db_meta` / `db_dw` port=13307。
+3. `deploy/bootstrap.ps1`、`eval/schedule/check_health.ps1`、`eval/schedule/run_daily_gate.ps1` 默认端口同步为 `13307,9080,6333,8081`。
+4. `deploy/README.md`、`eval/CI_DAILY_GATE.md`、`eval/CI_SELF_HOSTED_RUNNER.md`、`eval/D3_PLAN.md` 同步 13307；历史验收记录保留 3307 作为迁移前事实。
+
+### 验证
+
+- `docker ps mysql` → `0.0.0.0:13307->3306/tcp`；宿主 TCP 13307 可连接。
+- `check_health.ps1`：mysql(13307)/ES/Qdrant/TEI 全 OK，exit 0。
+- `bootstrap.ps1 -SkipBuild`：api healthy，exit 0。
+- `run_daily_gate.ps1 -DryRun -ScheduledDate 2026-11-04`：同日去重 exit 0。
+
 ## 2026-11-04 10:2x —— 四服务显式启动 + 等待 900s + PID 存活锁（改造⑤）
 
 ### 背景

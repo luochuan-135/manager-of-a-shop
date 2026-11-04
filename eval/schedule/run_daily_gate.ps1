@@ -49,7 +49,7 @@
 #      每 15s 重探，直到 -EngineWaitSeconds（默认与 -ServiceWaitSeconds 相同）；
 #      路径不存在 / 启动异常 / 超时 → 日志“Docker 引擎拉起失败/超时 … → exit 2”，
 #      **不跑门禁、不写报告、不写台账**。
-#   2. 四服务探测（默认端口 3307,9080,6333,8081）：引擎就绪后先显式
+#   2. 四服务探测（默认端口 13307,9080,6333,8081）：引擎就绪后先显式
 #      `docker start mysql/elasticsearch/qdrant/embedding`（避免 Docker Desktop
 #      自动重启队列把 mysql 排到最后；11-03 实测晚了 13 分钟），再等待
 #      -ServiceWaitSeconds（默认 **900s**），超时 → exit 2，
@@ -77,8 +77,8 @@
 #                         接受 true / false / 1 / 0 / $true / $false 写法；
 #                         同日缺省=true；跨日缺省=中止(exit 2)
 #   -LockTimeoutMinutes   锁超时阈值（分钟），默认 30
-#   -ServicePorts         环境前置检查端口（逗号分隔），默认 "3307,9080,6333,8081"；
-#                         **宿主机 MySQL 映射端口是 3307**（3307->3306），不是 3306；
+#   -ServicePorts         环境前置检查端口（逗号分隔），默认 "13307,9080,6333,8081"；
+#                         **宿主机 MySQL 映射端口是 13307**（13307->3306），不是 3306；
 #                         传空/非法 → 跳过检查（仅供单测提速）
 #   -ServiceWaitSeconds   容器/四服务等待上限（秒），默认 **900**；每 15s 重试一次
 #   -DockerDesktopPath     Docker Desktop 可执行路径，默认
@@ -110,7 +110,7 @@ param(
     [string]$Reason = '',
     [object]$CountsTowardWindow = $null,
     [int]$LockTimeoutMinutes = 30,
-    [string]$ServicePorts = '3307,9080,6333,8081',
+    [string]$ServicePorts = '13307,9080,6333,8081',
     [int]$ServiceWaitSeconds = 900,
     [string]$DockerDesktopPath = 'C:\Program Files\Docker\Docker\Docker Desktop.exe',
     [ValidateSet('auto', 'wmi', 'start')]
@@ -390,7 +390,7 @@ function Write-RollingWindowLog {
 #      连接超时 2s；失败即视为该端口未就绪。
 #   2. HTTP 校验**仅对端口号属于默认集合** 9080 / 6333 / 8081 启用（分别校验
 #      ES 根路径 /、Qdrant /collections、TEI /info，要求 StatusCode=200）；
-#      非默认端口（如 3307、单测临时 TcpListener 端口）只做 TCP，不发 HTTP 请求，
+#      非默认端口（如 13307、单测临时 TcpListener 端口）只做 TCP，不发 HTTP 请求，
 #      避免对未知服务误发请求。
 #   3. 每 15s 重试一次，直到 -ServiceWaitSeconds 超时；超时 → 返回 $false，
 #      调用方 exit 2（不跑门禁、不写报告、不写台账）。

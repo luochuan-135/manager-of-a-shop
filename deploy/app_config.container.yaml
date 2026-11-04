@@ -19,7 +19,7 @@ logging:
     enable: ${oc.env:LOG_CONSOLE_ENABLE,true}
     level: ${oc.env:LOG_CONSOLE_LEVEL,INFO}
 
-# 宿主端口 3307 是发布端口，容器内走内部端口 3306
+# 宿主端口 13307 是发布端口，容器内走内部端口 3306
 db_meta:
   host: ${oc.env:DB_HOST,mysql}
   port: ${oc.env:DB_PORT,3306}

@@ -17,7 +17,7 @@ docker compose -f 2_ziliao/docker/docker-compose.yaml -f 2_ziliao/docker/docker-
 
 | 服务 | 容器内端口 | 宿主发布端口 |
 |---|---|---|
-| mysql | 3306 | 3307 |
+| mysql | 3306 | 13307 |
 | elasticsearch | 9200 | 9080 |
 | qdrant | 6333 | 未发布（仅容器网络） |
 | embedding (TEI) | 80 | 8081 |
@@ -100,7 +100,7 @@ docker compose -f deploy/docker-compose.app.yaml down -v     # 连同 api_logs �
 |---|---|
 | 容器反复重启（Restarting） | `docker logs dataagent-api` 看启动报错；最常见是 `.env` 缺 `DEEPSEEK_API_KEY`（报 `RuntimeError: DEEPSEEK_API_KEY is not set`）；其次是配置路径问题：`docker exec dataagent-api ls conf` 应显示 `app_config.yaml` |
 | 连不上 MySQL/ES/Qdrant/TEI | 先确认基础服务活着：`docker ps`（mysql/elasticsearch/embedding/qdrant）；再确认 `docker exec dataagent-api cat conf/app_config.yaml` 里 host 是 `mysql/elasticsearch/embedding/qdrant`（容器网络服务名），且端口是内部端口（3306/9200/6333/80） |
-| 宿主机直连测试通、容器内不通 | 检查 `.env` 是否把端口误写成宿主发布端口（3307/9080/8081） |
+| 宿主机直连测试通、容器内不通 | 检查 `.env` 是否把端口误写成宿主发布端口（13307/9080/8081） |
 | 冒烟返回 `401 Authentication Fails` | `deploy/.env` 的 `DEEPSEEK_API_KEY` 仍是占位符或已失效；换成后台新生成的 Key 后 `docker compose -f deploy/docker-compose.app.yaml up -d` 重建容器 |
 | 回滚 | 见下节 |
 | 基础服务被误停 | 用第一节的命令重新 up（`up -d` 幂等，不会破坏数据卷） |
