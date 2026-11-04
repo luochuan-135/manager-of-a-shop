@@ -67,10 +67,10 @@ python -m app.scripts.build_meta_knowledge -c conf/meta_config.yaml
 
 ### 备份状态（2026-11-04）
 
-- 本地副本：`D:\backup\portability_bundle.zip`（0.70 GB）；
+- 本地副本：`D:\backup\portability_bundle.zip`（0.70 GB，端口迁移后于 2026-11-04 14:15 重新生成）；
 - 校验文件：`D:\backup\portability_bundle.sha256`；
-- SHA256：`51FE1D2CDD8C4BBC234AFC390EB2F2DE60CF2EC69255537790ECF070816658DE`；
-- **外置副本仍待用户复制到 U 盘/移动硬盘/网盘**（本机 D 盘副本只能防仓库误删，不能防硬盘故障）。
+- SHA256：`ADD2AE2EC7EEDCF7FE30BEE1F4ECE4F9823C8DE8834D2099A3BDD11DFD96F200`；
+- **外置副本**：你已复制的是旧版（SHA256 `51FE…`）；因 MySQL 端口迁移，请用新版覆盖 U 盘/网盘中的同名文件（新 SHA256 `ADD2AE2E…96F200`）。
 
 ### 重建验证（2026-11-04 11:49）
 
