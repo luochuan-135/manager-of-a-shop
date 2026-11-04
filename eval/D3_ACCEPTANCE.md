@@ -31,7 +31,18 @@
 | fail-fast | 停 ES 后重启 api → `CRITICAL 依赖不可用: elasticsearch` → `RuntimeError: dependency not ready: elasticsearch` → `Application startup failed. Exiting.`；恢复 ES 后 10s 回到 healthy | PASS |
 | 容器网络解析 | 五项探测全部通过，证明 `mysql/elasticsearch/qdrant/embedding` 服务名可解析 | PASS |
 | 无明文密钥 | 配置为 `${oc.env:DEEPSEEK_API_KEY,''}`；`git grep "sk-"` 仅命中 `.env.example` 占位符 | PASS |
-| 接口冒烟 | SSE 9 个 stage 全通；末片 `401 Authentication Fails`（`deploy/.env` 仍为占位 Key） | `PENDING`（缺真实 Key） |
+| 接口冒烟 | SSE 9 个 stage 全通；末片 `{"result": [{"销售额": 279159.5}]}`，无 `error` | PASS |
+
+### 真实 Key 复测（2026-11-04 10:41–10:45）
+
+| 项 | 结果 |
+| --- | --- |
+| 重建容器 | `up -d --force-recreate` → `dataagent-api` running/healthy；启动自检五项全过 |
+| 冒烟 | 1.7s 返回；`has_error=0`；末片 `{"result": [{"销售额": 279159.5}]}` |
+| 11-03 门禁补跑 | `D2R2L_20261103_FIX`：verdict=green、exit=0；smoke 12/12；probes 41/41 stable；flaky 0；KNOWN_FAILS 0；holdout_run=false |
+| 11-04 门禁补跑 | `D2R2L_20261104_FIX`：verdict=green、exit=0；smoke 12/12；probes 41/41 stable；flaky 0；KNOWN_FAILS 0；holdout_run=false |
+| 滚动窗口 | `[2026-11-02, 2026-11-03, 2026-11-04]`，verdicts `[green,green,green]`，flaky_max=0，healthy=true |
+| D4 基线压测 | `eval/stress_test.py --concurrency 4 --requests 8`：8/8 成功；1.67 req/s；p50 2186.2ms；p95/p99 3094.5ms；报告 `eval/reports/STRESS_20261104.json` |
 
 关键文件：
 - `deploy/Dockerfile.app`
@@ -69,13 +80,13 @@
 | 残留锁挡住下一次触发 | 运行被 Ctrl+C/任务结束杀掉时不走 finally，锁只按 age 判 | 锁先判 PID 存活，死了立即清理 | `C6b 锁PID已死则立即清理` PASS |
 | 调度脚本回归 | — | — | `eval/schedule/test_dedup_scheduled_date.ps1` 34/34 PASS |
 
-## 六、未完成项（必须如实保留）
+## 六、已知项（如实保留）
 
-1. `deploy/.env` 的 `DEEPSEEK_API_KEY` 仍为占位符，接口冒烟与每日门禁在真实 Key 填入前无法判定通过。
-2. 2026-11-03 / 2026-11-04 门禁记录缺失；需在 Key 就绪后补跑，滚动窗口才能推进到 `[11-02, 11-03, 11-04]`。
-3. 历史提交 `1bdb045` 仍含两枚旧 Key；按约定不改写历史，必须在 DeepSeek 后台禁用。
-4. D4 压测脚本 `eval/stress_test.py` 已准备，尚未在真实环境跑出压测报告。
-5. 云端 CI 仍未落地（见第三节）。
+1. **旧 Key 禁用未独立验证**：用户已生成新 Key（`sk-73…`）并完成冒烟/门禁；但 DeepSeek 后台是否已禁用 `sk-5465…` / `sk-f427…` 无法从代码侧确认，必须由用户在控制台确认。
+2. 历史提交 `1bdb045` 仍含两枚旧 Key；按约定不改写历史，只能靠后台禁用兜底。
+3. 云端 CI 仍未落地（见第三节）。
+4. 换机可移植性仍为 PARTIAL：`bootstrap.ps1` 只解决编排定位，`2_ziliao` 的初始化 SQL 与 `embedding` 模型权重仍需随工作区提供。
+5. D4 只跑了 8 请求基线（5 秒内完成），尚未做持续压测、容量拐点与长稳测试。
 
 ## 七、安全审计（工作区）
 
@@ -84,7 +95,7 @@
 | 工作区明文 Key | `git grep -n "sk-"` 仅命中 `deploy/.env.example` 占位符 | PASS |
 | `.env` 是否入库 | `git check-ignore -v deploy/.env` → `.gitignore:16`；`git status` 不出现 `.env` | PASS |
 | 运行日志是否泄露 Key | 扫描 `logs/` 与 `eval/reports/schedule/*.log` 的 `sk-[A-Za-z0-9]{20,}` → 0 命中 | PASS |
-| 容器环境 | `docker exec dataagent-api printenv DEEPSEEK_API_KEY` 当前为占位符（len=24） | PASS（待替换真实 Key） |
+| 容器环境 | `docker exec dataagent-api printenv DEEPSEEK_API_KEY` 已注入真实 Key（len=35，`sk-73…`），未打印明文 | PASS |
 | Git 历史 | `git log -S` 显示旧 Key 由 `1bdb045` 引入、由 `c0c8a6a` 移除；历史对象仍可检出 | **KNOWN**：按约定不改写历史，必须在 DeepSeek 后台禁用两枚旧 Key |
 
 > 结论：工作区与日志无明文残留；**Git 历史仍含旧值**，只能靠后台禁用兜底，不能宣称“历史已清除”。
@@ -123,12 +134,14 @@
   2. 新增 FastAPI `lifespan` 五项依赖探测（MySQL×2/ES/Qdrant/TEI），失败 `CRITICAL + RuntimeError`，容器直接退出，避免半死不活。
   3. compose 只接管 `api`，四服务通过 external 网络复用；新增 `bootstrap.ps1` 解决换机拉起。
   4. 门禁排障：MySQL 日志证明它 3.5s 就绪，真正的延迟来自 Docker Desktop 冷启动排队（13 分钟）→ 引擎就绪后显式 `docker start` 四服务，并加 PID 存活锁清理。
-- **Result**：镜像 721MB、api healthy、停依赖秒退/恢复自愈；调度测试 34/34；`docker stop mysql` 后门禁 `环境就绪 0s`；SSE 9 个 stage 全通，末片 401 被定位为“缺真实 Key”而非链路故障。
+- **Result**：镜像 721MB、api healthy、停依赖秒退/恢复自愈；调度测试 34/34；`docker stop mysql` 后门禁 `环境就绪 0s`；真实 Key 冒烟末片 `{"销售额": 279159.5}`、无 error；11-03/11-04 补跑 green，窗口 `[11-02,11-03,11-04]` healthy；D4 基线 8/8 成功、p95 3094.5ms。
 - **一句话**：这次不是“把服务跑起来”，而是把“跑不起来时能否自己恢复、能否说清原因”做成了工程能力。
 
-## 十二、密钥就绪后的复测顺序（待执行）
+## 十二、密钥就绪后的复测记录（2026-11-04 已执行）
 
-> 以下命令在 `3_code/data-agent/data-agent` 下执行；只有 `deploy/.env` 填入**真实 Key**后才可运行。
+> 以下命令已按顺序执行并全部达成；保留作为可复现记录，只有 `deploy/.env` 填入**真实 Key**后才可重跑。
+
+**执行结果：冒烟 result 无 error；11-03/11-04 两次门禁 green；滚动窗口 `[11-02,11-03,11-04]` healthy=true；D4 基线 8/8 成功。**
 
 ```powershell
 # 1. 重建 api，使新 Key 注入容器
@@ -162,8 +175,8 @@ curl.exe -N -sS --max-time 180 -X POST http://localhost:8000/api/query `
 ## 十三、验收结论
 
 - D3-1：**通过**
-- D3-2：**基础设施与启动自检通过；业务冒烟 `PENDING`（缺真实 Key）**
+- D3-2：**通过**（基础设施、fail-fast、真实 Key 冒烟、两日门禁补跑全部达成）
 - D3-3：**暂缓（不阻塞）**
 - D3-4：**文档与回滚通过；换机可移植性 PARTIAL**
 
-D3 整体结论：**条件通过（Conditional PASS）**。真实 Key 填入并完成冒烟 + 两日门禁补跑后，可升级为完全通过。
+D3 整体结论：**通过（PASS）**。已知项见第六节：旧 Key 后台禁用需用户确认、云端 CI 未落地、换机仍需提供 `2_ziliao` 数据/模型。

@@ -1,0 +1,97 @@
+{
+  "label": "d4_baseline_20261104",
+  "generated_at": "2026-11-04T10:46:21+08:00",
+  "config": {
+    "base_url": "http://localhost:8000",
+    "endpoint": "/api/query",
+    "concurrency": 4,
+    "requests": 8,
+    "timeout_s": 180.0,
+    "min_success_rate": 0.95,
+    "queries_source": "built-in-dev-set"
+  },
+  "metrics": {
+    "total": 8,
+    "success": 8,
+    "failure": 0,
+    "success_rate": 1.0,
+    "wall_seconds": 4.8,
+    "throughput_rps": 1.67,
+    "latency_ms": {
+      "p50": 2186.2,
+      "p95": 3094.5,
+      "p99": 3094.5,
+      "max": 3094.5,
+      "mean": 1978.2
+    },
+    "stage_distribution": {
+      "SQL输出守卫": 8,
+      "取值绑定守卫": 7,
+      "召回字段信息": 7,
+      "召回字段值": 7,
+      "召回指标信息": 7,
+      "合并召回信息": 7,
+      "执行SQL语句": 7,
+      "抽取关键词": 7,
+      "校正SQL": 1,
+      "添加上下文信息": 7,
+      "生成SQL": 7,
+      "筛选指标信息": 7,
+      "筛选表信息": 7,
+      "维度值探测": 7,
+      "行为路由": 8,
+      "验证SQL语句": 8
+    }
+  },
+  "per_query": {
+    "销量最高的前五个商品是什么": {
+      "count": 1,
+      "success": 1,
+      "avg_latency_ms": 1965.2,
+      "p95_latency_ms": 1965.2
+    },
+    "今年每个月的销售额趋势如何": {
+      "count": 1,
+      "success": 1,
+      "avg_latency_ms": 2186.2,
+      "p95_latency_ms": 2186.2
+    },
+    "最近三个月各品类的退货率": {
+      "count": 1,
+      "success": 1,
+      "avg_latency_ms": 29.6,
+      "p95_latency_ms": 29.6
+    },
+    "帮我看下今年第一季度整体销售额怎么样": {
+      "count": 1,
+      "success": 1,
+      "avg_latency_ms": 2473.7,
+      "p95_latency_ms": 2473.7
+    },
+    "按大区统计去年的订单数量": {
+      "count": 1,
+      "success": 1,
+      "avg_latency_ms": 3094.5,
+      "p95_latency_ms": 3094.5
+    },
+    "华东地区今年的客户数量有多少": {
+      "count": 1,
+      "success": 1,
+      "avg_latency_ms": 1315.0,
+      "p95_latency_ms": 1315.0
+    },
+    "今年第一季度哪个渠道的销售额最高": {
+      "count": 1,
+      "success": 1,
+      "avg_latency_ms": 2434.6,
+      "p95_latency_ms": 2434.6
+    },
+    "按门店统计今年的订单金额": {
+      "count": 1,
+      "success": 1,
+      "avg_latency_ms": 2326.9,
+      "p95_latency_ms": 2326.9
+    }
+  },
+  "errors": []
+}
