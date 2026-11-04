@@ -27,6 +27,7 @@ docker compose -f 2_ziliao/docker/docker-compose.yaml -f 2_ziliao/docker/docker-
 > **推荐**：`powershell -ExecutionPolicy Bypass -File deploy\bootstrap.ps1`
 > 自动定位 `2_ziliao` 基础编排、拉起四服务、校验 `.env` 真实 Key、构建并启动 api，最后等待 healthy。
 > 只想起基础设施：加 `-InfraOnly`；跳过重建：加 `-SkipBuild`。
+> 换机器首次恢复：先跑 `deploy\import_portability.ps1`，再 `bootstrap.ps1 -RebuildIndex`（重建 Qdrant/ES）；详见 `deploy\PORTABILITY.md`。
 > 换机器时若 `2_ziliao` 不在默认位置：`-WorkspaceRoot "E:\path\to\6_agentwenjiaoxitong"`。
 
 以下命令在**应用仓库根 `3_code/data-agent/data-agent`** 下执行（compose 文件在 `deploy/`，构建上下文由相对路径 `..` 指向本目录，与当前工作目录无关）：

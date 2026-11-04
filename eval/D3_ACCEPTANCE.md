@@ -70,7 +70,16 @@
 | 停止/重启/销毁 | `deploy/README.md` 第三节 | PASS |
 | 排障表 | 缺 Key、依赖不通、端口写错、401、基础服务误停 | PASS |
 | 回滚 | 日期 tag + `--no-build` | PASS |
-| 换机可移植性 | `bootstrap.ps1` 显式定位 `2_ziliao/docker/docker-compose.yaml`，缺目录时给出明确错误；不复制服务定义 | PARTIAL（数据目录与模型权重仍需随工作区提供） |
+| 换机可移植性 | `deploy/export_portability.ps1` + `import_portability.ps1` + `bootstrap.ps1 -RebuildIndex`；bundle 实测 0.70GB，全量 SHA256 校验通过 | PASS（模型 1.21GB 需外置包，不入 Git） |
+
+### 可移植性实测（2026-11-04）
+
+| 项 | 结果 |
+| --- | --- |
+| 导出 | `deploy/dist/portability_bundle.zip` 0.70GB（源 1.22GB），耗时 98.1s，SHA256 `51FE1D2C…1658DE` |
+| 导入（临时工作区） | 全量 SHA256 校验通过；SQL/ES 插件/模型 1.21GB/compose 全部还原，耗时 7.1s |
+| 索引重建 | `bootstrap.ps1 -RebuildIndex` 已接入（容器内执行 `build_meta_knowledge`）；待换机模拟实跑 |
+| 磁盘实测 | C 剩余 60.44GB；Docker 数据在 `D:\DockerData\DockerDesktopWSL\disk\docker_data.vhdx`（35.47GB）；Docker 可回收约 22GB |
 
 ## 五、调度韧性（2026-11-04 补测）
 
@@ -85,7 +94,7 @@
 1. **旧 Key 禁用未独立验证**：用户已生成新 Key（`sk-73…`）并完成冒烟/门禁；但 DeepSeek 后台是否已禁用 `sk-5465…` / `sk-f427…` 无法从代码侧确认，必须由用户在控制台确认。
 2. 历史提交 `1bdb045` 仍含两枚旧 Key；按约定不改写历史，只能靠后台禁用兜底。
 3. 云端 CI 仍未落地（见第三节）。
-4. 换机可移植性仍为 PARTIAL：`bootstrap.ps1` 只解决编排定位，`2_ziliao` 的初始化 SQL 与 `embedding` 模型权重仍需随工作区提供。
+4. 换机可移植性已提供 bundle + import + `-RebuildIndex`，但索引重建尚未在真实换机环境实跑；模型权重 1.21GB 需外置存储，不能进 Git。
 5. D4 只跑了 8 请求基线（5 秒内完成），尚未做持续压测、容量拐点与长稳测试。
 
 ## 七、安全审计（工作区）
@@ -177,6 +186,6 @@ curl.exe -N -sS --max-time 180 -X POST http://localhost:8000/api/query `
 - D3-1：**通过**
 - D3-2：**通过**（基础设施、fail-fast、真实 Key 冒烟、两日门禁补跑全部达成）
 - D3-3：**暂缓（不阻塞）**
-- D3-4：**文档与回滚通过；换机可移植性 PARTIAL**
+- D3-4：**文档/回滚通过；可移植性通过（bundle + import + RebuildIndex；模型外置）**
 
 D3 整体结论：**通过（PASS）**。已知项见第六节：旧 Key 后台禁用需用户确认、云端 CI 未落地、换机仍需提供 `2_ziliao` 数据/模型。

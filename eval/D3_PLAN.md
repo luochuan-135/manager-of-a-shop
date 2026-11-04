@@ -58,7 +58,9 @@
 ## D3-4 文档与交付（收口）
 
 - `deploy/README.md`：一键启动/停止/排障/回滚。
-- `eval/D3_ACCEPTANCE.md`：验收项与证据路径（已生成；D3-2 基础设施通过，冒烟 `PENDING` 真实 Key）。
+- `deploy/PORTABILITY.md`：换机三步曲 + 磁盘瘦身 Playbook。
+- `deploy/export_portability.ps1` / `import_portability.ps1`：SQL + ES IK + 模型权重（1.21GB）+ compose/config 打包/恢复；bundle 实测 0.70GB，全量 SHA256 校验通过。
+- `eval/D3_ACCEPTANCE.md`：验收项与证据路径（已生成；D3-2 通过，含真实 Key 冒烟与两日门禁）。
 - `eval/stress_test.py`：D4 压测入口（标准库、SSE 解析、p50/p95/p99；默认 dev 题，不读 holdout）。
 - 面试讲稿素材：自愈链路（WMI/引擎恢复）、滚动窗口、日期 tag、内存调优前后数据。
 

@@ -17,3 +17,7 @@ deploy/.env
 *.secret
 # 配置备份可能残留明文密钥
 *.bak-*
+
+# 可移植性打包产物（含模型权重，通常 >1GB，绝不入库）
+deploy/dist/
+portability_bundle.zip

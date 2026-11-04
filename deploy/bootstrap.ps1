@@ -18,6 +18,7 @@ param(
     [int]$WaitSeconds = 900,
     [switch]$SkipBuild,
     [switch]$InfraOnly,
+    [switch]$RebuildIndex,
     [switch]$NoStartDocker
 )
 
@@ -200,6 +201,16 @@ if ($appExit -ne 0) {
     Fail 'docker compose failed to start the api container.'
 }
 Wait-ApiHealthy
+
+if ($RebuildIndex) {
+    Write-Step 'Rebuilding Qdrant/ES knowledge base (first boot / restore only)'
+    & docker exec dataagent-api python -m app.scripts.build_meta_knowledge -c conf/meta_config.yaml 2>&1 | ForEach-Object { Write-Host $_ }
+    $rebuildExit = $LASTEXITCODE
+    if ($rebuildExit -ne 0) {
+        Fail ("Knowledge base rebuild failed (exit={0}). Check: docker logs dataagent-api" -f $rebuildExit)
+    }
+    Write-Step 'Knowledge base rebuild completed'
+}
 
 Write-Host ''
 Write-Step 'Bootstrap complete'
