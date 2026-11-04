@@ -132,6 +132,8 @@ Docker 空间构成（`docker system df`）：
 
 ### 4.2 安全清理顺序（逐条执行，不要跳步）
 
+> 也可以直接运行 `deploy\slim_docker.ps1`：默认 **dry-run** 只打印计划；加 `-Execute`（管理员 PowerShell）才会执行 prune + 停 Docker/WSL + 压缩 VHDX + 重启验证。
+
 ```powershell
 # 0) 先看空间构成（只读）
 docker system df
@@ -179,6 +181,7 @@ exit
 | `deploy/import_portability.ps1` | 在新机器还原 SQL/模型/compose/配置 |
 | `deploy/bootstrap.ps1` | 拉起四服务 + api；`-RebuildIndex` 重建 Qdrant/ES |
 | `deploy/verify_portability.ps1` | 只读对比 MySQL/ES/Qdrant/模型计数；`-Save` 存基线、`-Compare` 比对 |
+| `deploy/slim_docker.ps1` | 磁盘瘦身：默认 dry-run；`-Execute` 执行 prune + 停 Docker/WSL + 压缩 VHDX |
 | `eval/stress_test.py` | D4 压测入口（不读 holdout） |
 
 ## 六、灾备 STAR（1 分钟）
