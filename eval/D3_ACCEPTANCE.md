@@ -77,7 +77,56 @@
 4. D4 压测脚本 `eval/stress_test.py` 已准备，尚未在真实环境跑出压测报告。
 5. 云端 CI 仍未落地（见第三节）。
 
-## 七、验收结论
+## 七、安全审计（工作区）
+
+| 检查项 | 证据 | 结论 |
+| --- | --- | --- |
+| 工作区明文 Key | `git grep -n "sk-"` 仅命中 `deploy/.env.example` 占位符 | PASS |
+| `.env` 是否入库 | `git check-ignore -v deploy/.env` → `.gitignore:16`；`git status` 不出现 `.env` | PASS |
+| 运行日志是否泄露 Key | 扫描 `logs/` 与 `eval/reports/schedule/*.log` 的 `sk-[A-Za-z0-9]{20,}` → 0 命中 | PASS |
+| 容器环境 | `docker exec dataagent-api printenv DEEPSEEK_API_KEY` 当前为占位符（len=24） | PASS（待替换真实 Key） |
+| Git 历史 | `git log -S` 显示旧 Key 由 `1bdb045` 引入、由 `c0c8a6a` 移除；历史对象仍可检出 | **KNOWN**：按约定不改写历史，必须在 DeepSeek 后台禁用两枚旧 Key |
+
+> 结论：工作区与日志无明文残留；**Git 历史仍含旧值**，只能靠后台禁用兜底，不能宣称“历史已清除”。
+
+## 九、架构速览
+
+```text
+                         ┌──────────────────────────────┐
+  Client / curl  ──────► │ FastAPI  POST /api/query      │  SSE: stage / result / message / error
+                         │ app/api/routers/chat_router   │
+                         └──────────────┬───────────────┘
+                                        │
+                         ┌──────────────▼───────────────┐
+                         │ LangGraph 多节点编排          │
+                         │ behavior → recall → filter → │
+                         │ generate → guard → execute   │
+                         └───┬───────┬───────┬───────┬──┘
+                             │       │       │       │
+                          MySQL    ES(9080) Qdrant  TEI(8081)
+                         (meta/dw)  取值召回 向量召回  bge-large-zh
+                             │
+                         DeepSeek LLM（Key 仅环境变量）
+
+  调度：schtasks(10:00 / ONLOGON) → run_daily_gate.ps1
+        → Ensure-DockerEngine → Start-BaseServices → Wait-ForServices(900s)
+        → daily_gate.py（smoke 12 + probes 41×2）→ 报告 → 台账 → 滚动窗口
+  部署：docker compose app（dataagent-api）+ external 网络 dataagent_default（四基础服务）
+```
+
+## 十、面试素材（1 分钟 STAR）
+
+- **Situation**：Text2SQL Agent 已有评测体系，但仍是“本机脚本 + 明文 Key”，无法容器化交付，且每日门禁偶发因环境未就绪而中断。
+- **Task**：在不改业务逻辑的前提下完成密钥环境变量化、容器化启动自检、以及每日门禁的环境韧性。
+- **Action**：
+  1. 把 `api_key` 改为 `${oc.env:DEEPSEEK_API_KEY,''}`，删除含明文的备份配置，`.env` 加入 gitignore；缺失 Key 启动即 `RuntimeError`。
+  2. 新增 FastAPI `lifespan` 五项依赖探测（MySQL×2/ES/Qdrant/TEI），失败 `CRITICAL + RuntimeError`，容器直接退出，避免半死不活。
+  3. compose 只接管 `api`，四服务通过 external 网络复用；新增 `bootstrap.ps1` 解决换机拉起。
+  4. 门禁排障：MySQL 日志证明它 3.5s 就绪，真正的延迟来自 Docker Desktop 冷启动排队（13 分钟）→ 引擎就绪后显式 `docker start` 四服务，并加 PID 存活锁清理。
+- **Result**：镜像 721MB、api healthy、停依赖秒退/恢复自愈；调度测试 34/34；`docker stop mysql` 后门禁 `环境就绪 0s`；SSE 9 个 stage 全通，末片 401 被定位为“缺真实 Key”而非链路故障。
+- **一句话**：这次不是“把服务跑起来”，而是把“跑不起来时能否自己恢复、能否说清原因”做成了工程能力。
+
+## 十一、验收结论
 
 - D3-1：**通过**
 - D3-2：**基础设施与启动自检通过；业务冒烟 `PENDING`（缺真实 Key）**

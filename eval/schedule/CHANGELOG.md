@@ -1,5 +1,34 @@
 # 调度配置变更记录（eval/schedule/）
 
+## 2026-11-04 10:2x —— 四服务显式启动 + 等待 900s + PID 存活锁（改造⑤）
+
+### 背景
+
+- 11-03 门禁在 MySQL 3307 上空等 5 分钟：MySQL 自身日志显示引擎就绪后 13 分钟才启动——不是 OOM、也不是端口冲突，而是 Docker Desktop 冷启动时容器排队拉起。
+- 11-04 ONLOGON 运行被 Ctrl+C/任务结束终止（计划任务 `Last Result=-1073741510`），未走 `finally`，残留锁又挡住主任务，导致当天没有产出任何门禁记录。
+
+### 改动点
+
+1. `Wait-ForServices` 在 `Ensure-DockerEngine` 成功后调用新增的 `Start-BaseServices`：显式 `docker start mysql/elasticsearch/qdrant/embedding`，不再依赖 Docker Desktop 的自动重启队列。
+2. `-ServiceWaitSeconds` 默认 **600 → 900**（`Wait-ForServices` 内部默认同步；注释与测试断言同步）。
+3. `Enter-DailyGateLock` **先解析 pid 并用 `Get-Process` 判活**：pid 已不存在 → 立即删锁并继续；pid 存活才按 age 判占用。覆盖“任务被硬终止、锁未释放”的场景。
+4. 测试：新增 `C6b 锁PID已死则立即清理`；`C5/C6/C17a` 改用测试进程真实 PID；`C16` 断言默认 `900s`。
+
+### 验证证据
+
+| 项 | 结果 |
+| --- | --- |
+| `docker stop mysql` 后 `-DryRun` | 日志 `基础服务已显式启动：mysql` → `环境就绪（耗时 0s，第 1 次检查通过）`，`exit 0` |
+| 真实环境 `-DryRun` | 四服务 `已运行`，`环境就绪 0s`，锁正常释放 |
+| `test_dedup_scheduled_date.ps1` | **34/34 PASS**，`exit 0` |
+| 真实台账 | sha256 前后一致；DryRun 不写报告、不改台账 |
+
+### 已知取舍
+
+- 900s 只是兜底；正常情况下显式启动后四服务在数十秒内就绪（TEI 模型预热约 2 分钟）。
+- 计划任务被硬终止的根因（交互式控制台 Ctrl+C）没有在 Task Scheduler 日志中留下可追溯证据；本轮以“PID 判活 + 立即清理”保证下一次触发能接管，未改动任务启动方式。
+
+
 ## 2026-10-29 17:5x —— scheduled_date 去重 + 并发锁（改造①）
 
 ### 改前 / 改后
