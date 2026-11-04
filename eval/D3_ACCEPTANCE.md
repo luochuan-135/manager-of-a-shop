@@ -30,7 +30,7 @@
 | 启动依赖自检 | 日志 `startup dependency check passed (mysql_dw/mysql_meta/es/qdrant/tei)` | PASS |
 | fail-fast | 停 ES 后重启 api → `CRITICAL 依赖不可用: elasticsearch` → `RuntimeError: dependency not ready: elasticsearch` → `Application startup failed. Exiting.`；恢复 ES 后 10s 回到 healthy | PASS |
 | 容器网络解析 | 五项探测全部通过，证明 `mysql/elasticsearch/qdrant/embedding` 服务名可解析 | PASS |
-| 无明文密钥 | 配置为 `${oc.env:DEEPSEEK_API_KEY,''}`；`git grep "sk-"` 仅命中 `.env.example` 占位符 | PASS |
+| 无明文密钥 | 配置为 `${oc.env:DEEPSEEK_API_KEY,''}`；`git grep -E "sk-[A-Za-z0-9]{20,}"` 在版本库中 **0 命中**（仅文档含截断前缀 `sk-73…/sk-5465…/sk-f427…`） | PASS |
 | 接口冒烟 | SSE 9 个 stage 全通；末片 `{"result": [{"销售额": 279159.5}]}`，无 `error` | PASS |
 
 ### 真实 Key 复测（2026-11-04 10:41–10:45）
@@ -92,7 +92,7 @@
 
 | 检查项 | 证据 | 结论 |
 | --- | --- | --- |
-| 工作区明文 Key | `git grep -n "sk-"` 仅命中 `deploy/.env.example` 占位符 | PASS |
+| 工作区明文 Key | `git grep -E "sk-[A-Za-z0-9]{20,}"` → **0 命中**；普通 `sk-` 仅命中 `.env.example` 占位符与文档中的截断前缀 | PASS |
 | `.env` 是否入库 | `git check-ignore -v deploy/.env` → `.gitignore:16`；`git status` 不出现 `.env` | PASS |
 | 运行日志是否泄露 Key | 扫描 `logs/` 与 `eval/reports/schedule/*.log` 的 `sk-[A-Za-z0-9]{20,}` → 0 命中 | PASS |
 | 容器环境 | `docker exec dataagent-api printenv DEEPSEEK_API_KEY` 已注入真实 Key（len=35，`sk-73…`），未打印明文 | PASS |
