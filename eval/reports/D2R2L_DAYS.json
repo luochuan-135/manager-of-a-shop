@@ -3,9 +3,9 @@
     "rolling_window":  {
                            "size":  3,
                            "days":  [
-                                        "2026-11-02",
-                                        "2026-11-03",
-                                        "2026-11-04"
+                                        "2026-11-04",
+                                        "2026-11-05",
+                                        "2026-11-06"
                                     ],
                            "verdicts":  [
                                             "green",
@@ -16,7 +16,7 @@
                            "flaky_max":  0,
                            "healthy":  true,
                            "critical_flaky_zero":  true,
-                           "evaluated_at":  "2026-11-04T10:45:51+08:00",
+                           "evaluated_at":  "2026-11-06T17:34:29+08:00",
                            "rules":  {
                                          "all_green":  true,
                                          "flaky_le":  0.05,
@@ -119,7 +119,7 @@
                      "reason":  "",
                      "counts_toward_window":  true,
                      "invalidated":  false,
-                     "in_window":  true
+                     "in_window":  false
                  },
                  {
                      "n":  6,
@@ -133,7 +133,7 @@
                      "reason":  "missing_placeholder_key",
                      "counts_toward_window":  true,
                      "invalidated":  false,
-                     "in_window":  true
+                     "in_window":  false
                  },
                  {
                      "n":  7,
@@ -145,6 +145,34 @@
                      "exit":  0,
                      "triggered_by":  "manual_backfill",
                      "reason":  "missing_placeholder_key",
+                     "counts_toward_window":  true,
+                     "invalidated":  false,
+                     "in_window":  true
+                 },
+                 {
+                     "n":  8,
+                     "scheduled_date":  "2026-11-05",
+                     "run_date":  "2026-11-05",
+                     "tag":  "D2R2L_20261105",
+                     "report":  "eval/reports/D2R2L_20261105_20261105_103143.json",
+                     "verdict":  "green",
+                     "exit":  0,
+                     "triggered_by":  "scheduled",
+                     "reason":  "",
+                     "counts_toward_window":  true,
+                     "invalidated":  false,
+                     "in_window":  true
+                 },
+                 {
+                     "n":  9,
+                     "scheduled_date":  "2026-11-06",
+                     "run_date":  "2026-11-06",
+                     "tag":  "D2R2L_20261106",
+                     "report":  "eval/reports/D2R2L_20261106_20261106_173429.json",
+                     "verdict":  "green",
+                     "exit":  0,
+                     "triggered_by":  "scheduled",
+                     "reason":  "",
                      "counts_toward_window":  true,
                      "invalidated":  false,
                      "in_window":  true
