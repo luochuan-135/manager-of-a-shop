@@ -102,6 +102,9 @@ curl.exe -N -sS --max-time 180 -X POST http://localhost:8000/api/query `
 
 ## 三、灾难恢复的边界（诚实披露）
 
+> **2026-11-06 已实测**：用独立 compose 项目 `fresh_test`（端口 14307/10080/17333/18081/18000，独立网络与卷）从 bundle 恢复，MySQL `5/4`、ES `data_agent` 75 docs、Qdrant `8/98` points 与生产逐项相等，冒烟同为 `279159.5`；演练后 `down -v` 已彻底销毁。详见 `eval/D3_ACCEPTANCE.md` 第十四节。
+> 演练中确认：TEI 并发参数须与生产一致（16 / 16384），内存上限建议 ≥4096m（模型预热会短时冲高）。
+
 - **能恢复**：MySQL 表结构与数据（SQL）、TEI 模型、compose/配置、Qdrant/ES 索引（重建命令）。
 - **不能恢复**：历史门禁报告、台账、日志、`.env` 中的 Key、用户本地未提交的改动。这些需要额外备份 `eval/reports/` 与 `deploy/.env`（后者不要放 Git）。
 - **模型权重 1.21 GB，不适合放 Git**：请放外置硬盘/网盘/对象存储；Git 只保留 SQL 与脚本。

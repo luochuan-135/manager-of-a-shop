@@ -184,11 +184,68 @@ curl.exe -N -sS --max-time 180 -X POST http://localhost:8000/api/query `
 - `rolling_window.days = ["2026-11-02","2026-11-03","2026-11-04"]`、`healthy=true`；
 - 最终提交 `feat: fully dockerized, env secure, D3 accepted` 并推送。
 
-## 十三、验收结论
+## 十四、全新机器独立栈灾备演练（2026-11-06）
+
+**目的**：证明“U 盘 bundle + Git 代码 + 新机器 Docker”能恢复出与生产完全一致的数据，而不是只做文件级拷贝。
+
+**隔离措施**
+
+| 项 | 生产 | 演练栈 |
+| --- | --- | --- |
+| compose 项目 | `dataagent` / `dataagent-app` | `fresh_test` |
+| 网络 | `dataagent_default` | `fresh_test_net`（独立） |
+| MySQL | 13307 | **14307** |
+| Elasticsearch | 9080 | **10080** |
+| Qdrant | 6333 | **17333** |
+| TEI | 8081 | **18081** |
+| API | 8000 | **18000** |
+| 卷 | `dataagent_*` | `fresh_test_*`（演练后 `down -v` 删除） |
+
+**执行链路**
+
+1. `import_portability.ps1` 把 bundle 还原到独立工作区 → `SHA256 verification passed`；
+2. `docker compose -f docker-compose.fresh.yaml up -d` 起五服务（各服务 `mem_limit` 硬上限）；
+3. MySQL 由还原出的 `dw.sql` / `meta.sql` 自动初始化 → `dw=5`、`meta=4`；
+4. 在 `fresh_api` 容器内执行 `python -m app.scripts.build_meta_knowledge -c conf/meta_config.yaml` → **10.7s** 完成；
+5. 计数比对（见下表）；
+6. `POST http://localhost:18000/api/query` → `{"result": [{"销售额": 279159.5}]}`，2s，无 error。
+
+**计数比对（严格相等）**
+
+| 维度 | 生产 | 演练栈 | 结论 |
+| --- | --- | --- | --- |
+| MySQL `dw` 表数 | 5 | 5 | PASS |
+| MySQL `meta` 表数 | 4 | 4 | PASS |
+| ES `data_agent` 文档数 | 75 | 75 | PASS |
+| Qdrant `data_agent_metric` points | 8 | 8 | PASS |
+| Qdrant `data_agent_column` points | 98 | 98 | PASS |
+| 冒烟结果 | 279159.5 | 279159.5 | PASS |
+
+> ES 另有 15 个 `.internal.alerts*` 系统索引（0 文档，ES 自身创建），不计入业务数据比对。
+
+**演练中暴露并修正的问题（真实排障）**
+
+| 问题 | 现象 | 处理 |
+| --- | --- | --- |
+| compose 相对路径多一层 `../` | MySQL 容器挂到空目录，初始化 SQL 未执行（dw/meta 为 0） | 改为相对 compose 文件所在目录的 `./workspace/...`，重建卷后恢复 5/4 |
+| TEI 并发参数过小 | `MAX_CONCURRENT_REQUESTS=4` + `MAX_BATCH_TOKENS=4096` → 队列 panic，exit 139 | 对齐生产参数 16 / 16384 |
+| TEI 内存上限过紧 | `mem_limit=2400m` 在模型预热阶段被 OOM kill（`oom=true exit=137`） | 放宽到 `4096m`，预热通过，稳态 1.238GiB |
+
+**销毁结果**
+
+- `docker compose ... down -v` → 3 个卷、1 个网络、5 个容器全部删除；
+- 残留容器 0 / 残留卷 0 / 残留网络 0；沙箱目录已删除；
+- 生产复核：`dataagent-api` **running/healthy**；四服务 `check_health.ps1` 全 OK（exit 0）；生产冒烟仍返回 `279159.5`；宿主机空闲内存回到 10.52GB。
+
+**结论**：独立栈从 bundle 恢复后，数据库结构、ES 取值索引、Qdrant 向量集合与生产**逐项相等**，且能对同一问题给出相同答案；演练全程未触碰生产网络、卷与端口。
+
+## 十五、验收结论
 
 - D3-1：**通过**
 - D3-2：**通过**（基础设施、fail-fast、真实 Key 冒烟、两日门禁补跑全部达成）
 - D3-3：**暂缓（不阻塞）**
-- D3-4：**文档/回滚通过；可移植性通过（bundle + import + RebuildIndex；模型外置）**
+- D3-4：**文档/回滚通过；可移植性通过，且已用独立栈灾备演练逐项验证（见第十四节）**
 
 D3 整体结论：**通过（PASS）**。已知项见第六节：旧 Key 后台禁用需用户确认、云端 CI 未落地、换机仍需提供 `2_ziliao` 数据/模型。
+
+> 灾备能力结论：**已证明**“U 盘 bundle（含 SQL + ES 插件 + 1.21GB 模型）+ Git 代码 + 新机器 Docker”可恢复出与生产逐项相等的 MySQL/ES/Qdrant，并对同一问题返回相同答案（279159.5）。
