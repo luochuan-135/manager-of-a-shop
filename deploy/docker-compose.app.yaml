@@ -1,4 +1,4 @@
-# 应用编排：只定义 api 服务，四个基础服务由 2_ziliao/docker 的 compose 项目（dataagent）管理，
+# 应用编排：定义 api 与 web 两个服务；四个基础服务由 2_ziliao/docker 的 compose 项目（dataagent）管理，
 # 本文件通过 external 网络 dataagent_default 复用它们，不重复定义、不接管其生命周期。
 #
 # 关于 depends_on：
@@ -12,6 +12,8 @@
 #
 # 端口说明（宿主发布端口 != 容器内部端口，容器内一律用内部端口）：
 #   mysql: 13307 -> 3306 | elasticsearch: 9080 -> 9200 | qdrant: 仅容器网络 6333（宿主未发布） | embedding: 8081 -> 80
+#
+# web 是 Nginx 静态前端（8099），与 api 同项目、同网络，浏览器同源调用 /api/query。
 
 name: dataagent-app
 
@@ -50,6 +52,32 @@ services:
       retries: 3
       start_period: 40s
     stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: ${WEB_IMAGE:-data-agent/web:0.1.0}
+    container_name: dataagent-web
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8099}:80"
+    depends_on:
+      api:
+        condition: service_healthy   # api 健康后再启动：Nginx 启动时会解析 api 主机名
+    networks:
+      - dataagent
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
     logging:
       driver: json-file
       options:

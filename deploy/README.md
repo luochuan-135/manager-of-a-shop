@@ -1,6 +1,6 @@
 # data-agent 容器化部署
 
-把 FastAPI 应用（`main.py`）容器化，与四个基础服务（MySQL/Elasticsearch/Qdrant/TEI）解耦：基础服务由 `2_ziliao/docker` 的 compose 项目（project 名 `dataagent`）管理，本目录只负责应用本身。应用侧仅新增「密钥环境变量化 + 启动自检 fail-fast」，未改评测、提示词与业务逻辑。
+把应用侧容器化，与四个基础服务（MySQL/Elasticsearch/Qdrant/TEI）解耦：基础服务仍由 `2_ziliao/docker` 的 compose 项目（project 名 `dataagent`）管理，本目录只负责应用本身的两个服务——`api`（FastAPI）与 `web`（Nginx 静态前端）。应用侧改动为「密钥环境变量化 + 启动自检 fail-fast + 前端容器化」，未改评测、提示词与业务逻辑。
 
 ## 一、前置：先起四个基础服务（必须）
 
@@ -25,7 +25,7 @@ docker compose -f 2_ziliao/docker/docker-compose.yaml -f 2_ziliao/docker/docker-
 ## 二、一键启动
 
 > **推荐**：`powershell -ExecutionPolicy Bypass -File deploy\bootstrap.ps1`
-> 自动定位 `2_ziliao` 基础编排、拉起四服务、校验 `.env` 真实 Key、构建并启动 api，最后等待 healthy。
+> 自动定位 `2_ziliao` 基础编排、拉起四服务、校验 `.env` 真实 Key、构建并启动 api 与 web，最后等待两者均 healthy。
 > 只想起基础设施：加 `-InfraOnly`；跳过重建：加 `-SkipBuild`。
 > 换机器首次恢复：先跑 `deploy\import_portability.ps1`，再 `bootstrap.ps1 -RebuildIndex`（重建 Qdrant/ES）；详见 `deploy\PORTABILITY.md`。
 > 换机器时若 `2_ziliao` 不在默认位置：`-WorkspaceRoot "E:\path\to\6_agentwenjiaoxitong"`。
@@ -43,8 +43,10 @@ docker compose -f deploy/docker-compose.app.yaml up -d --build
 # 3. 确认
 docker compose -f deploy/docker-compose.app.yaml ps
 docker logs -f dataagent-api
-# 验证（无 /health 路由，只有 FastAPI 默认 /docs）
+docker logs -f dataagent-web
+# 验证（无 /health 路由；/docs 为离线 Swagger）
 Invoke-RestMethod http://localhost:8000/docs -Method Head
+# 浏览器打开前端：http://localhost:8099/
 ```
 
 ### 密钥配置（必读）
@@ -83,15 +85,41 @@ curl.exe -N -sS --max-time 180 -X POST http://localhost:8000/api/query `
   -H "Content-Type: application/json" --data-binary "@$env:TEMP\q.json"
 ```
 
-预期：9 个 `data: {"stage": ...}` 分片后返回 SQL 与结果。若末片是 `401 Authentication Fails`，说明 `deploy/.env` 还是占位 Key，替换后重试即可。
+预期：15 个 `data: {"stage": ...}`（行为路由 → 执行SQL语句）后返回 `{"result":[...]}`。若末片是 `401 Authentication Fails`，说明 `deploy/.env` 还是占位 Key，替换后重试即可。
+
+### 前端界面演示
+
+- 浏览器直接访问 `http://localhost:8099/`（宿主端口可用 `.env` 的 `WEB_PORT` 覆盖）。
+- 页面内置 5 个预设问题，点击「运行查询」后按 SSE 依次点亮 15 个节点，并展示最终结果表格。
+- 支持 `http://localhost:8099/?q=<问题>` 自动执行，便于演示时直接跳到指定问题。
+- 浏览器只与 8099 通信，`/api/query` 由 Nginx **同源**反转到 `http://api:8000`，不存在跨域。
+- `/healthz` 是 Nginx 自身提供的健康检查端点，供容器 healthcheck 使用，不经过 api。
+
+### 本地 API 文档（离线 Swagger）
+
+- 访问 `http://localhost:8000/docs`，可见 `POST /api/query`。
+- `swagger-ui-dist@5.34.1`（来源 `registry.npmmirror.com`，Apache-2.0，含 `LICENSE`）已 vendor 到 `app/static/swagger_ui/`，共 6 个文件，`/docs` 只引用同源 `/static/swagger_ui/*`，**不再依赖 `cdn.jsdelivr.net`**。
+- `/redoc` 已关闭（同样依赖 CDN）。
+- 离线自检（PowerShell）：
+
+```powershell
+$html = (Invoke-WebRequest http://localhost:8000/docs -UseBasicParsing).Content
+if ($html -match 'cdn\.jsdelivr\.net') { 'FAIL: CDN 引用仍在' } else { 'OK: 无 CDN 引用' }
+'swagger-ui-bundle.js','swagger-ui.css','favicon-32x32.png' | ForEach-Object {
+  (Invoke-WebRequest "http://localhost:8000/static/swagger_ui/$_" -UseBasicParsing).StatusCode
+}
+```
+
+> 期望：输出 `OK: 无 CDN 引用`，且三个静态资源均返回 200。
 
 ## 三、停止 / 重启 / 销毁
 
 ```powershell
-docker compose -f deploy/docker-compose.app.yaml stop        # 停 api（基础服务不受影响）
-docker compose -f deploy/docker-compose.app.yaml restart api # 重启
-docker compose -f deploy/docker-compose.app.yaml down        # 删容器（保留 api_logs 卷与镜像）
-docker compose -f deploy/docker-compose.app.yaml down -v     # 连同 api_logs 卷一起删（日志丢失）
+docker compose -f deploy/docker-compose.app.yaml stop          # 停 api 与 web（基础服务不受影响）
+docker compose -f deploy/docker-compose.app.yaml restart api   # 重启 api
+docker compose -f deploy/docker-compose.app.yaml restart web   # 重启 web
+docker compose -f deploy/docker-compose.app.yaml down          # 删 api 与 web 容器（保留 api_logs 卷与镜像；基础服务不受影响）
+docker compose -f deploy/docker-compose.app.yaml down -v       # 连同 api_logs 卷一起删（日志丢失）
 ```
 
 ## 四、排障
@@ -102,6 +130,9 @@ docker compose -f deploy/docker-compose.app.yaml down -v     # 连同 api_logs �
 | 连不上 MySQL/ES/Qdrant/TEI | 先确认基础服务活着：`docker ps`（mysql/elasticsearch/embedding/qdrant）；再确认 `docker exec dataagent-api cat conf/app_config.yaml` 里 host 是 `mysql/elasticsearch/embedding/qdrant`（容器网络服务名），且端口是内部端口（3306/9200/6333/80） |
 | 宿主机直连测试通、容器内不通 | 检查 `.env` 是否把端口误写成宿主发布端口（13307/9080/8081） |
 | 冒烟返回 `401 Authentication Fails` | `deploy/.env` 的 `DEEPSEEK_API_KEY` 仍是占位符或已失效；换成后台新生成的 Key 后 `docker compose -f deploy/docker-compose.app.yaml up -d` 重建容器 |
+| 访问 8099 返回 502 / 连接被拒 | `docker ps` 看 `dataagent-web` 是否 healthy；`docker logs dataagent-web`。api 未 healthy 时 Nginx 启动会因解析不到 `api` 主机名直接退出，等 api 恢复后执行 `docker compose -f deploy/docker-compose.app.yaml up -d web` |
+| 页面能打开但结果一次性出现 / 长时间空白 | 确认 `deploy/frontend/nginx.conf` 的 `/api/` 段包含 `proxy_buffering off;`，且 web 镜像是用当前代码重建的（`docker compose -f deploy/docker-compose.app.yaml up -d --build web`） |
+| `8000/docs` 白屏 | 确认 `GET /static/swagger_ui/swagger-ui-bundle.js` 返回 200；若 404 说明镜像未包含静态资源，重建 api；HTML 中不应再出现任何 `https://` 外链 |
 | 回滚 | 见下节 |
 | 基础服务被误停 | 用第一节的命令重新 up（`up -d` 幂等，不会破坏数据卷） |
 
@@ -123,11 +154,14 @@ docker compose -f deploy/docker-compose.app.yaml up -d --no-build
 ## 六、设计要点与已知取舍
 
 - **网络**：`networks.dataagent` 声明为 `external: true`、`name: dataagent_default`，只接入不管理，基础服务的生命周期仍由 `2_ziliao/docker` 项目控制。
-- **无 depends_on**：Compose v2.40 不允许 `depends_on` 引用未在同一项目模型内定义的服务（实测长语法 `required: false` 也报 `undefined service`）。因此不声明，靠 `restart: unless-stopped` + 基础服务常驻保证启动顺序；如基础服务未起，api 会进入 Restarting，按上表排查。
+- **无 depends_on（api ↔ 基础服务）**：Compose v2.40 不允许 `depends_on` 引用未在同一项目模型内定义的服务（实测长语法 `required: false` 也报 `undefined service`）。因此 api 不声明对基础服务的依赖，靠 `restart: unless-stopped` + 基础服务常驻保证启动顺序；如基础服务未起，api 会进入 Restarting，按上表排查。同项目内的 `web → api` 依赖不受此限制（见下）。
+- **同源代理**：浏览器只与 8099 通信，Nginx 把 `/api/` 转发到 `api:8000`；避免跨域、避免把 8000 直接暴露给演示者。SSE 必须 `proxy_buffering off`，否则 15 个节点会被攒包。
+- **离线 Swagger**：`swagger-ui-dist@5.34.1` 全量 vendor 到 `app/static/swagger_ui/`（含 LICENSE），`/docs` 只引用同源静态资源；`/redoc` 关闭。镜像通过 `COPY app ./app` 自动带入，无需额外挂载。
+- **web 启动顺序**：`web.depends_on.api.condition: service_healthy`；Nginx 启动时静态解析 `api` 主机名，api 未 healthy 会直接退出，因此不能去掉该依赖。
 - **配置覆盖**：`app_config.container.yaml` 以只读卷覆盖镜像内 `/app/conf/app_config.yaml`（仓库 `conf/` 未改动），地址指向容器网络服务名；`OmegaConf` 结构化 merge 要求全字段齐全，故该文件包含与 `AppConfig` 完全一致的字段，取值经 `${oc.env:VAR,默认}` 注入，默认值即容器内合理取值。
-- **healthcheck**：`main.py` 没有 `/health` 路由（只有 `/api/query` 与 FastAPI 默认 `/docs`），所以只探测 8000 端口 TCP，不编造健康路径。
+- **healthcheck**：api 的 `main.py` 没有 `/health` 路由（只有 `/api/query` 与 `/docs`），所以只探测 8000 端口 TCP，不编造健康路径；web 探测 Nginx 自带的 `GET /healthz`（不经过 api）。
 - **日志**：容器内关文件落盘（非 root 不写宿主卷），走 stdout 由 `docker logs` 收集；镜像内 `/app/logs` 挂命名卷（`api_logs`）防冲突。
-- **镜像**：多阶段（uv sync 构建 + slim 运行），非 root（uid 10001），依赖按 `uv.lock` 精确安装（`--frozen`，保证与本地 `.venv` 一致），`.venv`/`eval`/日志不进镜像。
+- **镜像**：多阶段（uv sync 构建 + slim 运行），非 root（uid 10001），依赖按 `uv.lock` 精确安装（`--frozen`，保证与本地 `.venv` 一致），`.venv`/`eval`/日志不进镜像。web 镜像 73.6MB（`nginx:1.27-alpine`），api 镜像 723MB（新增静态资源后 +2MB）。
 - **构建上下文瘦身**：`deploy/Dockerfile.app.dockerignore` 会排除 `.venv/`、`eval/`、`logs/` 等；该文件只在 BuildKit 下生效（Docker Desktop 默认即是）。若用旧版 builder，请在仓库根另加 `.dockerignore`。
 - **qdrant 端口未发布**：基础 compose 未给 qdrant 发布宿主端口，容器间经 `dataagent_default` 网络直连，无需发布。
 - **构建网络适配**：实测 `pypi.org` 超时、清华 `tuna` 403，`Dockerfile.app` 固定 `UV_DEFAULT_INDEX=https://mirrors.aliyun.com/pypi/simple`；首次构建还需从 `docker.io` / `ghcr.io` 拉基础镜像，国内网络可能耗时较长（本次 uv 镜像约 15 分钟），层缓存后增量构建约 30s。

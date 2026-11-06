@@ -1,5 +1,5 @@
 #Requires -Version 5.1
-# One-click bootstrap: base services (mysql/elasticsearch/qdrant/embedding) + api container.
+# One-click bootstrap: base services (mysql/elasticsearch/qdrant/embedding) + api and web containers.
 # Usage:
 #   powershell -ExecutionPolicy Bypass -File deploy\bootstrap.ps1
 #   powershell -ExecutionPolicy Bypass -File deploy\bootstrap.ps1 -InfraOnly
@@ -171,6 +171,19 @@ function Wait-ApiHealthy {
     Fail 'dataagent-api did not become healthy within 180s. Run: docker logs dataagent-api'
 }
 
+function Wait-WebHealthy {
+    $deadline = (Get-Date).AddSeconds(180)
+    while ((Get-Date) -lt $deadline) {
+        $status = (& docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' dataagent-web 2>$null)
+        if ($status -eq 'healthy') {
+            Write-Step 'dataagent-web is healthy'
+            return
+        }
+        Start-Sleep -Seconds 5
+    }
+    Fail 'dataagent-web did not become healthy within 180s. Run: docker logs dataagent-web'
+}
+
 # ---- main ------------------------------------------------------------------
 $workspace = Resolve-Workspace
 $baseCompose = Join-Path $workspace '2_ziliao\docker\docker-compose.yaml'
@@ -195,12 +208,13 @@ Assert-RealKey
 
 $upArgs = @('-f', $AppCompose, 'up', '-d')
 if (-not $SkipBuild) { $upArgs += '--build' }
-Write-Step ("Starting api container: docker compose {0}" -f ($upArgs -join ' '))
+Write-Step ("Starting api and web containers: docker compose {0}" -f ($upArgs -join ' '))
 $appExit = Invoke-Compose $upArgs
 if ($appExit -ne 0) {
-    Fail 'docker compose failed to start the api container.'
+    Fail 'docker compose failed to start the api/web containers.'
 }
 Wait-ApiHealthy
+Wait-WebHealthy
 
 if ($RebuildIndex) {
     Write-Step 'Rebuilding Qdrant/ES knowledge base (first boot / restore only)'
@@ -214,6 +228,7 @@ if ($RebuildIndex) {
 
 Write-Host ''
 Write-Step 'Bootstrap complete'
+Write-Host '  Web UI   : http://localhost:8099'
 Write-Host '  API docs : http://localhost:8000/docs'
 Write-Host '  Smoke    : curl.exe -N -sS -X POST http://localhost:8000/api/query -H "Content-Type: application/json" --data-binary "@query.json"'
-Write-Host '  Logs     : docker logs -f dataagent-api'
+Write-Host '  Logs     : docker logs -f dataagent-api / docker logs -f dataagent-web'

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>掌柜问数 · Text2SQL Agent</title>
+<style>
+  :root{
+    --bg:#0a0e13; --panel:#111722; --panel2:#0d131c; --line:#1e2836;
+    --txt:#e8eef7; --muted:#8496ad; --dim:#5b6b80;
+    --ok:#35d399; --run:#4c8dff; --warn:#ffb454; --bad:#ff6b6b;
+    --mono:"Cascadia Code","JetBrains Mono",Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 15% -10%,#12233a 0%,transparent 60%),
+               radial-gradient(900px 500px at 95% 0%,#0f2b26 0%,transparent 55%),var(--bg);
+    color:var(--txt);font:14px/1.6 "Segoe UI","Microsoft YaHei",system-ui,sans-serif;
+    min-height:100vh;padding:22px 26px 30px;
+  }
+  .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#35d399,#4c8dff);
+        display:grid;place-items:center;font-weight:800;color:#06121a;font-size:17px}
+  h1{font-size:17px;font-weight:650;letter-spacing:.3px}
+  .sub{font-size:11.5px;color:var(--dim);letter-spacing:1.4px;text-transform:uppercase}
+  .pills{display:flex;gap:8px}
+  .pill{font-size:11.5px;color:var(--muted);border:1px solid var(--line);
+        background:#0e1520;padding:5px 11px;border-radius:999px;display:flex;align-items:center;gap:7px}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 9px var(--ok)}
+  .grid{display:grid;grid-template-columns:392px 1fr;gap:18px}
+  .card{background:linear-gradient(180deg,#121a26,#0e1420);border:1px solid var(--line);
+        border-radius:14px;padding:16px 17px}
+  .card h2{font-size:12px;letter-spacing:1.5px;color:var(--dim);text-transform:uppercase;
+           font-weight:600;margin-bottom:12px}
+  textarea{width:100%;height:92px;resize:none;background:#0a1119;border:1px solid var(--line);
+    border-radius:10px;padding:11px 12px;color:var(--txt);font:13.5px/1.6 inherit;outline:none}
+  textarea:focus{border-color:#2c4a6e;box-shadow:0 0 0 3px #4c8dff14}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin:11px 0 13px}
+  .chip{font-size:11.5px;color:var(--muted);background:#0c141e;border:1px solid var(--line);
+        padding:5px 9px;border-radius:7px;cursor:pointer;transition:.15s}
+  .chip:hover{border-color:#2b4462;color:#d7e6f8}
+  button.run{width:100%;padding:10px;border:0;border-radius:10px;cursor:pointer;
+    background:linear-gradient(135deg,#4c8dff,#3b76e8);color:#fff;font-weight:650;font-size:13.5px;
+    letter-spacing:.5px}
+  button.run:disabled{opacity:.55;cursor:not-allowed}
+  .meta{display:flex;gap:14px;margin-top:13px;font-size:11.5px;color:var(--dim)}
+  .meta b{color:var(--muted);font-weight:600}
+  .stages{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .stage{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim);
+    background:#0b121b;border:1px solid #17202c;border-radius:9px;padding:8px 10px;
+    transition:.18s;min-height:36px}
+  .stage .tick{width:15px;height:15px;border-radius:50%;border:1.5px solid #2a3646;
+    flex:0 0 auto;display:grid;place-items:center;font-size:9px;color:transparent}
+  .stage.active{color:#cfe2ff;border-color:#2f5a8f;background:#0f1b2a}
+  .stage.active .tick{border-color:var(--run);box-shadow:0 0 10px #4c8dff66;animation:pulse 1s infinite}
+  .stage.done{color:#b9d9cb;border-color:#1f4438;background:#0c1a16}
+  .stage.done .tick{border-color:var(--ok);background:var(--ok);color:#06170f}
+  @keyframes pulse{50%{opacity:.35}}
+  .result{margin-top:16px}
+  .big{display:flex;align-items:baseline;gap:14px;background:linear-gradient(135deg,#0d2a22,#0b1a26);
+    border:1px solid #1d4a3a;border-radius:12px;padding:16px 18px}
+  .big .k{font-size:12.5px;color:#7fb8a3;letter-spacing:.6px}
+  .big .v{font-family:var(--mono);font-size:30px;font-weight:700;color:#4ff0b7;
+    letter-spacing:.5px;text-shadow:0 0 26px #35d39940}
+  .big .u{font-size:12px;color:#5f8e7e}
+  table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid #172231}
+  th{color:var(--dim);font-weight:600;font-size:11.5px;letter-spacing:.8px;text-transform:uppercase}
+  td{font-family:var(--mono);color:#d6e6f5}
+  .empty{color:var(--dim);font-size:12.5px;padding:10px 0}
+  .log{margin-top:14px;background:#080d13;border:1px solid #151e2a;border-radius:10px;
+       padding:11px 13px;font-family:var(--mono);font-size:11.5px;color:#6b8098;
+       height:96px;overflow:auto;white-space:pre-wrap}
+  .log .ok{color:#35d399}.log .er{color:#ff6b6b}
+  .foot{margin-top:16px;display:flex;justify-content:space-between;font-size:11px;color:#3f4d5f;
+        border-top:1px solid #131b25;padding-top:10px}
+  @media (max-width:1180px){
+    body{padding:16px 14px 22px}
+    .grid{grid-template-columns:1fr}
+    .stages{grid-template-columns:repeat(2,1fr)}
+    .stage{font-size:11.5px;padding:7px 8px}
+    .top{flex-wrap:wrap;gap:10px}
+    .sub{letter-spacing:.6px}
+  }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="brand">
+      <div class="logo">掌</div>
+      <div>
+        <h1>掌柜问数 · Text2SQL Agent</h1>
+        <div class="sub">LangGraph · Multi-Agent · RAG Recall · SQL Guard</div>
+      </div>
+    </div>
+    <div class="pills">
+      <div class="pill"><span class="dot"></span>API healthy</div>
+      <div class="pill">同源 /api/query</div>
+      <div class="pill">SSE streaming</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>提问</h2>
+        <textarea id="q">帮我看下今年第一季度整体销售额怎么样</textarea>
+        <div class="chips" id="chips"></div>
+        <button class="run" id="run">运行查询</button>
+        <div class="meta">
+          <div>耗时 <b id="ms">—</b></div>
+          <div>阶段 <b id="cnt">0 / 15</b></div>
+          <div>状态 <b id="st">待运行</b></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h2>执行日志</h2>
+        <div class="log" id="log">等待运行…</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>Agent 执行链路</h2>
+        <div class="stages" id="stages"></div>
+        <div class="result" id="resultBox">
+          <h2 style="margin:2px 0 8px">查询结果</h2>
+          <div class="empty">运行后显示结果</div>
+        </div>
+        <div class="foot">
+          <div>Schema Recall → Guard → Execute</div>
+          <div id="stamp"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const STAGES = ["行为路由","维度值探测","抽取关键词","召回字段信息","召回指标信息","召回字段值",
+  "合并召回信息","筛选指标信息","筛选表信息","添加上下文信息","生成SQL","SQL输出守卫",
+  "取值绑定守卫","验证SQL语句","执行SQL语句"];
+const PRESETS = ["帮我看下今年第一季度整体销售额怎么样","今年每个月的销售额趋势如何",
+  "销量最高的前五个商品是什么","最近三个月各品类的退货率","按大区统计去年的订单数量"];
+
+const stagesEl = document.getElementById('stages');
+const logEl = document.getElementById('log');
+const msEl = document.getElementById('ms');
+const cntEl = document.getElementById('cnt');
+const stEl = document.getElementById('st');
+const runBtn = document.getElementById('run');
+const resultBox = document.getElementById('resultBox');
+const stampEl = document.getElementById('stamp');
+
+STAGES.forEach((name,i)=>{
+  const d = document.createElement('div');
+  d.className='stage'; d.dataset.name=name;
+  d.innerHTML = `<span class="tick">✓</span><span>${String(i+1).padStart(2,'0')} ${name}</span>`;
+  stagesEl.appendChild(d);
+});
+
+const chips = document.getElementById('chips');
+PRESETS.forEach(t=>{
+  const c=document.createElement('div'); c.className='chip'; c.textContent=t;
+  c.onclick=()=>{ document.getElementById('q').value=t; run(); };
+  chips.appendChild(c);
+});
+
+function reset(){
+  document.querySelectorAll('.stage').forEach(s=>{s.className='stage';});
+  logEl.textContent=''; msEl.textContent='—'; cntEl.textContent='0 / 15';
+  stEl.textContent='运行中'; stEl.style.color='#4c8dff';
+  resultBox.innerHTML = '<h2 style="margin:2px 0 8px">查询结果</h2><div class="empty">正在执行…</div>';
+}
+
+function markStage(name){
+  const el = document.querySelector(`.stage[data-name="${name}"]`);
+  if(el){ el.className='stage done'; }
+}
+
+function addLog(text, cls){
+  const line = document.createElement('div');
+  if(cls) line.className = cls;
+  line.textContent = text;
+  logEl.appendChild(line);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+function renderResult(rows){
+  let html = '<h2 style="margin:2px 0 8px">查询结果</h2>';
+  if(!Array.isArray(rows) || rows.length === 0){
+    html += '<div class="empty">查询成功，但结果为空</div>';
+    resultBox.innerHTML = html;
+    return;
+  }
+  const keys = Object.keys(rows[0] || {});
+  if(keys.length === 1){
+    const raw = rows[0][keys[0]];
+    const num = Number(raw);
+    if(raw !== null && raw !== undefined && String(raw).trim() !== '' && Number.isFinite(num)){
+      html += `<div class="big"><span class="k">${keys[0]}</span>
+               <span class="v">${num.toLocaleString('zh-CN',{maximumFractionDigits:2})}</span></div>`;
+    }
+  }
+  html += '<table><thead><tr>' + keys.map(k=>`<th>${k}</th>`).join('') + '</tr></thead><tbody>';
+  rows.forEach(r=>{ html += '<tr>' + keys.map(k=>`<td>${r[k]}</td>`).join('') + '</tr>'; });
+  html += '</tbody></table>';
+  resultBox.innerHTML = html;
+}
+
+async function run(){
+  runBtn.disabled = true;
+  reset();
+  const t0 = performance.now();
+  let done = 0;
+  try{
+    const resp = await fetch('/api/query',{
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({query: document.getElementById('q').value})
+    });
+    const reader = resp.body.getReader();
+    const dec = new TextDecoder();
+    let buf = '';
+    while(true){
+      const {value, done:fin} = await reader.read();
+      if(fin) break;
+      buf += dec.decode(value,{stream:true});
+      const parts = buf.split('\n\n');
+      buf = parts.pop();
+      for(const p of parts){
+        const line = p.trim();
+        if(!line.startsWith('data:')) continue;
+        const obj = JSON.parse(line.slice(5).trim());
+        if(obj.stage){
+          markStage(obj.stage);
+          done++; cntEl.textContent = `${done} / 15`;
+          addLog(`✓ ${obj.stage}`, 'ok');
+        } else if(obj.result){
+          renderResult(obj.result);
+          addLog(`→ result: ${JSON.stringify(obj.result)}`, 'ok');
+        } else if(obj.error){
+          resultBox.innerHTML = `<h2 style="margin:2px 0 8px">查询结果</h2>
+            <div class="empty" style="color:#ff6b6b">${obj.error}</div>`;
+          addLog(`✗ ${obj.error}`, 'er');
+        } else if(obj.message){
+          resultBox.innerHTML = `<h2 style="margin:2px 0 8px">查询结果</h2>
+            <div class="empty">${obj.message}</div>`;
+          addLog(`· ${obj.message}`, 'ok');
+        }
+      }
+    }
+    const ms = Math.round(performance.now()-t0);
+    msEl.textContent = ms+' ms';
+    stEl.textContent='完成'; stEl.style.color='#35d399';
+    addLog(`完成，共 ${done} 个阶段，${ms} ms`, 'ok');
+    stampEl.textContent = new Date().toLocaleString('zh-CN');
+  }catch(e){
+    stEl.textContent='失败'; stEl.style.color='#ff6b6b';
+    addLog('✗ '+e.message,'er');
+  }finally{
+    runBtn.disabled = false;
+  }
+}
+
+runBtn.onclick = run;
+window.addEventListener('load', ()=>{
+  const initial = new URLSearchParams(location.search).get('q');
+  if(initial) document.getElementById('q').value = initial;
+  setTimeout(run, 350);
+});
+</script>
+</body>
+</html>
