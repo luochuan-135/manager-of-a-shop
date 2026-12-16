@@ -1,9 +1,9 @@
 # C5 dev60 行为层评测报告（C5-2）
 
-- 生成时间：2026-12-15 22:52:09 ~ 2026-12-15 22:53:10（60.99s）
+- 生成时间：2026-12-16 14:06:39 ~ 2026-12-16 14:07:36（56.95s）
 - 模型：deepseek-chat；DW：localhost:13307/dw；ES（有效）：http://localhost:9200
 - Python 3.12.7；langgraph 1.0.6
-- 复现：`.venv/Scripts/python.exe eval/run_eval_C5.py --split C5_dev --tag c5_dev --es-url http://localhost:9200`
+- 复现：`.venv/Scripts/python.exe eval/run_eval_C5.py --split C5_dev --tag c5_dev_t08_regression --es-url http://localhost:9200`
 
 > **C5 流程门禁不是行为达标门槛**：本报告只提供 dev60 观测与分项，行为达标（四类分项 ≥0.7、执行错误 0、误拦截 ≤0.05 等）在 D 部署门禁定义。
 
@@ -137,12 +137,12 @@
 | Avg Recalled / Context Tables | 1.47 / 1.52 |
 | Avg Schema Chars | 613.5 |
 | Avg Schema Token（cl100k_base 代理） | 329.4 |
-| Token / query（in / out / total 均值） | 767.7 / 32.6 / 800.3 |
-| Token 合计 in / out / total | 46063 / 1957 / 48020 |
-| LLM 调用 / 题 | 0.70（合计 42） |
+| Token / query（in / out / total 均值） | 790.9 / 32.8 / 823.7 |
+| Token 合计 in / out / total | 47455 / 1966 / 49421 |
+| LLM 调用 / 题 | 0.72（合计 43） |
 | behavior_router 调用 / 题 | 0.00（合计 0） |
 | behavior_router Token / 题（in/out/total） | 0.0 / 0.0 / 0.0 |
-| 延迟 mean / P50 / P95 / P99 / max (ms) | 1001.8 / 1059.7 / 2585.8 / 3732.4 / 4816.0 |
+| 延迟 mean / P50 / P95 / P99 / max (ms) | 940.1 / 967.9 / 2576.4 / 3337.1 / 4173.9 |
 | graph / validation / exec / gold exec 错误轮次 | 0 / 0 / 0 / 0 |
 | 违规执行（clarify/no_data/non_sql 实际执行 SQL） | 0 （-） |
 
@@ -154,7 +154,7 @@
 
 - graph_error / validation_error / predicted_exec_error / gold_exec_error 轮次：0 / 0 / 0 / 0
 - 违规执行（expected clarify/no_data/non_sql 但执行 SQL）：0 轮 （-）
-- 输出列守卫违规 / 误报（extra_id + date_id 在 DATE_FORMAT 内）：0 / 0 题
+- 输出列守卫违规 / 误报（extra_id + date_id 在 DATE_FORMAT 内）：1 / 0 题
 
 ## 8. Failure Type 分布
 
@@ -194,5 +194,5 @@
 ## 复现命令
 
 ```powershell
-.venv/Scripts/python.exe eval/run_eval_C5.py --split C5_dev --tag c5_dev --es-url http://localhost:9200
+.venv/Scripts/python.exe eval/run_eval_C5.py --split C5_dev --tag c5_dev_t08_regression --es-url http://localhost:9200
 ```
