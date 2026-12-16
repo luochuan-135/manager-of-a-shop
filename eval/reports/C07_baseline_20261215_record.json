@@ -1,0 +1,65 @@
+{
+  "task": "task-25 / A08-011",
+  "record_title": "C07 project 08 baseline rerun on latest code",
+  "recorded_at": "2026-12-15T14:24:03.497Z",
+  "entry": "eval/daily_gate.py (official gate entry; not a temporary bypass)",
+  "command": ".venv\\Scripts\\python.exe eval\\daily_gate.py --tag D2R2L_20261215",
+  "started_at": "2026-12-15 22:21:38",
+  "finished_at": "2026-12-15 22:23:42",
+  "duration_s": 124.28,
+  "code_state": {
+    "git_head": "aa73636cefc1d0c6877205cdd10b5f7da00f8dae",
+    "git_head_short": "aa73636",
+    "workspace_dirty": true,
+    "status_porcelain_entries_before_run": 73,
+    "status_porcelain_sha256_before_run": "3b68be635f10eca39bc6d96733743d26485fc8b61eb5449034049851e4cf29bc",
+    "note": "uncommitted working tree before run; documentation-only edits made while the gate was running did not change executed source"
+  },
+  "environment": {
+    "es_url": "http://localhost:9200",
+    "es_count_data_agent": 75,
+    "auth": "deploy/.env production auth loaded; eval runs direct graph; live API auth smoke done separately in B10/task-21"
+  },
+  "result": {
+    "verdict": "green",
+    "exit_code": 0,
+    "run_errors": [],
+    "smoke": {
+      "total": 12,
+      "passed": 12,
+      "failed": 0,
+      "executed": 6,
+      "exec_errors": 0,
+      "forbidden_executions": 0
+    },
+    "probes": {
+      "probe_count": 43,
+      "scored": 41,
+      "record_only": 2,
+      "repeat": 2,
+      "stable_pass": 41,
+      "stable_fail": 0,
+      "flaky": 0,
+      "stable_pass_rate": 1,
+      "flaky_rate": 0,
+      "flaky_tier": "healthy"
+    },
+    "known_fails": {
+      "registered_hit": [],
+      "unregistered": [],
+      "shrink_candidates": []
+    },
+    "holdout_run": false
+  },
+  "reports": [
+    "eval/reports/daily_gate_20261215_222342.json",
+    "eval/reports/D2R2L_20261215_smoke_20261215_222201.json",
+    "eval/reports/d0_probes_D2R2L_20261215_probes_20261215_222341.json"
+  ],
+  "log": "eval/reports/C07_baseline_20261215_stdout.log",
+  "not_run": [
+    "C5 holdout",
+    "full C5_dev 60-question evalbatch",
+    "additional paid eval batches"
+  ]
+}

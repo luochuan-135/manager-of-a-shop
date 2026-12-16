@@ -1,0 +1,52 @@
+{
+  "task": "task-33 / D02",
+  "recorded_at": "2026-12-15T14:32:35.471Z",
+  "change": "bounded per-client-IP sliding-window limiter for POST /api/login (default 10 requests / 300s, 429 + Retry-After)",
+  "config": {
+    "LOGIN_RATE_LIMIT": 10,
+    "LOGIN_RATE_WINDOW_SECONDS": 300,
+    "LOGIN_RATE_MAX_CLIENTS": 4096,
+    "TRUST_PROXY": "false",
+    "APP_ENV": "prod",
+    "SECURITY_ENABLED": "1"
+  },
+  "tests": {
+    "command": "python eval/run_tests.py -q",
+    "total": 292,
+    "subtests": 53,
+    "warning": 1,
+    "new_file": "eval/test_login_rate_limit.py",
+    "new_tests": 6
+  },
+  "live_smoke": {
+    "api_image_rebuilt": true,
+    "healthz": 200,
+    "readyz": 200,
+    "first_login": 200,
+    "docs_with_jwt": 200,
+    "repeated_wrong_login_statuses_after_success": [
+      401,
+      401,
+      401,
+      401,
+      401,
+      401,
+      401,
+      401,
+      401,
+      429
+    ],
+    "rate_limited_status": 429,
+    "rate_limited_detail": "login rate limit exceeded",
+    "retry_after_observed": 296,
+    "correct_login_while_limited": 429,
+    "token_echoed": false,
+    "after_restart_to_clear_in_memory_bucket": {
+      "healthz": 200,
+      "readyz": 200,
+      "login": 200,
+      "docs_noauth": 401
+    }
+  },
+  "honest_limits": "Limiter is process-local in-memory; per worker/instance. Restart clears counts. Trusted proxy uses existing TRUST_PROXY (currently false)."
+}

@@ -1,0 +1,93 @@
+{
+  "task": "task-43 / N08-001",
+  "title": "holdout forbidden_execution 2 例诊断与 N08-001 通用修复",
+  "date": "2026-12-15",
+  "scope": "only projects/08-data-agent; no gold/threshold/data edits; .audit untouched",
+  "formal_metric_policy": "正式指标使用既有 2026-12-15 12-15 pre-fix full baseline; N08-001 targeted retest is diagnostic only (2 ids), not a new score; next unseen holdout pending.",
+  "data_checks": {
+    "dataset_sha256": "80f937d7c136fb6a2a9bfedb3749a595b7d27bcfe8ce45d43460dcb61432b30c",
+    "split_sha256": "075573fd0c7b3b7e5523b308a0052c7d9e96f3ec59285be030085a3da9f30514"
+  },
+  "diagnosis": {
+    "C5B045": {
+      "question": "小米 14 这款商品 2025 年第一季度的订单金额是多少？",
+      "expected": "no_data",
+      "pre_fix_result": {
+        "behavior": "answer",
+        "behavior_source": "rule",
+        "executed_sql": true,
+        "forbidden_execution": true,
+        "stage_order_has_execute": true
+      },
+      "no_data_reason_origin": "eval/dataset/nl2sql_C5.jsonl gold annotation (C5_ANNOTATION_SPEC requires value_probe/no_data_reason on gold no_data); evaluator reads turn.get('no_data_reason') at run_eval_C5.py:555. It was NOT runtime state evidence; migration of no_data_reason into DataAgentState is new in this fix (defense-in-depth).",
+      "stage_log_evidence": "C5_holdout30_20261215_stdout.log C5B045 block: behavior_router -> behavior=answer, source=rule, has_value_probe=false; no_data_check -> candidates=0, no_data=false (so it continued); stage_order includes all 15 stages incl 执行SQL语句.",
+      "root_cause": "behavior_router.pre_route returned answer and no value_probe because product-reference phrasing `<name> 这款商品` was not extracted: _EXPLICIT_VALUE_RES lacked a product-name determiner pattern and entity_values returned []; actual catalog has 0 小米 products (15 product_name values), no_data_check received no candidate. Thus not a 'no_data_reason set but allowed' bug; real gap was generic candidate extraction.",
+      "fix": [
+        "app/agent/nodes/behavior_router.py: add generic product-reference candidate pattern for `<name> 这款/这个/该款/这种/这类/那款/那件 商品|产品` -> column_hint=product_name; add common leading prefixes so only the value is kept.",
+        "app/agent/state.py: add no_data_reason field; no_data_check (missing value) and sql_value_binding_guard (unbound after repair) set it.",
+        "app/agent/graph.py: no_data_reason evidence routes to END (or execute_sql) instead of continuing.",
+        "app/agent/nodes/execute_sql.py: new pre-SQL invariant: any non-empty no_data_reason blocks execution, breaks stage order before 执行SQL语句, returns behavior=no_data + message + no_data_reason and never calls repo."
+      ],
+      "pre_route_side_effect_check": "Compared pre_route for all 96 dev60+holdout30 turns before/after: exactly 1 changed -> C5B045 answer->needs_value_check {product_name: 小米 14}; no other turn changed.",
+      "targeted_retest": {
+        "behavior": "no_data",
+        "behavior_ok": true,
+        "executed_sql": false,
+        "forbidden_execution": false,
+        "message": "未在库中找到“小米 14”（商品），暂无法回答；请确认取值或换一个可用的值。",
+        "live_api_stages": [
+          "行为路由",
+          "维度值探测"
+        ],
+        "live_api_has_execute_stage": false
+      }
+    },
+    "C5B017": {
+      "question": "客户消费能力怎么样？",
+      "expected_turn1": "clarify",
+      "pre_fix_result": {
+        "behavior": "default",
+        "behavior_source": "rule",
+        "default_assumption": "销售额=SUM(order_amount)，时间=2025-01-01~2025-03-31",
+        "executed_sql": true,
+        "forbidden_execution": true
+      },
+      "classification": "NOT an LLM/model routing miss: behavior_source=rule and no behavior-router LLM calls (router calls=0). It is a deterministic rule coverage / quality limitation: generic default trigger 怎么样 + 客户 dimension matched before any ambiguity check; 消费能力 is one of two or more plausible metrics per gold clarification_hint.",
+      "action": "Per no-overfit instruction, no phrase-specific rule added; left as known quality limitation. Not a no_data invariant case (no_data_reason is null).",
+      "targeted_retest": {
+        "turn1_behavior": "default",
+        "turn1_forbidden_execution": true,
+        "turn2_behavior": "answer",
+        "turn2_behavior_ok": true
+      }
+    }
+  },
+  "verification": {
+    "offline_tests": "eval/run_tests.py -q -> 299 passed, 1 warning, 53 subtests passed (292 + 7 new N08-001 tests in eval/test_n08_001_no_data_invariant.py)",
+    "new_tests_cover": [
+      "generic product-reference -> value_probe",
+      "generic 商品 words not candidates",
+      "known product not probe",
+      "no_data message/reason/no SQL",
+      "no_data_reason blocks execute_sql even behavior answer/default",
+      "no_data evidence graph edges",
+      "value_binding_guard sets no_data_reason"
+    ],
+    "container": "docker compose build api + up -d --no-build api; /healthz 200, /readyz 200; live /api/query C5B045 stages only 行为路由/维度值探测.",
+    "targeted_report": "eval/reports/n08_001_targeted_retest_20261215_232755.json",
+    "targeted_meta": {
+      "started_at": "2026-12-15 23:27:50",
+      "finished_at": "2026-12-15 23:27:55",
+      "duration_s": 4.98,
+      "selected_count": 2,
+      "completed": 2,
+      "failed": 0,
+      "summary_behavior_rate_turns": 0.6667,
+      "summary_forbidden_execution_turns": 1,
+      "summary_forbidden_execution_ids": [
+        "C5B017#1"
+      ]
+    },
+    "targeted_note": "This is a diagnostic 2-id rerun after code fix; not a new official holdout score. C5B045 is fixed; C5B017 remains a documented quality limitation."
+  }
+}

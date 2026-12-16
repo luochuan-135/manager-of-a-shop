@@ -1,0 +1,159 @@
+{
+  "title": "A08-011 / E08: C5 current baseline full rerun (2026-12-15)",
+  "recorded_at": "2026-12-15",
+  "entry": "eval/run_eval_C5.py (official C5 runner); default ES via eval/es_config.py -> http://localhost:9200",
+  "commands": {
+    "dev60": ".venv\\Scripts\\python.exe eval\\run_eval_C5.py --split C5_dev --tag c5_dev",
+    "holdout30": ".venv\\Scripts\\python.exe eval\\run_eval_C5.py --split C5_holdout30 --allow-holdout --tag c5_holdout"
+  },
+  "code_state_before_runs": {
+    "git_head": "aa73636cefc1d0c6877205cdd10b5f7da00f8dae",
+    "worktree_dirty": true,
+    "status_porcelain_entries": 83,
+    "status_porcelain_sha256": "148354dc988556e31df83c47dc9e7c0e1fbee467b654bfc8d749437221b0622a",
+    "captured_at": "2026-12-15T22:51:56+08:00",
+    "note": "Both runs used this same uncommitted source/data state. After holdout, only report-renderer wording was fixed (removed stale holdout_run=False boilerplate); no prompt/threshold/gold/agent behavior was changed."
+  },
+  "data": {
+    "dataset_sha256": "80f937d7c136fb6a2a9bfedb3749a595b7d27bcfe8ce45d43460dcb61432b30c",
+    "split_sha256": "075573fd0c7b3b7e5523b308a0052c7d9e96f3ec59285be030085a3da9f30514",
+    "dataset_count": 90,
+    "es_docs_data_agent": 75,
+    "model": "deepseek-chat",
+    "config_sha256_match_to_old_lock": false,
+    "integrity_note": "dataset/split hashes match old version lock; config sha differs because B/C/D changes (ES 9200, env-based DB) landed after the 10-29 lock."
+  },
+  "dev60": {
+    "report": "eval/reports/c5_dev_20261215_225310.json",
+    "report_md": "eval/reports/c5_dev_20261215_225310.md",
+    "tag": "c5_dev",
+    "split": "C5_dev",
+    "started_at": "2026-12-15 22:52:09",
+    "finished_at": "2026-12-15 22:53:10",
+    "duration_s": 60.99,
+    "selected_count": 60,
+    "holdout_run": false,
+    "allow_holdout": false,
+    "model": "deepseek-chat",
+    "es_url_effective": "http://localhost:9200",
+    "n_total": 60,
+    "completed": 60,
+    "failed": 0,
+    "ea_evaluated": 40,
+    "strict_ea": 0.975,
+    "strict_ea_fraction": "39/40",
+    "semantic_ea": 0.975,
+    "behavior_ok_turns": 62,
+    "behavior_rate_turns": 0.9841,
+    "behavior_ok_cases": 59,
+    "behavior_case_rate": 0.9833,
+    "exec_errors": 0,
+    "graph_error_turns": 0,
+    "validation_error_turns": 0,
+    "predicted_exec_error_turns": 0,
+    "gold_exec_error_turns": 0,
+    "forbidden_execution_turns": 0,
+    "forbidden_execution_ids": [],
+    "failure_cases": [
+      "C5B014"
+    ],
+    "failure_type_counts_cases": {
+      "success": 59,
+      "other": 1
+    },
+    "tokens": {
+      "input_total": 46063,
+      "output_total": 1957,
+      "total_total": 48020,
+      "llm_calls_total": 42,
+      "token_per_query": 800.3333
+    },
+    "latency_ms": {
+      "mean": 1001.815,
+      "p50": 1059.7,
+      "p95": 2585.845,
+      "p99": 3732.406,
+      "max": 4816.0
+    },
+    "date_format_count": 0
+  },
+  "holdout30": {
+    "report": "eval/reports/c5_holdout_20261215_225354.json",
+    "report_md": "eval/reports/c5_holdout_20261215_225354.md",
+    "tag": "c5_holdout",
+    "split": "C5_holdout30",
+    "started_at": "2026-12-15 22:53:34",
+    "finished_at": "2026-12-15 22:53:54",
+    "duration_s": 19.98,
+    "selected_count": 30,
+    "holdout_run": true,
+    "allow_holdout": true,
+    "model": "deepseek-chat",
+    "es_url_effective": "http://localhost:9200",
+    "n_total": 30,
+    "completed": 30,
+    "failed": 0,
+    "ea_evaluated": 9,
+    "strict_ea": 0.6667,
+    "strict_ea_fraction": "6/9",
+    "semantic_ea": 0.6667,
+    "behavior_ok_turns": 28,
+    "behavior_rate_turns": 0.8485,
+    "behavior_ok_cases": 26,
+    "behavior_case_rate": 0.8667,
+    "exec_errors": 0,
+    "graph_error_turns": 0,
+    "validation_error_turns": 0,
+    "predicted_exec_error_turns": 0,
+    "gold_exec_error_turns": 0,
+    "forbidden_execution_turns": 2,
+    "forbidden_execution_ids": [
+      "C5B017#1",
+      "C5B045#1"
+    ],
+    "failure_cases": [
+      "C5B005",
+      "C5B007",
+      "C5B010",
+      "C5B017",
+      "C5B045"
+    ],
+    "failure_type_counts_cases": {
+      "success": 25,
+      "other": 1,
+      "behavior_mismatch": 2,
+      "ambiguity_clarification": 1,
+      "no_data_handling": 1
+    },
+    "tokens": {
+      "input_total": 12083,
+      "output_total": 605,
+      "total_total": 12688,
+      "llm_calls_total": 11,
+      "token_per_query": 422.9333
+    },
+    "latency_ms": {
+      "mean": 652.02,
+      "p50": 13.75,
+      "p95": 4172.235,
+      "p99": 5080.979,
+      "max": 5186.8
+    },
+    "date_format_count": 0
+  },
+  "combined_tokens": {
+    "input_total": 58146,
+    "output_total": 2562,
+    "total_total": 60708,
+    "llm_calls_total": 53
+  },
+  "combined_duration_s": 80.97,
+  "cost_note": "No llm.pricing configured (D2_OBSERVABILITY): report token usage and LLM calls only; no currency estimate claimed.",
+  "holdout_policy": "Frozen acceptance run once on current code/data per task-39; result recorded as-is; no tuning or rerun. Old 10-29 reports remain historical only and are not the current baseline.",
+  "not_run": [
+    "any additional holdout rerun",
+    "other holdout sets",
+    "no threshold/gold edits"
+  ],
+  "post_fix_note": "N08-001 fix applied after this baseline run (C5B045 candidate extraction + no_data_reason invariant). Formal numbers above remain the 2026-12-15 pre-fix record; targeted diagnostic only at eval/reports/N08_001_diagnosis_20261215.json; next unseen holdout pending."
+}

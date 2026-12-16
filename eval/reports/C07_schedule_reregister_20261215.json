@@ -1,0 +1,57 @@
+{
+  "task": "task-25 / A08-007",
+  "recorded_at": "2026-12-15T14:25:07.158Z",
+  "paths": {
+    "old_root": "E:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent",
+    "new_root": "E:\\Project\\ai_product\\projects\\08-data-agent",
+    "updated_files": [
+      "eval/schedule/daily_gate_task.xml",
+      "eval/schedule/daily_gate_onlogon.xml",
+      "eval/schedule/README.md"
+    ],
+    "replacements": {
+      "xml_task": 2,
+      "xml_onlogon": 2,
+      "readme": 5
+    }
+  },
+  "registration": {
+    "commands": [
+      "schtasks /create /TN Text2SQL_DailyGate /XML \"E:\\Project\\ai_product\\projects\\08-data-agent\\eval\\schedule\\daily_gate_task.xml\" /F",
+      "schtasks /create /TN Text2SQL_DailyGate_ONLOGON /XML \"E:\\Project\\ai_product\\projects\\08-data-agent\\eval\\schedule\\daily_gate_onlogon.xml\" /F"
+    ],
+    "exit_codes": [
+      0,
+      0
+    ],
+    "query": {
+      "Text2SQL_DailyGate": {
+        "status": "Ready",
+        "next_run_time": "2026-12-16 10:00:00",
+        "task_to_run_has_new_path": true,
+        "start_in": "E:\\Project\\ai_product\\projects\\08-data-agent"
+      },
+      "Text2SQL_DailyGate_ONLOGON": {
+        "status": "Ready",
+        "task_to_run_has_new_path": true,
+        "start_in": "E:\\Project\\ai_product\\projects\\08-data-agent"
+      }
+    }
+  },
+  "dry_run": {
+    "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File eval\\schedule\\run_daily_gate.ps1 -DryRun -ScheduledDate 2026-12-15 -TriggeredBy manual_backfill -Reason 'C07 task path fix DryRun' -ServiceWaitSeconds 30 -EngineWaitSeconds 30",
+    "exit_code": 0,
+    "started_at": "2026-12-15 22:20:10",
+    "finished_at": "2026-12-15 22:20:13",
+    "dry_run_tag": "D2R2L_20261215",
+    "environment_ready": true,
+    "ports": [
+      13307,
+      9200,
+      6333,
+      8081
+    ],
+    "log": "eval/reports/schedule/daily_gate_20261215.log",
+    "note": "stale lock (dead pid) removed; lock released; no gate/report/ledger change in DryRun"
+  }
+}

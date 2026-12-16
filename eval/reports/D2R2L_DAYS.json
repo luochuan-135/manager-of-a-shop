@@ -3,9 +3,9 @@
     "rolling_window":  {
                            "size":  3,
                            "days":  [
-                                        "2026-11-04",
-                                        "2026-11-05",
-                                        "2026-11-06"
+                                        "2026-11-06",
+                                        "2026-12-01",
+                                        "2026-12-14"
                                     ],
                            "verdicts":  [
                                             "green",
@@ -16,7 +16,7 @@
                            "flaky_max":  0,
                            "healthy":  true,
                            "critical_flaky_zero":  true,
-                           "evaluated_at":  "2026-11-06T17:34:29+08:00",
+                           "evaluated_at":  "2026-12-14T10:17:05+08:00",
                            "rules":  {
                                          "all_green":  true,
                                          "flaky_le":  0.05,
@@ -147,7 +147,7 @@
                      "reason":  "missing_placeholder_key",
                      "counts_toward_window":  true,
                      "invalidated":  false,
-                     "in_window":  true
+                     "in_window":  false
                  },
                  {
                      "n":  8,
@@ -161,7 +161,7 @@
                      "reason":  "",
                      "counts_toward_window":  true,
                      "invalidated":  false,
-                     "in_window":  true
+                     "in_window":  false
                  },
                  {
                      "n":  9,
@@ -169,6 +169,34 @@
                      "run_date":  "2026-11-06",
                      "tag":  "D2R2L_20261106",
                      "report":  "eval/reports/D2R2L_20261106_20261106_173429.json",
+                     "verdict":  "green",
+                     "exit":  0,
+                     "triggered_by":  "scheduled",
+                     "reason":  "",
+                     "counts_toward_window":  true,
+                     "invalidated":  false,
+                     "in_window":  true
+                 },
+                 {
+                     "n":  10,
+                     "scheduled_date":  "2026-12-01",
+                     "run_date":  "2026-12-01",
+                     "tag":  "D2R2L_20261201",
+                     "report":  "eval/reports/D2R2L_20261201_20261201_082358.json",
+                     "verdict":  "green",
+                     "exit":  0,
+                     "triggered_by":  "scheduled",
+                     "reason":  "",
+                     "counts_toward_window":  true,
+                     "invalidated":  false,
+                     "in_window":  true
+                 },
+                 {
+                     "n":  11,
+                     "scheduled_date":  "2026-12-14",
+                     "run_date":  "2026-12-14",
+                     "tag":  "D2R2L_20261214",
+                     "report":  "eval/reports/D2R2L_20261214_20261214_101704.json",
                      "verdict":  "green",
                      "exit":  0,
                      "triggered_by":  "scheduled",
