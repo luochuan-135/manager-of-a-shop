@@ -1,0 +1,38 @@
+name: ci
+
+# PR / push 门禁：离线单测 + ruff（不依赖 MySQL/ES/Qdrant/TEI/LLM）。
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install dependencies (frozen lock + dev group)
+        run: uv sync --frozen --group dev
+
+      - name: Lint (ruff)
+        run: uv run --frozen ruff check app main.py
+
+      - name: Test (pytest)
+        run: uv run --frozen pytest eval -q
