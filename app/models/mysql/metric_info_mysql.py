@@ -29,3 +29,28 @@ class MetricInfoMySQL(Base):
         JSON,
         comment="指标别名"
     )
+    # T11 指标语义层
+    definition: Mapped[str | None] = mapped_column(
+        Text,
+        comment="指标业务定义/计算口径"
+    )
+    aggregation: Mapped[str | None] = mapped_column(
+        String(64),
+        comment="聚合方式"
+    )
+    default_time_range: Mapped[str | None] = mapped_column(
+        String(128),
+        comment="默认时间范围"
+    )
+    dimension_constraints: Mapped[dict | list | None] = mapped_column(
+        JSON,
+        comment="维度约束"
+    )
+    synonyms: Mapped[dict | list | None] = mapped_column(
+        JSON,
+        comment="同义词"
+    )
+    owner: Mapped[str | None] = mapped_column(
+        String(128),
+        comment="指标负责人"
+    )

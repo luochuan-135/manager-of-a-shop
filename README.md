@@ -103,7 +103,7 @@ $env:PYTHONPATH = ".;.venv\Lib\site-packages"
 D:\develop\Anaconda\Anaconda\envs\kg\python.exe -m pytest eval -q
 ```
 
-2026-12-16 实测：`uv run --frozen pytest eval -q` → `326 passed, 53 subtests passed`；依赖用 `uv sync --frozen --group dev` 安装（dev 组含 pytest/ruff），`sqlglot==30.40.0` 已锁定在 pyproject 与 uv.lock。多轮状态/时间继承/爬虫参考数据等新增覆盖见 `eval/test_time_inheritance.py`、`eval/test_region_reference.py`。
+2026-12-16 实测：`uv run --frozen pytest eval -q` → `329 passed, 53 subtests passed`；依赖用 `uv sync --frozen --group dev` 安装（dev 组含 pytest/ruff），`sqlglot==30.40.0` 已锁定在 pyproject 与 uv.lock。多轮状态/时间继承/爬虫参考数据/指标语义层等新增覆盖见 `eval/test_time_inheritance.py`、`eval/test_region_reference.py`、`eval/test_metric_semantic.py`。
 `eval/` 下另有依赖真实 MySQL/ES/Qdrant/TEI/LLM 的评测脚本（`run_eval*.py`、`run_probes_D0.py`、
 `daily_gate.py`），不在本离线单测范围，勿在无依赖时贸然全跑。
 

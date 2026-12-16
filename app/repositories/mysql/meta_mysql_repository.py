@@ -6,6 +6,16 @@ from app.models.mysql.column_metric_mysql import ColumnMetricMySQL
 from app.models.mysql.metric_info_mysql import MetricInfoMySQL
 from app.models.mysql.table_info_mysql import TableInfoMySQL
 
+# T11 指标语义列（迁移脚本与 build_meta_knowledge 共用；新增时保持幂等）
+METRIC_SEMANTIC_COLUMNS: list[tuple[str, str]] = [
+    ("definition", "TEXT NULL COMMENT '指标业务定义/计算口径'"),
+    ("aggregation", "VARCHAR(255) NULL COMMENT '聚合方式'"),
+    ("default_time_range", "VARCHAR(128) NULL COMMENT '默认时间范围'"),
+    ("dimension_constraints", "JSON NULL COMMENT '维度约束'"),
+    ("synonyms", "JSON NULL COMMENT '同义词'"),
+    ("owner", "VARCHAR(128) NULL COMMENT '指标负责人'"),
+]
+
 
 class MetaMySQLRepository:
     def __init__(self, meta_session: AsyncSession):
@@ -22,6 +32,26 @@ class MetaMySQLRepository:
 
     async def save_column_metrics(self, column_metrics: list[ColumnMetricMySQL]):
         self.session.add_all(column_metrics)
+
+    async def ensure_metric_semantic_columns(self) -> list[str]:
+        """幂等迁移：为 metric_info 补齐 T11 语义字段并修正 aggregation 长度，返回本次变更列名。"""
+        rows = await self.session.execute(text("SHOW COLUMNS FROM metric_info"))
+        existing = {str(row[0]): str(row[1]).lower() for row in rows.all()}
+        await self.session.rollback()
+        changed: list[str] = []
+        missing = [(name, ddl) for name, ddl in METRIC_SEMANTIC_COLUMNS if name not in existing]
+        for name, ddl in missing:
+            await self.session.execute(text(f"ALTER TABLE metric_info ADD COLUMN {name} {ddl}"))
+            changed.append(name)
+        current_agg = existing.get("aggregation", "")
+        if current_agg and "255" not in current_agg and "text" not in current_agg:
+            await self.session.execute(
+                text("ALTER TABLE metric_info MODIFY COLUMN aggregation VARCHAR(255) NULL COMMENT '聚合方式'")
+            )
+            changed.append("aggregation")
+        if changed:
+            await self.session.commit()
+        return changed
 
     async def clear_all(self):
         async with self.session.begin():

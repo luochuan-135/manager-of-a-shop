@@ -1,3 +1,4 @@
+import asyncio
 import uuid
 
 from langchain_huggingface import HuggingFaceEndpointEmbeddings
@@ -90,7 +91,13 @@ class MetaKnowledgeService:
             name=metric_info.name,
             description=metric_info.description,
             relevant_columns=metric_info.relevant_columns,
-            alias=metric_info.alias
+            alias=metric_info.alias,
+            definition=metric_info.definition or "",
+            aggregation=metric_info.aggregation or "",
+            default_time_range=metric_info.default_time_range or "",
+            dimension_constraints=metric_info.dimension_constraints or [],
+            synonyms=metric_info.synonyms or [],
+            owner=metric_info.owner or "",
         )
 
     async def _sync_columns_to_qdrant(self, columns: list[ColumnInfoMySQL]):
@@ -113,15 +120,29 @@ class MetaKnowledgeService:
 
         ids = [uuid.uuid4() for _ in records]
         embeddings = []
-        embedding_batch_size = 20
+        embedding_batch_size = 4
         for i in range(0, len(records), embedding_batch_size):
             batch_record = records[i:i + embedding_batch_size]
             batch_embedding_text = [record['embedding_text'] for record in batch_record]
-            batch_embeddings = await self.embedding_client.aembed_documents(batch_embedding_text)
+            batch_embeddings = await self._embed_batch(batch_embedding_text)
             embeddings.extend(batch_embeddings)
         payloads = [record['payload'] for record in records]
 
         await self.column_qdrant_repository.upsert(ids, embeddings, payloads)
+
+    async def _embed_batch(self, texts: list[str], attempts: int = 3) -> list[list[float]]:
+        """TEI 后端有并发/队列波动：批量 embedding 失败时按次退避重试，避免半途重建。"""
+        last_exc: Exception | None = None
+        for attempt in range(1, attempts + 1):
+            try:
+                return await self.embedding_client.aembed_documents(texts)
+            except Exception as exc:  # noqa: BLE001
+                last_exc = exc
+                logger.warning(f"embedding 批次失败（第 {attempt}/{attempts} 次）: {type(exc).__name__}: {exc}")
+                if attempt < attempts:
+                    await asyncio.sleep(2 * attempt)
+        assert last_exc is not None
+        raise last_exc
 
     async def _save_metrics_to_meta_db(self, metrics: list[MetricConfig]) -> list[MetricInfoMySQL]:
         metric_infos: list[MetricInfoMySQL] = []
@@ -132,7 +153,13 @@ class MetaKnowledgeService:
                 name=metric.name,
                 description=metric.description,
                 relevant_columns=metric.relevant_columns,
-                alias=metric.alias
+                alias=metric.alias,
+                definition=metric.definition,
+                aggregation=metric.aggregation,
+                default_time_range=metric.default_time_range,
+                dimension_constraints=metric.dimension_constraints,
+                synonyms=metric.synonyms,
+                owner=metric.owner
             )
             metric_infos.append(metric_info)
 
@@ -182,26 +209,28 @@ class MetaKnowledgeService:
 
         records: list[dict] = []
         for metric_info in metric_infos:
-            records.append(
-                {'id': uuid.uuid4(),
-                 'embedding_text': metric_info.name,
-                 'payload': self._convert_metric_info_from_mysql_to_qdrant(metric_info)})
-            records.append(
-                {'id': uuid.uuid4(),
-                 'embedding_text': metric_info.description,
-                 'payload': self._convert_metric_info_from_mysql_to_qdrant(metric_info)})
-            for alias in metric_info.alias:
-                records.append(
-                    {'id': uuid.uuid4(),
-                     'embedding_text': alias,
-                     'payload': self._convert_metric_info_from_mysql_to_qdrant(metric_info)})
+            payload = self._convert_metric_info_from_mysql_to_qdrant(metric_info)
+            texts = [
+                metric_info.name,
+                metric_info.description,
+                metric_info.definition,
+                *(metric_info.alias or []),
+                *(metric_info.synonyms or []),
+            ]
+            for embedding_text in dict.fromkeys(
+                    str(text or "").strip() for text in texts if str(text or "").strip()):
+                records.append({
+                    'id': uuid.uuid4(),
+                    'embedding_text': embedding_text,
+                    'payload': payload,
+                })
         ids = [uuid.uuid4() for _ in records]
         embeddings = []
-        embedding_batch_size = 20
+        embedding_batch_size = 4
         for i in range(0, len(records), embedding_batch_size):
             batch_record = records[i:i + embedding_batch_size]
             batch_embedding_text = [record['embedding_text'] for record in batch_record]
-            batch_embeddings = await self.embedding_client.aembed_documents(batch_embedding_text)
+            batch_embeddings = await self._embed_batch(batch_embedding_text)
             embeddings.extend(batch_embeddings)
         payloads = [record['payload'] for record in records]
 
@@ -211,6 +240,9 @@ class MetaKnowledgeService:
         # 1.加载配置文件
         meta_config: MetaConfig = load_config(MetaConfig, config_file)
         logger.info('加载元数据配置文件')
+        added_columns = await self.meta_repository.ensure_metric_semantic_columns()
+        if added_columns:
+            logger.info(f'已自动迁移 metric_info 语义列: {added_columns}')
         # 构建前清空meta四表（只清一次，避免把刚插入的数据删掉）
         await self.meta_repository.clear_all()
         logger.info('清空meta数据库元数据表')

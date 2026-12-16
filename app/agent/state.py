@@ -11,6 +11,12 @@ class MetricInfoState(TypedDict):
     name: str  # 指标名称
     description: str  # 指标描述
     alias: list[str]  # 指标别名
+    definition: NotRequired[str]  # 业务定义/计算口径
+    aggregation: NotRequired[str]  # 聚合方式
+    default_time_range: NotRequired[str]  # 默认时间范围
+    dimension_constraints: NotRequired[list[str]]  # 维度约束
+    synonyms: NotRequired[list[str]]  # 同义词
+    owner: NotRequired[str]  # 指标负责人
 
 
 class ColumnInfoState(TypedDict):

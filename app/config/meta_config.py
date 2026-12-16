@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from omegaconf import OmegaConf
@@ -27,6 +27,13 @@ class MetricConfig:
     description: str
     relevant_columns: list[str]
     alias: list[str]
+    # T11 指标语义层字段（提供默认值兼容旧配置；新 seed 必须全部填写）
+    definition: str = ""
+    aggregation: str = ""
+    default_time_range: str = ""
+    dimension_constraints: list[str] = field(default_factory=list)
+    synonyms: list[str] = field(default_factory=list)
+    owner: str = ""
 
 
 @dataclass

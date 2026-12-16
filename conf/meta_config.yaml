@@ -169,12 +169,169 @@ tables:
 
 metrics:
   - name: GMV
-    description: 全称Gross Merchandise Value，表示所有订单的成交金额总和。
+    description: "全称Gross Merchandise Value，表示所有订单的成交金额总和。"
+    definition: "所有订单的成交金额总和，计算口径为 SUM(fact_order.order_amount)；不扣除退款（DW 无退款表）。"
+    aggregation: "SUM(fact_order.order_amount)"
+    default_time_range: "2025-01-01~2025-03-31（问题未指定时间且命中 default 口径时）"
+    dimension_constraints:
+      - "可按 dim_date.year/quarter/month/day 或 date_id 范围过滤"
+      - "可按 dim_region/dim_product/dim_customer 的维度字段分组；分组粒度按业务维度名称，不按 ID 细分"
+      - "禁止与 fact_order.order_quantity 混用"
+    synonyms: [ 成交总额, 订单总额, 成交金额 ]
+    owner: "数据产品组"
     relevant_columns:
       - fact_order.order_amount
     alias: [ 成交总额, 订单总额 ]
   - name: AOV
-    description: 全称Average Order Value，表示所有订单的成交金额平均值。
+    description: "全称Average Order Value，表示所有订单的成交金额平均值。"
+    definition: "平均订单金额 = SUM(fact_order.order_amount) / COUNT(DISTINCT fact_order.order_id)，按订单去重计算，不按明细行数平均。"
+    aggregation: "SUM(fact_order.order_amount) / COUNT(DISTINCT fact_order.order_id)"
+    default_time_range: "2025-01-01~2025-03-31（问题未指定时间且命中 default 口径时）"
+    dimension_constraints:
+      - "分母为 COUNT(DISTINCT fact_order.order_id)"
+      - "可按业务维度分组后分别计算"
+      - "订单数为 0 时不做除零返回 NULL"
+    synonyms: [ 平均单价, 平均订单金额, 客单价 ]
+    owner: "数据产品组"
+    relevant_columns:
+      - fact_order.order_amount
+      - fact_order.order_id
+    alias: [ 平均单价, 平均订单金额 ]
+  - name: 销售额
+    description: "统计周期内订单成交金额合计，业务常用核心收入指标。"
+    definition: "销售额 = SUM(fact_order.order_amount)，时间范围按统计周期过滤。"
+    aggregation: "SUM(fact_order.order_amount)"
+    default_time_range: "2025-01-01~2025-03-31（问题未指定时间且命中 default 口径时）"
+    dimension_constraints:
+      - "可按日期、大区、省份、品类、品牌、会员等级、性别拆分"
+      - "默认时间过滤使用 dim_date.date_id 或 fact_order.date_id"
+      - "与 GMV 同口径时不得重复相加"
+    synonyms: [ 销售金额, 销售收入, 销售总额, 订单金额 ]
+    owner: "数据产品组"
+    relevant_columns:
+      - fact_order.order_amount
+    alias: [ 销售金额, 销售收入 ]
+  - name: 订单笔数
+    description: "完成下单的订单数量（按订单号去重计数）。"
+    definition: "订单笔数 = COUNT(DISTINCT fact_order.order_id)。"
+    aggregation: "COUNT(DISTINCT fact_order.order_id)"
+    default_time_range: "2025-01-01~2025-03-31（问题未指定时间且命中 default 口径时）"
+    dimension_constraints:
+      - "按 order_id 去重计数"
+      - "可按业务维度分组"
+      - "不得用 order_quantity 累加代替"
+    synonyms: [ 订单数, 订单数量, 订单量 ]
+    owner: "数据产品组"
+    relevant_columns:
+      - fact_order.order_id
+    alias: [ 订单数, 订单量 ]
+  - name: 销量
+    description: "统计周期内售出商品件数。"
+    definition: "销量 = SUM(fact_order.order_quantity)。"
+    aggregation: "SUM(fact_order.order_quantity)"
+    default_time_range: "2025-01-01~2025-03-31（问题未指定时间且命中 default 口径时）"
+    dimension_constraints:
+      - "度量列必须是 fact_order.order_quantity"
+      - "可按商品、品类、品牌、日期、地区等维度分组"
+    synonyms: [ 销售数量, 商品销量, 购买数量, 件数 ]
+    owner: "数据产品组"
     relevant_columns:
       - fact_order.order_quantity
-    alias: [ 平均单价, 平均订单金额 ]
+    alias: [ 销售数量, 购买数量, 件数 ]
+  - name: 客户数
+    description: "统计周期内产生订单的去重客户数量。"
+    definition: "客户数 = COUNT(DISTINCT fact_order.customer_id)。"
+    aggregation: "COUNT(DISTINCT fact_order.customer_id)"
+    default_time_range: "2025-01-01~2025-03-31（问题未指定时间且命中 default 口径时）"
+    dimension_constraints:
+      - "按 customer_id 去重"
+      - "可按地区、会员等级、性别等维度分组"
+    synonyms: [ 购买客户数, 成交客户数, 下单客户数 ]
+    owner: "数据产品组"
+    relevant_columns:
+      - fact_order.customer_id
+    alias: [ 购买客户数, 下单客户数 ]
+  - name: 复购客户数
+    description: "统计周期内下单次数大于等于 2 次的客户数量。"
+    definition: "复购客户数 = 统计周期内按 customer_id 聚合后 COUNT(DISTINCT order_id) >= 2 的客户数量。"
+    aggregation: "COUNT(DISTINCT customer_id) WITH HAVING COUNT(DISTINCT order_id) >= 2"
+    default_time_range: "2025-01-01~2025-03-31（问题未指定时间且命中 default 口径时）"
+    dimension_constraints:
+      - "必须先按 customer_id 聚合，再筛选 order_count >= 2"
+      - "不得直接用 COUNT(customer_id) 代替去重复购客户数"
+      - "统计周期以订单日期为准"
+    synonyms: [ 复购人数, 重复购买客户数 ]
+    owner: "数据产品组"
+    relevant_columns:
+      - fact_order.customer_id
+      - fact_order.order_id
+    alias: [ 复购人数, 重复购买客户数 ]
+  - name: 每单平均件数
+    description: "平均每笔订单包含的商品件数。"
+    definition: "每单平均件数 = SUM(fact_order.order_quantity) / COUNT(DISTINCT fact_order.order_id)。"
+    aggregation: "SUM(fact_order.order_quantity) / COUNT(DISTINCT fact_order.order_id)"
+    default_time_range: "2025-01-01~2025-03-31（问题未指定时间且命中 default 口径时）"
+    dimension_constraints:
+      - "分子为 SUM(order_quantity)，分母为去重订单数"
+      - "可按业务维度分组计算"
+    synonyms: [ 单均件数, 平均每单件数 ]
+    owner: "数据产品组"
+    relevant_columns:
+      - fact_order.order_quantity
+      - fact_order.order_id
+    alias: [ 单均件数, 平均每单件数 ]
+  - name: 人均消费额
+    description: "统计周期内平均每位购买客户的消费金额。"
+    definition: "人均消费额 = SUM(fact_order.order_amount) / COUNT(DISTINCT fact_order.customer_id)。"
+    aggregation: "SUM(fact_order.order_amount) / COUNT(DISTINCT fact_order.customer_id)"
+    default_time_range: "2025-01-01~2025-03-31（问题未指定时间且命中 default 口径时）"
+    dimension_constraints:
+      - "分母为去重客户数"
+      - "与 AOV 区分：AOV 分母为订单数，本指标分母为客户数"
+    synonyms: [ 人均消费金额, 客户平均消费额 ]
+    owner: "数据产品组"
+    relevant_columns:
+      - fact_order.order_amount
+      - fact_order.customer_id
+    alias: [ 人均消费金额, 客户平均消费额 ]
+  - name: 最高单笔订单金额
+    description: "统计周期内单笔订单金额的最大值。"
+    definition: "最高单笔订单金额 = MAX(fact_order.order_amount)。"
+    aggregation: "MAX(fact_order.order_amount)"
+    default_time_range: "2025-01-01~2025-03-31（问题未指定时间且命中 default 口径时）"
+    dimension_constraints:
+      - "按单笔订单金额取最大值"
+      - "可按业务维度分组"
+    synonyms: [ 最大订单金额, 订单金额最高值 ]
+    owner: "数据产品组"
+    relevant_columns:
+      - fact_order.order_amount
+    alias: [ 最大订单金额, 订单金额最高值 ]
+  - name: 最低单笔订单金额
+    description: "统计周期内单笔订单金额的最小值。"
+    definition: "最低单笔订单金额 = MIN(fact_order.order_amount)。"
+    aggregation: "MIN(fact_order.order_amount)"
+    default_time_range: "2025-01-01~2025-03-31（问题未指定时间且命中 default 口径时）"
+    dimension_constraints:
+      - "按单笔订单金额取最小值"
+      - "可按业务维度分组"
+    synonyms: [ 最小订单金额, 订单金额最低值 ]
+    owner: "数据产品组"
+    relevant_columns:
+      - fact_order.order_amount
+    alias: [ 最小订单金额, 订单金额最低值 ]
+  - name: 会员消费金额
+    description: "按客户会员等级统计的订单消费金额合计。"
+    definition: "会员消费金额 = 按 dim_customer.member_level 过滤或分组后的 SUM(fact_order.order_amount)。"
+    aggregation: "SUM(fact_order.order_amount)"
+    default_time_range: "2025-01-01~2025-03-31（问题未指定时间且命中 default 口径时）"
+    dimension_constraints:
+      - "通过 fact_order.customer_id = dim_customer.customer_id 关联会员等级"
+      - "可按 member_level 分组或过滤"
+      - "不得把 member_level 当金额参与聚合"
+    synonyms: [ 会员销售额, 各等级消费金额, 会员消费总额 ]
+    owner: "数据产品组"
+    relevant_columns:
+      - fact_order.order_amount
+      - dim_customer.member_level
+    alias: [ 会员销售额, 会员消费总额 ]

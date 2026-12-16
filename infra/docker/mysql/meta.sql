@@ -31,11 +31,17 @@ CREATE TABLE column_info
 DROP TABLE IF EXISTS metric_info;
 CREATE TABLE metric_info
 (
-    id               VARCHAR(64) PRIMARY KEY COMMENT '指标编码',
-    name             VARCHAR(128) COMMENT '指标名称',
-    description      TEXT COMMENT '指标描述',
-    relevant_columns JSON COMMENT '关联的列',
-    alias            JSON COMMENT '指标别名'
+    id                    VARCHAR(64) PRIMARY KEY COMMENT '指标编码',
+    name                  VARCHAR(128) COMMENT '指标名称',
+    description           TEXT COMMENT '指标描述',
+    relevant_columns      JSON COMMENT '关联的列',
+    alias                 JSON COMMENT '指标别名',
+    definition            TEXT COMMENT '指标业务定义/计算口径',
+    aggregation           VARCHAR(255) COMMENT '聚合方式',
+    default_time_range    VARCHAR(128) COMMENT '默认时间范围',
+    dimension_constraints JSON COMMENT '维度约束',
+    synonyms              JSON COMMENT '同义词',
+    owner                 VARCHAR(128) COMMENT '指标负责人'
 );
 
 
