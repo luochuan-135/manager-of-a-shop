@@ -1715,7 +1715,7 @@ def _effective_config() -> dict[str, Any]:
             flag: bool(getattr(app_config.ablation, flag))
             for flag in ("skip_metric_recall", "skip_filter_metric", "skip_keyword_extend",
                          "skip_filter_table", "skip_value_recall",
-                         "skip_semantic_metric_context")
+                         "skip_semantic_metric_context", "skip_prompt_examples")
         },
     }
 
@@ -1805,6 +1805,11 @@ async def run(args: argparse.Namespace) -> int:
         app_config.ablation.skip_semantic_metric_context = True
     elif getattr(args, "semantic_metrics", None) == "on":
         app_config.ablation.skip_semantic_metric_context = False
+    # T18：generate_sql 示例组件 A/B（CLI 仅本次运行生效，不改配置文件）
+    if getattr(args, "prompt_examples", None) == "baseline":
+        app_config.ablation.skip_prompt_examples = True
+    elif getattr(args, "prompt_examples", None) == "examples":
+        app_config.ablation.skip_prompt_examples = False
     if args.split in HOLDOUT_SPLITS and not args.allow_holdout:
         print(f"[FAIL] --split {args.split} 包含 C5 holdout30，必须显式提供 --allow-holdout"
               f"（C5-2 不得运行 holdout）", file=sys.stderr)
@@ -1945,6 +1950,8 @@ async def run(args: argparse.Namespace) -> int:
         repro_parts.append(f"--limit {args.limit}")
     if args.timeout != 180.0:
         repro_parts.append(f"--timeout {args.timeout}")
+    if getattr(args, "prompt_examples", None):
+        repro_parts.append(f"--prompt-examples {args.prompt_examples}")
     repro = " ".join(repro_parts)
 
     meta = {
@@ -2049,6 +2056,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--out-dir", default=DEFAULT_OUT_DIR, help="报告输出目录")
     parser.add_argument("--semantic-metrics", choices=("on", "off"), default=None,
                         help="T12 语义指标上下文注入 on/off 消融（只影响本次运行）")
+    parser.add_argument("--prompt-examples", choices=("baseline", "examples"), default=None,
+                        help="T18 generate_sql 示例组件 A/B（baseline=去示例，examples=含示例；只影响本次运行）")
     return parser
 
 

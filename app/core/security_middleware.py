@@ -37,7 +37,7 @@ from starlette.responses import JSONResponse
 
 logger = logging.getLogger(__name__)
 
-EXEMPT_EXACT = {"/", "/healthz", "/readyz", "/docs", "/openapi.json", "/docs/oauth2-redirect", "/api/login"}
+EXEMPT_EXACT = {"/", "/healthz", "/readyz", "/metrics", "/docs", "/openapi.json", "/docs/oauth2-redirect", "/api/login"}
 EXEMPT_PREFIXES = ("/static",)
 DOC_PATHS = {"/docs", "/openapi.json", "/docs/oauth2-redirect", "/redoc"}
 

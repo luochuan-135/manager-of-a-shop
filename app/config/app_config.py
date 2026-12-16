@@ -86,6 +86,7 @@ class AblationConfig:
     skip_filter_table: bool = False  # 跳过 LLM 筛表（召回表全量进入上下文）
     skip_value_recall: bool = False  # 跳过字段值召回
     skip_semantic_metric_context: bool = False  # T12：跳过默认语义指标上下文注入
+    skip_prompt_examples: bool = False  # T18：跳过 generate_sql 示例组件（baseline A/B）
 
 
 @dataclass

@@ -6,6 +6,8 @@ from langgraph.graph.state import CompiledStateGraph
 
 from app.agent.context import DataAgentContext
 from app.agent.history import build_turn_input, make_turn_record, trim_history
+from app.agent.metrics_registry import MetricsCallback, runtime_metrics
+from app.agent.observability import span_scope
 from app.agent.session_registry import touch_session
 from app.core.logging import logger
 from app.repositories.es.value_es_repository import ValueESRepository
@@ -35,9 +37,11 @@ class ChatService:
     async def stream_chat(self, query: str, thread_id: str | None = None,
                           callbacks: list[Any] | None = None):
         thread_id = (thread_id or "").strip() or uuid.uuid4().hex
+        runtime_metrics.record_query_start()
         config: dict[str, Any] = {"configurable": {"thread_id": thread_id}, "recursion_limit": 30}
-        if callbacks:
-            config["callbacks"] = callbacks
+        callback_list = list(callbacks or [])
+        callback_list.append(MetricsCallback())
+        config["callbacks"] = callback_list
         evicted = touch_session(thread_id, getattr(self.graph, "checkpointer", None))
         if evicted:
             logger.info(f"会话上限触发 LRU 淘汰: {evicted}")
@@ -56,8 +60,10 @@ class ChatService:
             embedding_client=self.embedding_client,
             meta_mysql_repository=self.meta_mysql_repository,
             dw_mysql_repository=self.dw_mysql_repository)
-        async for chunk in self.graph.astream(input=state, context=context, config=config, stream_mode="custom"):
-            yield chunk
+        with span_scope("query", "chat_service.stream_chat"):
+            async for chunk in self.graph.astream(input=state, context=context, config=config,
+                                                  stream_mode="custom"):
+                yield chunk
 
         try:
             snapshot = await self.graph.aget_state(config)

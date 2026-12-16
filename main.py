@@ -3,11 +3,13 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.openapi.docs import get_swagger_ui_html
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
+from app.agent.metrics_registry import runtime_metrics
 from app.api.routers.auth_router import auth_router
 from app.api.routers.chat_router import chat_router
+from app.core import readiness
 from app.core.lifespan import lifespan
 from app.core.middleware import RequestIDMiddleware
 from app.core.security_middleware import add_security_middleware
@@ -37,15 +39,16 @@ async def healthz():
 
 @app.get("/readyz", include_in_schema=False)
 async def readyz():
-    """就绪探针（F-158）：报告 lifespan 里各依赖的启动状态，不发起新的远程调用。"""
-    deps = getattr(app.state, "dependencies", None) or {}
-    failed = [name for name, state in deps.items() if state == "failed"]
-    return {
-        "status": "degraded" if failed else "ok",
-        "service": "data-agent",
-        "dependencies": deps,
-        "failed": failed,
-    }
+    """就绪探针（T17）：实时探测依赖（超时+短缓存），失败返回 503。"""
+    status_code, payload = await readiness.check_readiness(app.state)
+    return JSONResponse(status_code=status_code, content=payload)
+
+
+@app.get("/metrics", include_in_schema=False)
+async def metrics():
+    """T16：Prometheus 文本格式运行指标（节点 P50/P95、LLM calls/query、tokens/query 等）。"""
+    return PlainTextResponse(runtime_metrics.render_prometheus(),
+                             media_type="text/plain; version=0.0.4; charset=utf-8")
 
 
 @app.get("/docs", include_in_schema=False)

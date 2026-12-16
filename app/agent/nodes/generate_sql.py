@@ -27,6 +27,12 @@ def _clean_sql(text: str) -> str:
 
 
 RETRY_INSTRUCTION = "只输出一条可执行 SELECT，不要任何解释性文字或 Markdown 说明。"
+_EXAMPLES_COMPONENT_RE = re.compile(r"\n?【示例】.*?(?=\n(?:【|用户查询如下：)|\Z)", re.S)
+
+
+def strip_prompt_examples(template: str) -> str:
+    """T18：移除 generate_sql.prompt 的「示例」组件（用于 baseline A/B 臂，不改 prompt 文件）。"""
+    return _EXAMPLES_COMPONENT_RE.sub("\n", template or "").strip() + "\n" if template else ""
 
 
 def build_query_with_default(query: str, default_assumption: str | None) -> str:
@@ -118,7 +124,10 @@ async def generate_sql(state: DataAgentState, runtime: Runtime[DataAgentContext]
     repair_query = f"{query}\n{history_block}" if history_block else query
 
     try:
-        prompt = PromptTemplate(template=load_prompt("generate_sql"),
+        template = load_prompt("generate_sql")
+        if app_config.ablation.skip_prompt_examples:
+            template = strip_prompt_examples(template)
+        prompt = PromptTemplate(template=template,
                                 input_variables=["table_infos", "metric_infos", "date_info", "db_info"])
         output_parser = StrOutputParser()
         chain = prompt | llm | output_parser

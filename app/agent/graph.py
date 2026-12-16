@@ -21,6 +21,7 @@ from app.agent.nodes.sql_output_guard import sql_output_guard
 from app.agent.nodes.sql_value_binding_guard import sql_value_binding_guard
 from app.agent.nodes.validate_sql import validate_sql
 from app.agent.nodes.value_recall import value_recall
+from app.agent.observability import traced_node
 from app.agent.state import DataAgentState
 from app.clients.embedding_client import embedding_client_manager
 from app.clients.es_client import es_client_manager
@@ -100,24 +101,30 @@ def route_after_value_binding(state: DataAgentState) -> str:
     return END if state.get("behavior") == "no_data" or _has_no_data_evidence(state) else "validate_sql"
 
 
-graph_builder.add_node("behavior_router", behavior_router)
-graph_builder.add_node("no_data_check", no_data_check)
-graph_builder.add_node("extract_keywords", extract_keywords)
-graph_builder.add_node("column_recall", column_recall)
-graph_builder.add_node("value_recall", value_recall)
-graph_builder.add_node("metric_recall", metric_recall)
-graph_builder.add_node("merge_retrieved_info", merge_retrieved_info)
-graph_builder.add_node("filter_table_info", filter_table_info)
-graph_builder.add_node("filter_metric_info", filter_metric_info)
-graph_builder.add_node("semantic_metric_context", semantic_metric_context)
-graph_builder.add_node("add_context", add_context)
-graph_builder.add_node("generate_sql", generate_sql)
-graph_builder.add_node("sql_output_guard", sql_output_guard)
-graph_builder.add_node("correct_sql_guard", sql_output_guard)  # D0R3-1：复用同一实现
-graph_builder.add_node("value_binding_guard", sql_value_binding_guard)
-graph_builder.add_node("validate_sql", validate_sql)
-graph_builder.add_node("correct_sql", correct_sql)
-graph_builder.add_node("execute_sql", execute_sql)
+graph_builder.add_node("behavior_router", traced_node("behavior_router", behavior_router))
+graph_builder.add_node("no_data_check", traced_node("no_data_check", no_data_check))
+graph_builder.add_node("extract_keywords", traced_node("extract_keywords", extract_keywords, emits_own=False))
+graph_builder.add_node("column_recall", traced_node("column_recall", column_recall, emits_own=False))
+graph_builder.add_node("value_recall", traced_node("value_recall", value_recall, emits_own=False))
+graph_builder.add_node("metric_recall", traced_node("metric_recall", metric_recall, emits_own=False))
+graph_builder.add_node("merge_retrieved_info",
+                       traced_node("merge_retrieved_info", merge_retrieved_info, emits_own=False))
+graph_builder.add_node("filter_table_info",
+                       traced_node("filter_table_info", filter_table_info, emits_own=False))
+graph_builder.add_node("filter_metric_info",
+                       traced_node("filter_metric_info", filter_metric_info, emits_own=False))
+graph_builder.add_node("semantic_metric_context",
+                       traced_node("semantic_metric_context", semantic_metric_context))
+graph_builder.add_node("add_context", traced_node("add_context", add_context, emits_own=False))
+graph_builder.add_node("generate_sql", traced_node("generate_sql", generate_sql))
+graph_builder.add_node("sql_output_guard", traced_node("sql_output_guard", sql_output_guard))
+# D0R3-1：复用同一实现
+graph_builder.add_node("correct_sql_guard", traced_node("correct_sql_guard", sql_output_guard))
+graph_builder.add_node("value_binding_guard",
+                       traced_node("value_binding_guard", sql_value_binding_guard))
+graph_builder.add_node("validate_sql", traced_node("validate_sql", validate_sql))
+graph_builder.add_node("correct_sql", traced_node("correct_sql", correct_sql))
+graph_builder.add_node("execute_sql", traced_node("execute_sql", execute_sql))
 
 graph_builder.add_edge(START, "behavior_router")
 graph_builder.add_conditional_edges("behavior_router", route_after_behavior,

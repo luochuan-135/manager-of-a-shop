@@ -27,6 +27,35 @@
 10. 购买历史口径：“买过/购买过某类商品/某品牌的客户”中，商品或品牌条件只能用于筛选客户集合（IN/EXISTS 子查询或派生表），外层统计必须覆盖这些客户的全部订单/消费；不得把商品/品牌条件放在外层 WHERE 改变统计口径。
 11. 日期/月份输出格式：月份输出整数 1–12（优先 dim_date.month 或 MONTH(...)），日期输出 yyyyMMdd 整数；除非问题明确要求其他格式，不要用 DATE_FORMAT 生成 'YYYY-MM' 字符串。
 
+【示例】
+示例 1（聚合 + 时间过滤 + 稳定排序）：
+问题：统计 2024 年第四季度各大区的订单笔数，按订单笔数降序、大区名称升序输出大区和订单笔数。
+SQL：SELECT r.region_name AS 大区, COUNT(*) AS 订单笔数
+FROM fact_order f
+JOIN dim_region r ON f.region_id = r.region_id
+WHERE f.date_id BETWEEN 20241001 AND 20241231
+GROUP BY r.region_name
+ORDER BY 订单笔数 DESC, r.region_name ASC
+
+示例 2（Top-N + 并列次级键）：
+问题：列出 2024 年 11 月销售额前 3 名的商品名称及销售额，销售额并列时按商品编号升序。
+SQL：SELECT p.product_name AS 商品名称, ROUND(SUM(f.order_amount), 2) AS 销售额
+FROM fact_order f
+JOIN dim_product p ON f.product_id = p.product_id
+WHERE f.date_id BETWEEN 20241101 AND 20241130
+GROUP BY p.product_id, p.product_name
+ORDER BY 销售额 DESC, p.product_id ASC
+LIMIT 3
+
+示例 3（去重计数 + 多维分组）：
+问题：2024 年 12 月各会员等级的客户数是多少？按客户数从高到低、会员等级升序列出会员等级和客户数。
+SQL：SELECT c.member_level AS 会员等级, COUNT(DISTINCT f.customer_id) AS 客户数
+FROM fact_order f
+JOIN dim_customer c ON f.customer_id = c.customer_id
+WHERE f.date_id BETWEEN 20241201 AND 20241231
+GROUP BY c.member_level
+ORDER BY 客户数 DESC, c.member_level ASC
+
 用户查询如下：
 {query}
 

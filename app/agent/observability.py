@@ -19,9 +19,14 @@ import hashlib
 import json
 import re
 import time
+import uuid
+from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import datetime
-from typing import Any
+from typing import Any, Iterator
 
+from app.agent.metrics_registry import runtime_metrics
+from app.agent.otel_optional import maybe_export_span
 from app.core.context import request_id_ctx_var
 from app.core.logging import logger
 
@@ -33,7 +38,33 @@ FIXED_FIELDS = (
     "error_code",
     "behavior",
     "output_guard_blocked",
+    "span_id",
+    "parent_span_id",
+    "duration_ms",
 )
+
+_span_ctx_var: ContextVar[dict[str, Any] | None] = ContextVar("obs_span_ctx", default=None)
+
+
+@contextmanager
+def span_scope(step_id: str, tool_name: str | None = None) -> Iterator[dict[str, Any]]:
+    """为节点/查询建立 span 上下文；嵌套时自动记录 parent_span_id。"""
+    parent = _span_ctx_var.get()
+    span = {
+        "span_id": uuid.uuid4().hex[:16],
+        "parent_span_id": parent.get("span_id") if parent else None,
+        "step_id": str(step_id or ""),
+        "tool_name": str(tool_name or step_id or ""),
+    }
+    token = _span_ctx_var.set(span)
+    try:
+        yield span
+    finally:
+        _span_ctx_var.reset(token)
+
+
+def current_span() -> dict[str, Any] | None:
+    return _span_ctx_var.get()
 
 TEXT_HEAD_LIMIT = 80
 
@@ -123,15 +154,19 @@ def classify_error(exc: BaseException | str | None) -> str:
 def emit(event: str, **fields: Any) -> None:
     """输出一条结构化 JSON 日志；任何异常都被吞掉，绝不冒泡到主流程。"""
     try:
+        span = _span_ctx_var.get()
         payload: dict[str, Any] = {
             "ts": _now_ts(),
             "event": str(event),
             "trace_id": _trace_id(),
-            "step_id": None,
-            "tool_name": None,
+            "step_id": span.get("step_id") if span else None,
+            "tool_name": span.get("tool_name") if span else None,
             "error_code": None,
             "behavior": None,
             "output_guard_blocked": None,
+            "span_id": span.get("span_id") if span else None,
+            "parent_span_id": span.get("parent_span_id") if span else None,
+            "duration_ms": None,
         }
         for key, value in fields.items():
             if isinstance(value, str):
@@ -139,5 +174,35 @@ def emit(event: str, **fields: Any) -> None:
             else:
                 payload[key] = value
         logger.info(json.dumps(payload, ensure_ascii=False, default=str))
+        runtime_metrics.observe_event(str(event), payload)
+        maybe_export_span(payload)
     except Exception:  # noqa: BLE001
         return
+
+
+def traced_node(name: str, fn, *, emits_own: bool = True):
+    """包装 LangGraph 节点：建立 span/parent 上下文；对未自带埋点的节点补 node_start/node_end。"""
+    async def wrapped(state, runtime):
+        start = time.perf_counter()
+        with span_scope(name, name):
+            if not emits_own:
+                behavior = state.get("behavior") if hasattr(state, "get") else None
+                blocked = state.get("output_guard_blocked") if hasattr(state, "get") else None
+                emit("node_start", step_id=name, tool_name=name,
+                     behavior=behavior, output_guard_blocked=blocked)
+            try:
+                result = await fn(state, runtime)
+            except Exception as exc:  # noqa: BLE001
+                if not emits_own:
+                    emit("node_end", step_id=name, tool_name=name,
+                         duration_ms=elapsed_ms(start), status="error",
+                         error_code=classify_error(exc))
+                raise
+            if not emits_own:
+                emit("node_end", step_id=name, tool_name=name,
+                     duration_ms=elapsed_ms(start), status="ok")
+            return result
+
+    wrapped.__name__ = getattr(fn, "__name__", name)
+    wrapped.__doc__ = getattr(fn, "__doc__", None)
+    return wrapped
