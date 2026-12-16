@@ -85,6 +85,7 @@ class AblationConfig:
     skip_keyword_extend: bool = False  # 跳过三路关键词扩展（仅用原始关键词检索）
     skip_filter_table: bool = False  # 跳过 LLM 筛表（召回表全量进入上下文）
     skip_value_recall: bool = False  # 跳过字段值召回
+    skip_semantic_metric_context: bool = False  # T12：跳过默认语义指标上下文注入
 
 
 @dataclass

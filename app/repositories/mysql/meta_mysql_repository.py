@@ -60,6 +60,17 @@ class MetaMySQLRepository:
             await self.session.execute(text("delete from column_info"))
             await self.session.execute(text("delete from table_info"))
 
+    async def get_metric_infos(self) -> list[MetricInfoMySQL]:
+        """T12：读取全部指标语义定义（供默认语义上下文注入，不依赖 Qdrant/LLM）。"""
+        sql = text("""
+                   select *
+                   from metric_info
+                   order by id
+                   """)
+        query = select(MetricInfoMySQL).from_statement(sql)
+        result = await self.session.execute(query)
+        return list(result.scalars().all())
+
     async def get_column_by_id(self, column_id: str) -> ColumnInfoMySQL | None:
         return await self.session.get(ColumnInfoMySQL, column_id)
 

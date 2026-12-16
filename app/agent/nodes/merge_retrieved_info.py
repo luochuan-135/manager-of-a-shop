@@ -91,9 +91,14 @@ async def merge_retrieved_info(state: DataAgentState, runtime: Runtime[DataAgent
     for metric in retrieved_metrics:
         metric_info_state = MetricInfoState(
             name=metric['name'],
-            description=metric['description'],
-            alias=metric['alias']
+            description=metric.get('description') or '',
+            alias=list(metric.get('alias') or [])
         )
+        # T12：保留 Qdrant payload 中的 6 个语义字段，避免召回链路丢弃指标定义
+        for field in ("definition", "aggregation", "default_time_range",
+                      "dimension_constraints", "synonyms", "owner"):
+            if metric.get(field) not in (None, "", []):
+                metric_info_state[field] = metric[field]
         metric_infos.append(metric_info_state)
 
     if state.get("followup_carry"):

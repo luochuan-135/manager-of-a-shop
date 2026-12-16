@@ -67,3 +67,5 @@ ablation:
   skip_keyword_extend: true
   skip_filter_table: true
   skip_value_recall: false
+  # T12：语义指标上下文默认注入（指标语义表 definition/aggregation/等进入 prompt）；置 true 可做 on/off 消融
+  skip_semantic_metric_context: false

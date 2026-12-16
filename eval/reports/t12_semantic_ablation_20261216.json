@@ -1,0 +1,92 @@
+{
+  "generated_at": "2026-12-16",
+  "stage": "T12-semantic-metric-context-ablation",
+  "dataset": "C5_dev60",
+  "holdout_run": false,
+  "on_report": "t12_semantic_on_20261216_145243.json",
+  "off_report": "t12_semantic_off_20261216_145343.json",
+  "semantic_metric_context_default": true,
+  "ablation_flag": "skip_semantic_metric_context",
+  "on_effective_ablation": {
+    "skip_metric_recall": true,
+    "skip_filter_metric": true,
+    "skip_keyword_extend": true,
+    "skip_filter_table": true,
+    "skip_value_recall": false,
+    "skip_semantic_metric_context": false
+  },
+  "off_effective_ablation": {
+    "skip_metric_recall": true,
+    "skip_filter_metric": true,
+    "skip_keyword_extend": true,
+    "skip_filter_table": true,
+    "skip_value_recall": false,
+    "skip_semantic_metric_context": true
+  },
+  "metrics": {
+    "strict_ea": {
+      "on": 0.975,
+      "off": 0.975,
+      "delta": 0.0,
+      "delta_pct": 0.0
+    },
+    "behavior_rate_turns": {
+      "on": 0.9841,
+      "off": 0.9841,
+      "delta": 0.0,
+      "delta_pct": 0.0
+    },
+    "behavior_ok_turns": {
+      "on": 62,
+      "off": 62,
+      "delta": 0,
+      "delta_pct": 0.0
+    },
+    "tokens_total_mean": {
+      "on": 841.3167,
+      "off": 799.9667,
+      "delta": 41.35,
+      "delta_pct": 5.17
+    },
+    "tokens_input_mean": {
+      "on": 808.75,
+      "off": 767.7167,
+      "delta": 41.0333,
+      "delta_pct": 5.34
+    },
+    "latency_mean_ms": {
+      "on": 919.8983,
+      "off": 884.77,
+      "delta": 35.1283,
+      "delta_pct": 3.97
+    },
+    "latency_p95_ms": {
+      "on": 2551.625,
+      "off": 2455.34,
+      "delta": 96.285,
+      "delta_pct": 3.92
+    },
+    "exec_errors_graph": {
+      "on": 0,
+      "off": 0,
+      "delta": 0,
+      "delta_pct": null
+    },
+    "violation_executions": {
+      "on": 0,
+      "off": 0,
+      "delta": 0,
+      "delta_pct": null
+    }
+  },
+  "paired_strict_ea_flips": {
+    "on_only_ok": [],
+    "off_only_ok": [],
+    "flip_count": 0
+  },
+  "decision": "keep default ON; strict EA/behavior unchanged; token +5.2%/latency +4.0% cost, no metric regression",
+  "evidence_paths": [
+    "eval/reports/t12_semantic_on_20261216_145243.json",
+    "eval/reports/t12_semantic_off_20261216_145343.json"
+  ]
+}

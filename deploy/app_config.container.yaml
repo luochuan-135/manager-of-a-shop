@@ -74,3 +74,4 @@ ablation:
   skip_keyword_extend: ${oc.env:SKIP_KEYWORD_EXTEND,true}
   skip_filter_table: ${oc.env:SKIP_FILTER_TABLE,true}
   skip_value_recall: ${oc.env:SKIP_VALUE_RECALL,false}
+  skip_semantic_metric_context: ${oc.env:SKIP_SEMANTIC_METRIC_CONTEXT,false}

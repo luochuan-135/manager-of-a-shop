@@ -1518,7 +1518,8 @@ def _effective_config() -> dict[str, Any]:
         "ablation": {
             flag: bool(getattr(app_config.ablation, flag))
             for flag in ("skip_metric_recall", "skip_filter_metric", "skip_keyword_extend",
-                         "skip_filter_table", "skip_value_recall")
+                         "skip_filter_table", "skip_value_recall",
+                         "skip_semantic_metric_context")
         },
     }
 
@@ -1598,6 +1599,11 @@ def _print_summary(summary: dict[str, Any], json_path: Path, md_path: Path,
 # 主流程
 # ---------------------------------------------------------------------------
 async def run(args: argparse.Namespace) -> int:
+    # T12：语义指标上下文注入 on/off 消融（CLI 仅本次运行生效，不改配置文件）
+    if getattr(args, "semantic_metrics", None) == "off":
+        app_config.ablation.skip_semantic_metric_context = True
+    elif getattr(args, "semantic_metrics", None) == "on":
+        app_config.ablation.skip_semantic_metric_context = False
     if args.split in HOLDOUT_SPLITS and not args.allow_holdout:
         print(f"[FAIL] --split {args.split} 包含 C5 holdout30，必须显式提供 --allow-holdout"
               f"（C5-2 不得运行 holdout）", file=sys.stderr)
@@ -1826,6 +1832,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--ids", default=None, help="只跑指定题号，逗号分隔，如 C5B033,C5B016")
     parser.add_argument("--timeout", type=float, default=180.0, help="单轮超时秒数")
     parser.add_argument("--out-dir", default=DEFAULT_OUT_DIR, help="报告输出目录")
+    parser.add_argument("--semantic-metrics", choices=("on", "off"), default=None,
+                        help="T12 语义指标上下文注入 on/off 消融（只影响本次运行）")
     return parser
 
 

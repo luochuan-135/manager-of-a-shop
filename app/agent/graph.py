@@ -16,6 +16,7 @@ from app.agent.nodes.generate_sql import generate_sql
 from app.agent.nodes.merge_retrieved_info import merge_retrieved_info
 from app.agent.nodes.metric_recall import metric_recall
 from app.agent.nodes.no_data_check import no_data_check
+from app.agent.nodes.semantic_metric_context import semantic_metric_context
 from app.agent.nodes.sql_output_guard import sql_output_guard
 from app.agent.nodes.sql_value_binding_guard import sql_value_binding_guard
 from app.agent.nodes.validate_sql import validate_sql
@@ -108,6 +109,7 @@ graph_builder.add_node("metric_recall", metric_recall)
 graph_builder.add_node("merge_retrieved_info", merge_retrieved_info)
 graph_builder.add_node("filter_table_info", filter_table_info)
 graph_builder.add_node("filter_metric_info", filter_metric_info)
+graph_builder.add_node("semantic_metric_context", semantic_metric_context)
 graph_builder.add_node("add_context", add_context)
 graph_builder.add_node("generate_sql", generate_sql)
 graph_builder.add_node("sql_output_guard", sql_output_guard)
@@ -133,7 +135,8 @@ graph_builder.add_edge("merge_retrieved_info", "filter_table_info")
 graph_builder.add_edge("merge_retrieved_info", "filter_metric_info")
 graph_builder.add_edge("filter_table_info", "add_context")
 graph_builder.add_edge("filter_metric_info", "add_context")
-graph_builder.add_edge("add_context", "generate_sql")
+graph_builder.add_edge("add_context", "semantic_metric_context")
+graph_builder.add_edge("semantic_metric_context", "generate_sql")
 graph_builder.add_edge("generate_sql", "sql_output_guard")
 graph_builder.add_conditional_edges("sql_output_guard", route_after_sql_output_guard,
                                     {END: END, "value_binding_guard": "value_binding_guard",
