@@ -14,6 +14,12 @@ if str(ROOT) not in sys.path:
 from eval.stats_util import min_denominator_for_wilson_width  # noqa: E402
 from eval.version_meta import sha256_file  # noqa: E402
 
+
+def _sha256_lf(path: Path) -> str:
+    """跨平台统一按 LF 规范化字节计算（Windows 生成的报告为 CRLF，git blob/Linux 为 LF）。"""
+    import hashlib
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
 V2_DATASET = ROOT / "eval" / "dataset" / "nl2sql_C5v2.jsonl"
 V2_SPLIT = ROOT / "eval" / "split_C5v2_holdout.json"
 V2_SPLIT_SHA = ROOT / "eval" / "split_C5v2_holdout.sha256"
@@ -67,8 +73,8 @@ def test_v2_holdout_design_denominator_and_counts():
     assert lock["run"]["runs_total"] == 1
     report_json = ROOT / lock["run"]["report_json"]["path"]
     report_md = ROOT / lock["run"]["report_md"]["path"]
-    assert sha256_file(report_json) == lock["run"]["report_json"]["sha256"]
-    assert sha256_file(report_md) == lock["run"]["report_md"]["sha256"]
+    assert _sha256_lf(report_json) == lock["run"]["report_json"]["sha256"]
+    assert _sha256_lf(report_md) == lock["run"]["report_md"]["sha256"]
     assert lock["old_holdout"]["status"] == "consumed_legacy"
     assert Counter(r["case_type"] for r in records) == {
         "answer": 84, "default": 16, "clarify": 18, "no_data": 18, "non_sql": 16,

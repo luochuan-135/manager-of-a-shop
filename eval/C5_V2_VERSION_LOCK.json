@@ -130,11 +130,11 @@
     "command": ".venv/Scripts/python.exe eval/run_eval_C5.py --split C5_v2_holdout --tag c5v2_holdout --es-url http://localhost:9200 --dataset eval/dataset/nl2sql_C5v2.jsonl --split-file eval/split_C5v2_holdout.json --version-lock eval/C5_V2_VERSION_LOCK.json --allow-holdout",
     "report_json": {
       "path": "eval/reports/c5v2_holdout_20261216_155004.json",
-      "sha256": "425ffc5e2bb1246cac9b65d5e37051fe073ca0aa1470a610b01dcf36be4f3f5e"
+      "sha256": "53392c2d5258513f3c5aa6a995b329678ae4ed713c6d01f6df6f4d4ecd422973"
     },
     "report_md": {
       "path": "eval/reports/c5v2_holdout_20261216_155004.md",
-      "sha256": "f26221e5dde7de06b70836e83ce0fb844fe331719c4d5d8f13625da57758a142"
+      "sha256": "209df178527be9d821437c2861a1581c99e3a73a131ff75f95252244080f0b8c"
     },
     "run_code_hash": "9d83797b625f2bdd0c6136effa47a3ddf6c395782cab99021598bb39ff3dabf9",
     "run_config_hash": "32683de12339f229a072dc87f36a8aa593544c6ed530302a5c916ef37706a277",
@@ -215,6 +215,7 @@
         "max": 6171.9
       }
     },
-    "one_time_note": "C5 v2 holdout 仅运行 1 次（--allow-holdout），结果只读；未据结果修改 prompt/阈值/召回/路由/守卫/代码，未复跑，也未再对旧 holdout30 出新分。"
+    "one_time_note": "C5 v2 holdout 仅运行 1 次（--allow-holdout），结果只读；未据结果修改 prompt/阈值/召回/路由/守卫/代码，未复跑，也未再对旧 holdout30 出新分。",
+    "report_hash_note": "report sha256 按 LF 规范化字节计算（跨平台与 git blob 一致）"
   }
 }
