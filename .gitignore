@@ -21,3 +21,13 @@ deploy/.env
 # 可移植性打包产物（含模型权重，通常 >1GB，绝不入库）
 deploy/dist/
 portability_bundle.zip
+
+# 本地二进制、模型权重、插件包与运行锁（体积大/可重建，不入库）
+web/node.exe
+web/_node.exe
+infra/docker/embedding/
+infra/docker/elasticsearch/plugins/*.zip
+eval/reports/schedule/.daily_gate.lock
+
+# 本地 spec 文档（工作流中间产物）
+.trae/
