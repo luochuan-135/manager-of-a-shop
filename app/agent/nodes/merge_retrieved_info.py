@@ -1,4 +1,3 @@
-import yaml
 from langgraph.runtime import Runtime
 
 from app.agent.context import DataAgentContext
@@ -95,7 +94,7 @@ async def merge_retrieved_info(state: DataAgentState, runtime: Runtime[DataAgent
         )
         metric_infos.append(metric_info_state)
 
-    logger.info(f"召回信息合并成功")
+    logger.info("召回信息合并成功")
     return {"table_infos": table_infos, "metric_infos": metric_infos}
 
 

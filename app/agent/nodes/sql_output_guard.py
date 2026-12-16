@@ -91,7 +91,6 @@ def _scan_sql(text: str) -> tuple[str, list[int]]:
     - 单引号 / 双引号 / 反引号包裹的内容替换为空格（引号本身保留）；
     - 括号深度 0 且位于引号/注释外时记录分号位置（用于多语句判定）。
     """
-    chars = list(text)
     out = list(text)
     semicolons: list[int] = []
     depth = 0

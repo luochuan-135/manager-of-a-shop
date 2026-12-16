@@ -1,6 +1,5 @@
 from langchain_huggingface import HuggingFaceEndpointEmbeddings
 from langgraph.graph.state import CompiledStateGraph
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent.context import DataAgentContext
 from app.agent.state import DataAgentState
