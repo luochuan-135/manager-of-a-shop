@@ -8,6 +8,7 @@ from langgraph.runtime import Runtime
 from app.agent.context import DataAgentContext
 from app.agent.history import render_history_block
 from app.agent.llm import llm
+from app.agent.time_context import resolve_time_scope, sql_has_time_scope
 from app.agent.observability import classify_error, elapsed_ms, emit, redact_text
 from app.agent.schema_renderer import render_schema
 from app.agent.sql_column_guard import check_sql, format_violations, normalize_order_by, order_by_preserved
@@ -132,6 +133,24 @@ async def generate_sql(state: DataAgentState, runtime: Runtime[DataAgentContext]
              "query": prompt_query})
 
         sql = result
+        inherited_scope = resolve_time_scope(state, query)
+        time_retry = False
+        if inherited_scope.inherited and not sql_has_time_scope(sql, inherited_scope):
+            time_retry = True
+            logger.warning(
+                f"时间继承缺失：当前问题未指定时间，需沿用 date_id BETWEEN "
+                f"{inherited_scope.start} AND {inherited_scope.end}，触发一次强制重生成"
+            )
+            retry_query = (
+                f"{prompt_query}\n"
+                f"【时间继承强制约束】当前问题未指定时间，生成 SQL 必须在 WHERE 中保留时间过滤："
+                f"date_id BETWEEN {inherited_scope.start} AND {inherited_scope.end}；"
+                f"禁止省略上一轮时间范围。"
+            )
+            result = await chain.ainvoke(
+                {"table_infos": schema_text, "metric_infos": metric_infos, "date_info": date_info, "db_info": db_info,
+                 "query": retry_query})
+            sql = result
         repaired = False
         rejected = ""
         remaining: list[str] = []
@@ -162,7 +181,7 @@ async def generate_sql(state: DataAgentState, runtime: Runtime[DataAgentContext]
             patch["output_guard_retry_done"] = True
         emit("node_end", step_id="generate_sql", tool_name="generate_sql",
              behavior=state.get("behavior"), output_guard_blocked=state.get("output_guard_blocked"),
-             duration_ms=elapsed_ms(start), status="ok", retry=retry,
+             duration_ms=elapsed_ms(start), status="ok", retry=retry, time_retry=time_retry,
              sql=redact_text(sql), guard_violations=len(violations),
              guard_repaired=repaired, guard_rejected=rejected or None)
         return patch

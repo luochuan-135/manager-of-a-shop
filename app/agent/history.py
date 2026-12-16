@@ -14,6 +14,8 @@ import re
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+from app.agent.time_context import time_inheritance_directive
+
 MAX_HISTORY_TURNS = 5
 MAX_HISTORY_CHARS = 1600
 MAX_SUMMARY_CHARS = 300
@@ -114,6 +116,9 @@ def render_history_block(state: Mapping[str, Any], *, max_chars: int = MAX_HISTO
     summary = str(state.get("history_summary") or "").strip()
     if summary:
         header.append(f"摘要：{summary}")
+    directive = time_inheritance_directive(state)
+    if directive:
+        header.append(directive)
 
     tail: list[str] = []
     prev_assumption = str(state.get("previous_default_assumption") or "").strip()
