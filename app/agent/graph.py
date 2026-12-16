@@ -149,7 +149,8 @@ graph_builder.add_edge("execute_sql", END)
 # 评测/离线脚本继续使用无状态 graph（兼容冻结 C5 文本历史注入协议）；
 # API 会话使用带 InMemorySaver 的 session_graph（按 thread_id 持久化多轮状态）。
 graph = graph_builder.compile()
-session_graph = graph_builder.compile(checkpointer=InMemorySaver())
+session_checkpointer = InMemorySaver()
+session_graph = graph_builder.compile(checkpointer=session_checkpointer)
 
 
 async def main():

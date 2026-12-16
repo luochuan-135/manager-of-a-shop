@@ -1,6 +1,6 @@
 # CI 化草案：D2R2L 每日门禁（**仅契约，未写 workflow**）
 
-> **本文是草案**：平台与 runner 方案待确认，仓库内**未新增任何 `.github/workflows/*.yml`**。
+> **2026-12-16 更新**：`.github/workflows/ci.yml` 已落地（PR/push 运行 ruff+pytest，在 GitHub 镜像生效；Gitee 侧仍无自动测试 workflow）；`.github/workflows/daily_gate_light.yml` 仍只校验台账。下文 §1–§9 保留为端到端门禁契约草案。
 > 现状：窗口 **1/3**（Day2/Day3 未跑），挂 CI **暂缓**；本文仅把“未来挂 CI 时必须满足的契约”写死，防止先行落地造成误判。
 
 ## 1. 退出码契约（唯一判定口径）
@@ -45,9 +45,9 @@
 
 | 条件 | 检查 |
 | --- | --- |
-| 四服务可达 | `mysql`（`127.0.0.1:13307`）、`elasticsearch`（`http://localhost:9080`）、`qdrant`（`http://localhost:6333/collections`）、`embedding`（`http://localhost:8081/info`）均返回正常 |
+| 四服务可达 | `mysql`（`127.0.0.1:13307`）、`elasticsearch`（`http://localhost:9200`）、`qdrant`（`http://localhost:6333/collections`）、`embedding`（`http://localhost:8081/info`）均返回正常 |
 | docker 启动 | `docker ps` 四容器 `Up`；compose 起服务后需等待就绪（ES/MySQL 有启动窗口） |
-| ES 端口 | **9080**（宿主映射 9200），不是 9200 |
+| ES 端口 | **9200**（A08-008 已统一；旧 9080 映射仅历史记录） |
 | Python 环境 | 仓库 `.venv`（`.venv\Scripts\python.exe`）与 `uv.lock` 一致 |
 | 数据/锁不变 | 三份版本锁、C5 数据集/split、holdout 文件不被 CI 修改 |
 
@@ -99,6 +99,7 @@
 
 ## 10. 轻量 CI（已写未推送，2026-10-31）
 
+> （历史记录，2026-12-16 状态见文首更新：`.github/workflows/ci.yml` 已落地并被推送到 GitHub 镜像）
 > 前文 §1~§9 描述的是**端到端门禁**（需四服务）的契约，仓库内**仍无端到端 yml**。
 > 本节记录的是另一条**只读轻量校验**：它已落盘但**未提交、未推送、未触发**，与端到端门禁互不替代。
 

@@ -35,7 +35,7 @@ python -m app.scripts.build_meta_knowledge -c conf/meta_config.yaml
 
 ## 接口
 
-- `POST /api/query`，请求体 `{"query": "一共有多少笔订单"}`，SSE 流式返回 `stage` 事件，最后 `{"result": [...]}`；非 SQL 类问题（clarify/no_data/non_sql）返回 `message`。
+- `POST /api/query`，请求体 `{"query": "一共有多少笔订单"}`，可选 `"thread_id"`（多轮会话 ID，≤128 字符；不传时服务端生成并通过响应头 `X-Thread-ID` 返回）；SSE 流式返回 `stage` 事件，最后 `{"result": [...]}`；非 SQL 类问题（clarify/no_data/non_sql）返回 `message`；流内异常统一返回 `{"error_code", "message", "request_id"}` 脱敏帧。
 - `GET /healthz`：存活探针，只证明进程和事件循环在响应，不探测依赖。
 - `GET /readyz`：就绪探针，回显 `lifespan` 启动时各依赖的状态（mysql_dw/mysql_meta/elasticsearch/qdrant/tei）；不做新的远程调用。
 - `GET /docs`：离线 Swagger UI（静态资源来自 `/static/swagger_ui/`，无 CDN）。
@@ -103,7 +103,7 @@ $env:PYTHONPATH = ".;.venv\Lib\site-packages"
 D:\develop\Anaconda\Anaconda\envs\kg\python.exe -m pytest eval -q
 ```
 
-2026-12-15 C 波 + D02 + N08-001 实测：`299 passed, 53 subtests passed`（C 波 286 + 6 条 /api/login 限流 + 7 条 N08-001 回归）。需要 `sqlglot==30.40.0`（已进 pyproject 与 uv.lock）。
+2026-12-16 实测：`uv run --frozen pytest eval -q` → `326 passed, 53 subtests passed`；依赖用 `uv sync --frozen --group dev` 安装（dev 组含 pytest/ruff），`sqlglot==30.40.0` 已锁定在 pyproject 与 uv.lock。多轮状态/时间继承/爬虫参考数据等新增覆盖见 `eval/test_time_inheritance.py`、`eval/test_region_reference.py`。
 `eval/` 下另有依赖真实 MySQL/ES/Qdrant/TEI/LLM 的评测脚本（`run_eval*.py`、`run_probes_D0.py`、
 `daily_gate.py`），不在本离线单测范围，勿在无依赖时贸然全跑。
 

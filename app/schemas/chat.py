@@ -22,3 +22,11 @@ class QuerySchema(BaseModel):
             value = value.strip()
             return value or None
         return value
+
+    @field_validator("query")
+    @classmethod
+    def _reject_reserved_history_markers(cls, value: str) -> str:
+        # 多轮历史走 thread_id/checkpointer；API 入参禁止伪造内部历史拼接标记。
+        if "对话历史：" in value or "当前问题：" in value:
+            raise ValueError("query 不允许包含保留的历史标记（对话历史：/当前问题：）；多轮会话请使用 thread_id")
+        return value

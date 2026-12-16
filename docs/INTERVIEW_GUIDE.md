@@ -1,6 +1,8 @@
 # 掌柜问数（08-data-agent）面试手册
 
 > 更新：2026-12-15。适用目录：`projects/08-data-agent`（下称「项目根」）。
+>
+> **2026-12-16 当前状态校正（优先于下文历史数字/历史局限）**：① 鉴权生产默认开启（APP_ENV=prod 缺 JWT_SECRET fail-closed），`QuerySchema.query` 已限 1–2000 字符，SSE error 帧已脱敏为 `error_code/message/request_id`；② `conf/app_config.yaml` 明文 DB 口令已移除，git 历史已重写清理并完成 Gitee 服务端 GC；③ 多轮会话已支持服务端状态（`thread_id` + `X-Thread-ID` + `InMemorySaver` checkpointer + 历史裁剪/时间继承），旧版 `对话历史：` 文本注入仅保留用于冻结 C5 评测兼容；④ CI 已新增 `.github/workflows/ci.yml`（GitHub 镜像 PR/push 执行 `uv sync --frozen --group dev` + `ruff check app main.py` + `pytest eval -q`）；⑤ 当前离线单测以 `uv run --frozen pytest eval -q` 最新输出为准（下文 246/299 等是历史快照）；⑥ 指标语义表（T11）尚未开始。
 > **数字口径**：标「本轮实测」的数字是 2026-12-15 在 `D:\develop\Anaconda\Anaconda\envs\kg\python.exe` 上实际跑出来的；
 > 标「落盘证据」的数字来自 `eval/reports/`。**2026-12-15 晚已重跑 C5_dev60 + C5_holdout30，见下方 A08-011 更新**；测试与 smoke 仍有样本局限，不等于泛化通过。
 >

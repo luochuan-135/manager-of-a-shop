@@ -33,6 +33,9 @@ from app.api.routers.chat_router import chat_router  # noqa: E402
 from app.core.middleware import RequestIDMiddleware  # noqa: E402
 from app.schemas.chat import QuerySchema  # noqa: E402
 from app.agent.nodes import value_recall as value_recall_module  # noqa: E402
+from app.agent.session_registry import reset as reset_sessions  # noqa: E402
+from app.agent.session_registry import stats as session_stats  # noqa: E402
+from app.agent.session_registry import touch_session  # noqa: E402
 from app.service.chat_service import ChatService  # noqa: E402
 
 
@@ -216,12 +219,33 @@ def test_value_recall_returns_msgpack_serializable_list():
     assert isinstance(result["retrieved_values"], list)
 
 
+def test_session_registry_lru_evicts_oldest_and_deletes_checkpoint():
+    class _Checkpointer:
+        def __init__(self):
+            self.deleted = []
+
+        def delete_thread(self, thread_id):
+            self.deleted.append(thread_id)
+
+    reset_sessions()
+    cp = _Checkpointer()
+    assert touch_session("s1", cp, max_threads=2) == []
+    assert touch_session("s2", cp, max_threads=2) == []
+    assert touch_session("s1", cp, max_threads=2) == []  # touch s1 -> s2 is LRU
+    assert touch_session("s3", cp, max_threads=2) == ["s2"]
+    assert cp.deleted == ["s2"]
+    assert session_stats() == {"tracked": 2, "evicted_total": 1}
+    reset_sessions()
+
+
 def test_query_schema_thread_id_validation():
     assert QuerySchema(query="x", thread_id="  abc  ").thread_id == "abc"
     assert QuerySchema(query="x", thread_id="   ").thread_id is None
     assert QuerySchema(query="x").thread_id is None
     with pytest.raises(ValidationError):
         QuerySchema(query="x", thread_id="a" * 129)
+    with pytest.raises(ValidationError):
+        QuerySchema(query="对话历史：旧问题\n当前问题：销售额是多少")
 
 
 class _EchoService:
@@ -248,3 +272,6 @@ def test_http_query_returns_and_accepts_thread_id():
     r2 = client.post("/api/query", json={"query": "follow", "thread_id": "t-fixed"})
     assert r2.headers["X-Thread-ID"] == "t-fixed"
     assert svc.thread_ids[1] == "t-fixed"
+    r3 = client.post("/api/query", json={"query": "对话历史：旧问题\n当前问题：销售额"})
+    assert r3.status_code == 422
+    assert len(svc.thread_ids) == 2

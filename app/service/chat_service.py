@@ -6,6 +6,7 @@ from langgraph.graph.state import CompiledStateGraph
 
 from app.agent.context import DataAgentContext
 from app.agent.history import build_turn_input, make_turn_record, trim_history
+from app.agent.session_registry import touch_session
 from app.core.logging import logger
 from app.repositories.es.value_es_repository import ValueESRepository
 from app.repositories.mysql.dw_mysql_repository import DWMySQLRepository
@@ -37,6 +38,9 @@ class ChatService:
         config: dict[str, Any] = {"configurable": {"thread_id": thread_id}, "recursion_limit": 30}
         if callbacks:
             config["callbacks"] = callbacks
+        evicted = touch_session(thread_id, getattr(self.graph, "checkpointer", None))
+        if evicted:
+            logger.info(f"会话上限触发 LRU 淘汰: {evicted}")
         previous_state: dict[str, Any] = {}
         try:
             snapshot = await self.graph.aget_state(config)

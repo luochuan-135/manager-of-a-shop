@@ -54,8 +54,7 @@ USER app
 # 仓库内未硬编码端口，采用 FastAPI/uvicorn 默认 8000（与 eval/D3_PLAN.md 预留端口一致）。
 EXPOSE 8000
 
-# 应用未提供 /health 路由（仅 /api/query 与 FastAPI 默认 /docs），
-# 因此健康检查只探测端口，避免编造不存在的健康路由。
+# 应用提供 /healthz 与 /readyz（见 main.py）；为不依赖 curl，这里仍用 TCP 端口探测。
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
     CMD ["python", "-c", "import socket; s=socket.create_connection(('127.0.0.1', 8000), 3); s.close()"]
 

@@ -45,7 +45,7 @@ services:
     networks:
       - dataagent
     healthcheck:
-      # main.py 未提供 health 路由，只探测端口，不编造路径
+      # main.py 提供 /healthz；镜像无 curl，用 python socket 探测 127.0.0.1:8000
       test:
         - CMD
         - python
