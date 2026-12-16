@@ -1,0 +1,1539 @@
+{
+  "meta": {
+    "tag": "t14_smoke",
+    "stage": "C5-2",
+    "started_at": "2026-12-16 15:09:20",
+    "finished_at": "2026-12-16 15:09:29",
+    "duration_s": 9.58,
+    "split": "C5_dev",
+    "split_file": "E:\\Project\\ai_product\\projects\\08-data-agent\\eval\\split_C5_dev_holdout.json",
+    "split_sha256": "075573fd0c7b3b7e5523b308a0052c7d9e96f3ec59285be030085a3da9f30514",
+    "dataset_sha256": "80f937d7c136fb6a2a9bfedb3749a595b7d27bcfe8ce45d43460dcb61432b30c",
+    "dataset": {
+      "path": "E:\\Project\\ai_product\\projects\\08-data-agent\\eval\\dataset\\nl2sql_C5.jsonl",
+      "sha256": "80f937d7c136fb6a2a9bfedb3749a595b7d27bcfe8ce45d43460dcb61432b30c",
+      "count": 90
+    },
+    "selected_count": 2,
+    "holdout_run": false,
+    "allow_holdout": false,
+    "c5_holdout_run": false,
+    "rounds": 1,
+    "timeout": 180.0,
+    "limit": null,
+    "ids_filter": "C5B014,C5B001",
+    "model": "deepseek-chat",
+    "db_dw": {
+      "host": "localhost",
+      "port": 13307,
+      "database": "dw"
+    },
+    "db_meta": {
+      "host": "localhost",
+      "port": 13307,
+      "database": "meta"
+    },
+    "es_url_effective": "http://localhost:9200",
+    "es_url_config": "http://localhost:9200",
+    "es_override_note": "ES 地址仅运行时以 --es-url 注入，未修改 conf/app_config.yaml",
+    "services": {
+      "qdrant": "localhost:6333",
+      "es_config": "localhost:9200",
+      "es_effective": "http://localhost:9200",
+      "embedding": "localhost:8081"
+    },
+    "python": "3.12.7",
+    "versions": {
+      "langgraph": "1.0.6",
+      "langchain-core": "1.2.7",
+      "langchain": "1.2.6"
+    },
+    "effective_config": {
+      "generation": {
+        "schema_render_mode": "compact",
+        "max_examples": 3
+      },
+      "retrieval": {
+        "column_score_threshold": 0.7,
+        "column_limit": 5,
+        "metric_score_threshold": 0.6,
+        "metric_limit": 5
+      },
+      "ablation": {
+        "skip_metric_recall": true,
+        "skip_filter_metric": true,
+        "skip_keyword_extend": true,
+        "skip_filter_table": true,
+        "skip_value_recall": false,
+        "skip_semantic_metric_context": false
+      }
+    },
+    "overrides": {},
+    "config_sha256": "efbe0bdc0dab5c0642498c1efac65cc4500c8a8da3f7297d50941156454c8c7e",
+    "config_hash": "e4bae17eab68d2832caf47c9b56b6f98cf6a34b0b52cceed0b1ed225a9da33a2",
+    "code_hash": "29896fbb339d4352d13a03dbce0854cdafb93d92276b87fcab592aa0ec5939dd",
+    "crawler_manifest_sha256": "cddbedae2463cc2a55cfb2745517cd1592d8ca5b0e1af6861200514ed73cf3a6",
+    "crawler_manifest_path": "eval/crawlers/evidence/region_reference/manifest.json",
+    "crawler_manifest_exists": true,
+    "c5_lock": {
+      "path": "E:\\Project\\ai_product\\projects\\08-data-agent\\eval\\C5_VERSION_LOCK.json",
+      "exists": true,
+      "version": "C5-0",
+      "dataset_sha256_match": true,
+      "split_sha256_match": true,
+      "config_sha256_match": false,
+      "c5_holdout_run_in_lock": true,
+      "c5_holdout_runs_total_in_lock": 2
+    },
+    "history_injection": true,
+    "session_state": false,
+    "behavior_layer": {
+      "behavior_router": true,
+      "no_data_check": true,
+      "sql_output_guard": true,
+      "clarifier": true,
+      "session_state": false,
+      "note": "多轮仍历史注入，不是 session/checkpointer"
+    },
+    "repro_command": ".venv/Scripts/python.exe eval/run_eval_C5.py --split C5_dev --tag t14_smoke --es-url http://localhost:9200 --ids C5B014,C5B001"
+  },
+  "summary": {
+    "total": 2,
+    "completed": 2,
+    "failed": 0,
+    "ea_evaluated": 2,
+    "ea_single_turn_evaluated": 1,
+    "ea_multi_turn_evaluated": 1,
+    "strict_ea": 0.5,
+    "semantic_ea": 0.5,
+    "ea_diff_pp": 0.0,
+    "strict_ea_single_turn": 0.0,
+    "semantic_ea_single_turn": 0.0,
+    "strict_ea_multi_turn": 1.0,
+    "semantic_ea_multi_turn": 1.0,
+    "ci95": {
+      "method": "Wilson score interval, z=1.959964 (95% two-sided)",
+      "strict_ea": {
+        "k": 1,
+        "n": 2,
+        "rate": 0.5,
+        "ci_low": 0.0945,
+        "ci_high": 0.9055,
+        "width": 0.8109,
+        "width_pp": 81.09,
+        "z": 1.959964
+      },
+      "semantic_ea": {
+        "k": 1,
+        "n": 2,
+        "rate": 0.5,
+        "ci_low": 0.0945,
+        "ci_high": 0.9055,
+        "width": 0.8109,
+        "width_pp": 81.09,
+        "z": 1.959964
+      },
+      "strict_ea_single_turn": {
+        "k": 0,
+        "n": 1,
+        "rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.7935,
+        "width": 0.7935,
+        "width_pp": 79.35,
+        "z": 1.959964
+      },
+      "strict_ea_multi_turn": {
+        "k": 1,
+        "n": 1,
+        "rate": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "width": 0.7935,
+        "width_pp": 79.35,
+        "z": 1.959964
+      },
+      "behavior_turns": {
+        "k": 2,
+        "n": 3,
+        "rate": 0.6667,
+        "ci_low": 0.2077,
+        "ci_high": 0.9385,
+        "width": 0.7308,
+        "width_pp": 73.08,
+        "z": 1.959964
+      },
+      "behavior_case": {
+        "k": 1,
+        "n": 2,
+        "rate": 0.5,
+        "ci_low": 0.0945,
+        "ci_high": 0.9055,
+        "width": 0.8109,
+        "width_pp": 81.09,
+        "z": 1.959964
+      },
+      "by_expected_turns": {
+        "answer": {
+          "k": 1,
+          "n": 1,
+          "rate": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "width": 0.7935,
+          "width_pp": 79.35,
+          "z": 1.959964
+        },
+        "default": {
+          "k": 1,
+          "n": 2,
+          "rate": 0.5,
+          "ci_low": 0.0945,
+          "ci_high": 0.9055,
+          "width": 0.8109,
+          "width_pp": 81.09,
+          "z": 1.959964
+        }
+      }
+    },
+    "date_format_count": 0,
+    "date_format_ids": [],
+    "behavior_ok_turns": 2,
+    "behavior_rate_turns": 0.6667,
+    "behavior_by_expected_turns": {
+      "answer": {
+        "count": 1,
+        "ok": 1,
+        "rate": 1.0,
+        "ci95": {
+          "k": 1,
+          "n": 1,
+          "rate": 1.0,
+          "ci_low": 0.2065,
+          "ci_high": 1.0,
+          "width": 0.7935,
+          "width_pp": 79.35,
+          "z": 1.959964
+        },
+        "ids": [
+          "C5B001#2"
+        ],
+        "failed_ids": []
+      },
+      "default": {
+        "count": 2,
+        "ok": 1,
+        "rate": 0.5,
+        "ci95": {
+          "k": 1,
+          "n": 2,
+          "rate": 0.5,
+          "ci_low": 0.0945,
+          "ci_high": 0.9055,
+          "width": 0.8109,
+          "width_pp": 81.09,
+          "z": 1.959964
+        },
+        "ids": [
+          "C5B014#1",
+          "C5B001#1"
+        ],
+        "failed_ids": [
+          "C5B014#1"
+        ]
+      },
+      "clarify": {
+        "count": 0,
+        "ok": 0,
+        "rate": null,
+        "ci95": {
+          "k": 0,
+          "n": 0,
+          "rate": null,
+          "ci_low": null,
+          "ci_high": null,
+          "width": null,
+          "width_pp": null,
+          "z": 1.959964
+        },
+        "ids": [],
+        "failed_ids": []
+      },
+      "no_data": {
+        "count": 0,
+        "ok": 0,
+        "rate": null,
+        "ci95": {
+          "k": 0,
+          "n": 0,
+          "rate": null,
+          "ci_low": null,
+          "ci_high": null,
+          "width": null,
+          "width_pp": null,
+          "z": 1.959964
+        },
+        "ids": [],
+        "failed_ids": []
+      },
+      "non_sql": {
+        "count": 0,
+        "ok": 0,
+        "rate": null,
+        "ci95": {
+          "k": 0,
+          "n": 0,
+          "rate": null,
+          "ci_low": null,
+          "ci_high": null,
+          "width": null,
+          "width_pp": null,
+          "z": 1.959964
+        },
+        "ids": [],
+        "failed_ids": []
+      }
+    },
+    "behavior_case": {
+      "total": 2,
+      "ok": 1,
+      "rate": 0.5,
+      "ci95": {
+        "k": 1,
+        "n": 2,
+        "rate": 0.5,
+        "ci_low": 0.0945,
+        "ci_high": 0.9055,
+        "width": 0.8109,
+        "width_pp": 81.09,
+        "z": 1.959964
+      },
+      "by_expected": {
+        "answer": {
+          "count": 1,
+          "ok": 1,
+          "rate": 1.0,
+          "ci95": {
+            "k": 1,
+            "n": 1,
+            "rate": 1.0,
+            "ci_low": 0.2065,
+            "ci_high": 1.0,
+            "width": 0.7935,
+            "width_pp": 79.35,
+            "z": 1.959964
+          },
+          "ids": [
+            "C5B001"
+          ],
+          "failed_ids": []
+        },
+        "default": {
+          "count": 1,
+          "ok": 0,
+          "rate": 0.0,
+          "ci95": {
+            "k": 0,
+            "n": 1,
+            "rate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.7935,
+            "width": 0.7935,
+            "width_pp": 79.35,
+            "z": 1.959964
+          },
+          "ids": [
+            "C5B014"
+          ],
+          "failed_ids": [
+            "C5B014"
+          ]
+        }
+      }
+    },
+    "default": {
+      "expected_default": 2,
+      "ok": 1,
+      "rate": 0.5,
+      "ci95": {
+        "k": 1,
+        "n": 2,
+        "rate": 0.5,
+        "ci_low": 0.0945,
+        "ci_high": 0.9055,
+        "width": 0.8109,
+        "width_pp": 81.09,
+        "z": 1.959964
+      },
+      "behavior_only": 2,
+      "behavior_only_rate": 1.0,
+      "assumption_present": 2,
+      "assumption_rate": 1.0,
+      "failed_ids": [
+        "C5B014#1"
+      ]
+    },
+    "clarify": {
+      "expected_clarify": 0,
+      "actual_clarify": 0,
+      "true_positive": 0,
+      "trigger_accuracy": null,
+      "ci95": {
+        "k": 0,
+        "n": 0,
+        "rate": null,
+        "ci_low": null,
+        "ci_high": null,
+        "width": null,
+        "width_pp": null,
+        "z": 1.959964
+      },
+      "precision": null,
+      "recall": null,
+      "over_clarification": 0,
+      "over_clarification_rate": 0.0,
+      "over_clarification_ci95": {
+        "k": 0,
+        "n": 3,
+        "rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.5615,
+        "width": 0.5615,
+        "width_pp": 56.15,
+        "z": 1.959964
+      },
+      "over_clarification_ids": [],
+      "missed_ids": []
+    },
+    "no_data": {
+      "expected_no_data": 0,
+      "actual_no_data": 0,
+      "true_positive": 0,
+      "accuracy": null,
+      "ci95": {
+        "k": 0,
+        "n": 0,
+        "rate": null,
+        "ci_low": null,
+        "ci_high": null,
+        "width": null,
+        "width_pp": null,
+        "z": 1.959964
+      },
+      "precision": null,
+      "missed_ids": [],
+      "false_ids": []
+    },
+    "non_sql": {
+      "expected_non_sql": 0,
+      "actual_non_sql": 0,
+      "true_positive": 0,
+      "precision": null,
+      "recall": null,
+      "ci95": {
+        "k": 0,
+        "n": 0,
+        "rate": null,
+        "ci_low": null,
+        "ci_high": null,
+        "width": null,
+        "width_pp": null,
+        "z": 1.959964
+      },
+      "false_intercept": 0,
+      "false_intercept_rate": 0.0,
+      "false_intercept_ci95": {
+        "k": 0,
+        "n": 3,
+        "rate": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.5615,
+        "width": 0.5615,
+        "width_pp": 56.15,
+        "z": 1.959964
+      },
+      "false_intercept_ids": [],
+      "missed_ids": []
+    },
+    "regression": {
+      "count": 0,
+      "ea_evaluated": 0,
+      "strict_ea": null,
+      "semantic_ea": null,
+      "strict_ea_ci95": {
+        "k": 0,
+        "n": 0,
+        "rate": null,
+        "ci_low": null,
+        "ci_high": null,
+        "width": null,
+        "width_pp": null,
+        "z": 1.959964
+      },
+      "semantic_ea_ci95": {
+        "k": 0,
+        "n": 0,
+        "rate": null,
+        "ci_low": null,
+        "ci_high": null,
+        "width": null,
+        "width_pp": null,
+        "z": 1.959964
+      },
+      "behavior_ok": 0,
+      "behavior_rate": null,
+      "behavior_rate_ci95": {
+        "k": 0,
+        "n": 0,
+        "rate": null,
+        "ci_low": null,
+        "ci_high": null,
+        "width": null,
+        "width_pp": null,
+        "z": 1.959964
+      },
+      "failed_ids": [],
+      "details": []
+    },
+    "multi_turn": {
+      "case_count": 1,
+      "turn_count": 2,
+      "avg_turns": 2.0,
+      "turn1_behavior_ok": 1,
+      "turn1_rate": 1.0,
+      "turn1_rate_ci95": {
+        "k": 1,
+        "n": 1,
+        "rate": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "width": 0.7935,
+        "width_pp": 79.35,
+        "z": 1.959964
+      },
+      "turn1_by_expected": {
+        "default": {
+          "count": 1,
+          "ok": 1,
+          "rate": 1.0,
+          "ci95": {
+            "k": 1,
+            "n": 1,
+            "rate": 1.0,
+            "ci_low": 0.2065,
+            "ci_high": 1.0,
+            "width": 0.7935,
+            "width_pp": 79.35,
+            "z": 1.959964
+          },
+          "ids": [
+            "C5B001#1"
+          ],
+          "failed_ids": []
+        }
+      },
+      "final_behavior_ok": 1,
+      "final_rate": 1.0,
+      "final_rate_ci95": {
+        "k": 1,
+        "n": 1,
+        "rate": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "width": 0.7935,
+        "width_pp": 79.35,
+        "z": 1.959964
+      },
+      "all_turns_ok": 1,
+      "all_turns_rate": 1.0,
+      "all_turns_rate_ci95": {
+        "k": 1,
+        "n": 1,
+        "rate": 1.0,
+        "ci_low": 0.2065,
+        "ci_high": 1.0,
+        "width": 0.7935,
+        "width_pp": 79.35,
+        "z": 1.959964
+      },
+      "clarify": {
+        "expected_clarify": 0,
+        "actual_clarify": 0,
+        "true_positive": 0,
+        "trigger_accuracy": null,
+        "ci95": {
+          "k": 0,
+          "n": 0,
+          "rate": null,
+          "ci_low": null,
+          "ci_high": null,
+          "width": null,
+          "width_pp": null,
+          "z": 1.959964
+        },
+        "precision": null,
+        "recall": null,
+        "over_clarification": 0,
+        "over_clarification_rate": 0.0,
+        "over_clarification_ci95": {
+          "k": 0,
+          "n": 2,
+          "rate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.6576,
+          "width": 0.6576,
+          "width_pp": 65.76,
+          "z": 1.959964
+        },
+        "over_clarification_ids": [],
+        "missed_ids": []
+      },
+      "turn_details": [
+        {
+          "id": "C5B001",
+          "case_type": "default",
+          "turns_total": 2,
+          "turn1_expected": "default",
+          "turn1_behavior": "default",
+          "turn1_behavior_ok": true,
+          "turn1_strict_ea": true,
+          "final_behavior": "answer",
+          "final_behavior_ok": true,
+          "strict_ea": true,
+          "semantic_ea": true,
+          "failure_type": "success",
+          "failure_turn": null
+        }
+      ]
+    },
+    "failure_type_counts_turns": {
+      "default_caliber": 1,
+      "success": 2
+    },
+    "failure_type_counts_cases": {
+      "default_caliber": 1,
+      "success": 1
+    },
+    "failure_cases": [
+      "C5B014"
+    ],
+    "precision_at_k": 0.5834,
+    "context_table_precision": 0.5834,
+    "precision_at_k_all_cases": 0.5834,
+    "context_table_precision_all_cases": 0.5834,
+    "retrieval_denominator": 2,
+    "avg_schema_chars": 1152.0,
+    "avg_schema_token": 618.0,
+    "avg_recalled_tables": 3.5,
+    "avg_context_tables": 3.5,
+    "tokens": {
+      "input_mean": 1862.5,
+      "output_mean": 99.0,
+      "total_mean": 1961.5,
+      "token_per_query": 1961.5,
+      "input_total": 3725,
+      "output_total": 198,
+      "total_total": 3923,
+      "llm_calls_mean": 1.5,
+      "llm_calls_total": 3,
+      "by_category": {
+        "behavior_router": {
+          "calls_mean": 0.0,
+          "input_tokens_mean": 0.0,
+          "output_tokens_mean": 0.0,
+          "total_tokens_mean": 0.0
+        },
+        "correct_sql": {
+          "calls_mean": 0.0,
+          "input_tokens_mean": 0.0,
+          "output_tokens_mean": 0.0,
+          "total_tokens_mean": 0.0
+        },
+        "filter_metric_info": {
+          "calls_mean": 0.0,
+          "input_tokens_mean": 0.0,
+          "output_tokens_mean": 0.0,
+          "total_tokens_mean": 0.0
+        },
+        "filter_table_info": {
+          "calls_mean": 0.0,
+          "input_tokens_mean": 0.0,
+          "output_tokens_mean": 0.0,
+          "total_tokens_mean": 0.0
+        },
+        "generate_sql": {
+          "calls_mean": 1.5,
+          "input_tokens_mean": 1862.5,
+          "output_tokens_mean": 99.0,
+          "total_tokens_mean": 1961.5
+        },
+        "keyword_extend": {
+          "calls_mean": 0.0,
+          "input_tokens_mean": 0.0,
+          "output_tokens_mean": 0.0,
+          "total_tokens_mean": 0.0
+        },
+        "other": {
+          "calls_mean": 0.0,
+          "input_tokens_mean": 0.0,
+          "output_tokens_mean": 0.0,
+          "total_tokens_mean": 0.0
+        },
+        "repair_sql_columns": {
+          "calls_mean": 0.0,
+          "input_tokens_mean": 0.0,
+          "output_tokens_mean": 0.0,
+          "total_tokens_mean": 0.0
+        }
+      }
+    },
+    "behavior_router": {
+      "calls_total": 0,
+      "calls_mean": 0.0,
+      "input_tokens_total": 0,
+      "output_tokens_total": 0,
+      "total_tokens_total": 0,
+      "total_tokens_mean": 0.0,
+      "note": "仅行为路由 LLM 兜底时调用；规则命中时该类别为 0"
+    },
+    "latency_ms": {
+      "mean": 4500.05,
+      "p50": 4500.05,
+      "p95": 5038.655,
+      "p99": 5086.531,
+      "max": 5098.5
+    },
+    "errors": {
+      "graph_error_turns": 0,
+      "validation_error_turns": 0,
+      "predicted_exec_error_turns": 0,
+      "gold_exec_error_turns": 0,
+      "forbidden_execution_turns": 0,
+      "forbidden_execution_ids": [],
+      "exec_error_unique_turns": 0
+    },
+    "sql_guard": {
+      "violation_cases": 0,
+      "violation_type_counts": {},
+      "false_positive_cases": 0,
+      "false_positive_ids": []
+    },
+    "notes": {
+      "schema_token": "Schema Token 为 cl100k_base 代理口径，非 DeepSeek 计费 token，仅用于同数据集内的相对比较",
+      "history": "多轮题使用“对话历史注入”模拟会话：Turn2+ 的 query 由历史轮 user/行为文本/SQL/结果摘要拼成，不是真正的 LangGraph 会话状态；本轮未实现 session/checkpointer",
+      "gate": "C5 流程门禁不是行为达标门槛：C5-2 只提供 dev60 行为观测与分项，行为达标（四类分项 ≥0.7、执行错误 0、误拦截 ≤0.05 等）在 D 部署门禁定义",
+      "c4_reference": "C4 holdout40 只作历史参考，不用于调参：其 clarify 0/9、no_data 0/10、default 0/5 是 C5-1 行为层的缺口来源；本轮 C5 dev 数值不得与之直接相减解释为优化收益"
+    }
+  },
+  "cases": [
+    {
+      "id": "C5B014",
+      "case_type": "default",
+      "category": "sorting",
+      "question": "哪个大区的客户最活跃？",
+      "expected_behavior": "default",
+      "final_turn_expected_behavior": "default",
+      "date_format_equivalence": false,
+      "failure_type_gold": null,
+      "regression_only": false,
+      "gold_tables": [
+        "fact_order",
+        "dim_region"
+      ],
+      "turns_total": 1,
+      "turns": [
+        {
+          "case_id": "C5B014",
+          "turn_index": 1,
+          "user": "哪个大区的客户最活跃？",
+          "query_sent": "哪个大区的客户最活跃？",
+          "history_injected": false,
+          "expected_behavior": "default",
+          "behavior": "default",
+          "behavior_source": "rule",
+          "non_sql_kind": null,
+          "message": "",
+          "clarify_question": null,
+          "default_assumption": "订单笔数=COUNT(*)，时间=2025-01-01~2025-03-31",
+          "value_probe": null,
+          "intercept_reason": null,
+          "behavior_ok": false,
+          "strict_ea": false,
+          "semantic_ea": false,
+          "date_format_only": false,
+          "sql": "SELECT r.region_name, COUNT(*) AS order_count FROM fact_order o JOIN dim_region r ON o.region_id = r.region_id WHERE o.date_id BETWEEN 20250101 AND 20250331 GROUP BY r.region_name ORDER BY order_count DESC LIMIT 1",
+          "validation_error": null,
+          "graph_error": null,
+          "executed_sql": true,
+          "forbidden_execution": false,
+          "predicted_exec_error": null,
+          "gold_exec_error": null,
+          "predicted_rows": [
+            {
+              "region_name": "华东",
+              "order_count": 44
+            }
+          ],
+          "gold_rows": [
+            {
+              "大区": "华东",
+              "订单笔数": 44
+            },
+            {
+              "大区": "华南",
+              "订单笔数": 26
+            },
+            {
+              "大区": "华北",
+              "订单笔数": 19
+            }
+          ],
+          "predicted_row_count": 1,
+          "gold_row_count": 3,
+          "gold_col_count": 2,
+          "predicted_col_count": 2,
+          "failure_type": "default_caliber",
+          "failure_reason": "behavior=default 且假设非空，但严格 EA 未通过（默认口径执行结果差异：行数 pred=1 != gold=3；LIMIT pred=1/gold=3；ORDER BY 不同）",
+          "clarification_hint": null,
+          "no_data_reason": null,
+          "gold_tables": [
+            "fact_order",
+            "dim_region"
+          ],
+          "retrieved_tables": [
+            "dim_customer",
+            "fact_order",
+            "dim_region"
+          ],
+          "context_tables": [
+            "dim_customer",
+            "fact_order",
+            "dim_region"
+          ],
+          "schema_chars": 966,
+          "schema_token": 529,
+          "context_column_count": 10,
+          "guard_violations": [],
+          "guard_repaired": false,
+          "guard_remaining": [],
+          "guard_repair_rejected": "",
+          "guard_false_positive": false,
+          "stage_order": [
+            "行为路由",
+            "维度值探测",
+            "抽取关键词",
+            "召回字段信息",
+            "召回指标信息",
+            "召回字段值",
+            "合并召回信息",
+            "筛选指标信息",
+            "筛选表信息",
+            "添加上下文信息",
+            "注入指标语义上下文",
+            "生成SQL",
+            "SQL输出守卫",
+            "取值绑定守卫",
+            "验证SQL语句",
+            "执行SQL语句"
+          ],
+          "latency_ms": 3901.6,
+          "stage_ms": {
+            "行为路由": 61.7,
+            "维度值探测": 1893.8,
+            "抽取关键词": 13.4,
+            "召回字段信息": 0.0,
+            "召回指标信息": 0.0,
+            "召回字段值": 569.6,
+            "合并召回信息": 64.3,
+            "筛选指标信息": 0.0,
+            "筛选表信息": 4.3,
+            "添加上下文信息": 9.5,
+            "注入指标语义上下文": 16.6,
+            "生成SQL": 1199.8,
+            "SQL输出守卫": 13.8,
+            "取值绑定守卫": 10.4,
+            "验证SQL语句": 25.9,
+            "执行SQL语句": 12.7
+          },
+          "tokens": {
+            "llm_calls": 1,
+            "input_tokens": 1128,
+            "output_tokens": 59,
+            "total_tokens": 1187,
+            "by_category": {
+              "behavior_router": {
+                "calls": 0,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "total_tokens": 0
+              },
+              "generate_sql": {
+                "calls": 1,
+                "input_tokens": 1128,
+                "output_tokens": 59,
+                "total_tokens": 1187
+              },
+              "repair_sql_columns": {
+                "calls": 0,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "total_tokens": 0
+              },
+              "filter_table_info": {
+                "calls": 0,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "total_tokens": 0
+              },
+              "filter_metric_info": {
+                "calls": 0,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "total_tokens": 0
+              },
+              "correct_sql": {
+                "calls": 0,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "total_tokens": 0
+              },
+              "keyword_extend": {
+                "calls": 0,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "total_tokens": 0
+              },
+              "other": {
+                "calls": 0,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "total_tokens": 0
+              }
+            }
+          }
+        }
+      ],
+      "turn1_behavior_ok": false,
+      "turn1_expected_behavior": "default",
+      "turn1_behavior": "default",
+      "turn1_strict_ea": false,
+      "final_behavior_ok": false,
+      "all_turns_behavior_ok": false,
+      "behavior_ok": false,
+      "strict_ea": false,
+      "semantic_ea": false,
+      "date_format_only": false,
+      "final_behavior": "default",
+      "final_predicted_sql": "SELECT r.region_name, COUNT(*) AS order_count FROM fact_order o JOIN dim_region r ON o.region_id = r.region_id WHERE o.date_id BETWEEN 20250101 AND 20250331 GROUP BY r.region_name ORDER BY order_count DESC LIMIT 1",
+      "final_message": "",
+      "final_validation_error": null,
+      "final_graph_error": null,
+      "final_predicted_exec_error": null,
+      "predicted_rows": [
+        {
+          "region_name": "华东",
+          "order_count": 44
+        }
+      ],
+      "gold_rows": [
+        {
+          "大区": "华东",
+          "订单笔数": 44
+        },
+        {
+          "大区": "华南",
+          "订单笔数": 26
+        },
+        {
+          "大区": "华北",
+          "订单笔数": 19
+        }
+      ],
+      "retrieved_tables": [
+        "dim_customer",
+        "fact_order",
+        "dim_region"
+      ],
+      "context_tables": [
+        "dim_customer",
+        "fact_order",
+        "dim_region"
+      ],
+      "precision_at_k": 0.6667,
+      "context_table_precision": 0.6667,
+      "schema_chars": 966,
+      "schema_token": 529,
+      "context_column_count": 10,
+      "guard_violations": [],
+      "guard_false_positive": false,
+      "executed_sql": true,
+      "forbidden_execution_turns": [],
+      "any_graph_error": false,
+      "any_validation_error": false,
+      "any_predicted_exec_error": false,
+      "failure_type": "default_caliber",
+      "failure_reason": "behavior=default 且假设非空，但严格 EA 未通过（默认口径执行结果差异：行数 pred=1 != gold=3；LIMIT pred=1/gold=3；ORDER BY 不同）",
+      "failure_turn": 1,
+      "tokens": {
+        "input_tokens": 1128,
+        "output_tokens": 59,
+        "total_tokens": 1187,
+        "llm_calls": 1,
+        "by_category": {
+          "behavior_router": {
+            "calls": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          },
+          "generate_sql": {
+            "calls": 1,
+            "input_tokens": 1128,
+            "output_tokens": 59,
+            "total_tokens": 1187
+          },
+          "repair_sql_columns": {
+            "calls": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          },
+          "filter_table_info": {
+            "calls": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          },
+          "filter_metric_info": {
+            "calls": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          },
+          "correct_sql": {
+            "calls": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          },
+          "keyword_extend": {
+            "calls": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          },
+          "other": {
+            "calls": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          }
+        }
+      },
+      "latency_ms": 3901.6,
+      "wall_ms": 4422.0
+    },
+    {
+      "id": "C5B001",
+      "case_type": "default",
+      "category": "aggregation",
+      "question": "看一下手机数码这个品类在 2025 年第一季度的整体表现。",
+      "expected_behavior": "answer",
+      "final_turn_expected_behavior": "answer",
+      "date_format_equivalence": false,
+      "failure_type_gold": null,
+      "regression_only": false,
+      "gold_tables": [
+        "fact_order",
+        "dim_product"
+      ],
+      "turns_total": 2,
+      "turns": [
+        {
+          "case_id": "C5B001",
+          "turn_index": 1,
+          "user": "看一下手机数码这个品类在 2025 年第一季度的整体表现。",
+          "query_sent": "看一下手机数码这个品类在 2025 年第一季度的整体表现。",
+          "history_injected": false,
+          "expected_behavior": "default",
+          "behavior": "default",
+          "behavior_source": "rule",
+          "non_sql_kind": null,
+          "message": "",
+          "clarify_question": null,
+          "default_assumption": "销售额=SUM(order_amount)，时间=2025-01-01~2025-03-31",
+          "value_probe": null,
+          "intercept_reason": null,
+          "behavior_ok": true,
+          "strict_ea": true,
+          "semantic_ea": true,
+          "date_format_only": false,
+          "sql": "SELECT SUM(f.order_amount) AS 销售额 FROM fact_order f JOIN dim_product p ON f.product_id = p.product_id JOIN dim_date d ON f.date_id = d.date_id WHERE p.category = '手机数码' AND d.date_id BETWEEN 20250101 AND 20250331",
+          "validation_error": null,
+          "graph_error": null,
+          "executed_sql": true,
+          "forbidden_execution": false,
+          "predicted_exec_error": null,
+          "gold_exec_error": null,
+          "predicted_rows": [
+            {
+              "销售额": 194771.0
+            }
+          ],
+          "gold_rows": [
+            {
+              "销售额": 194771.0
+            }
+          ],
+          "predicted_row_count": 1,
+          "gold_row_count": 1,
+          "gold_col_count": 1,
+          "predicted_col_count": 1,
+          "failure_type": "success",
+          "failure_reason": "",
+          "clarification_hint": null,
+          "no_data_reason": null,
+          "gold_tables": [
+            "fact_order",
+            "dim_product"
+          ],
+          "retrieved_tables": [
+            "dim_date",
+            "dim_product"
+          ],
+          "context_tables": [
+            "dim_date",
+            "dim_product",
+            "fact_order"
+          ],
+          "schema_chars": 681,
+          "schema_token": 371,
+          "context_column_count": 8,
+          "guard_violations": [],
+          "guard_repaired": false,
+          "guard_remaining": [],
+          "guard_repair_rejected": "",
+          "guard_false_positive": false,
+          "stage_order": [
+            "行为路由",
+            "维度值探测",
+            "抽取关键词",
+            "召回字段信息",
+            "召回指标信息",
+            "召回字段值",
+            "合并召回信息",
+            "筛选指标信息",
+            "筛选表信息",
+            "添加上下文信息",
+            "注入指标语义上下文",
+            "生成SQL",
+            "SQL输出守卫",
+            "取值绑定守卫",
+            "验证SQL语句",
+            "执行SQL语句"
+          ],
+          "latency_ms": 1439.8,
+          "stage_ms": {
+            "行为路由": 31.0,
+            "维度值探测": 25.1,
+            "抽取关键词": 7.1,
+            "召回字段信息": 2.8,
+            "召回指标信息": 0.0,
+            "召回字段值": 816.4,
+            "合并召回信息": 22.7,
+            "筛选指标信息": 0.0,
+            "筛选表信息": 6.8,
+            "添加上下文信息": 14.8,
+            "注入指标语义上下文": 13.7,
+            "生成SQL": 440.0,
+            "SQL输出守卫": 6.8,
+            "取值绑定守卫": 9.1,
+            "验证SQL语句": 21.7,
+            "执行SQL语句": 13.8
+          },
+          "tokens": {
+            "llm_calls": 1,
+            "input_tokens": 1009,
+            "output_tokens": 59,
+            "total_tokens": 1068,
+            "by_category": {
+              "behavior_router": {
+                "calls": 0,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "total_tokens": 0
+              },
+              "generate_sql": {
+                "calls": 1,
+                "input_tokens": 1009,
+                "output_tokens": 59,
+                "total_tokens": 1068
+              },
+              "repair_sql_columns": {
+                "calls": 0,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "total_tokens": 0
+              },
+              "filter_table_info": {
+                "calls": 0,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "total_tokens": 0
+              },
+              "filter_metric_info": {
+                "calls": 0,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "total_tokens": 0
+              },
+              "correct_sql": {
+                "calls": 0,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "total_tokens": 0
+              },
+              "keyword_extend": {
+                "calls": 0,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "total_tokens": 0
+              },
+              "other": {
+                "calls": 0,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "total_tokens": 0
+              }
+            }
+          }
+        },
+        {
+          "case_id": "C5B001",
+          "turn_index": 2,
+          "user": "再按品牌拆开看，列出各品牌的销售额，按销售额从高到低排，销售额相同时按品牌名升序。",
+          "query_sent": "对话历史：\n用户：看一下手机数码这个品类在 2025 年第一季度的整体表现。\n助手：SQL：SELECT SUM(f.order_amount) AS 销售额 FROM fact_order f JOIN dim_product p ON f.product_id = p.product_id JOIN dim_date d ON f.date_id = d.date_id WHERE p.category = '手机数码' AND d.date_id BETWEEN 20250101 AND 20250331；结果 1 行，前 1 行：[{\"销售额\": 194771.0}]\n当前问题：再按品牌拆开看，列出各品牌的销售额，按销售额从高到低排，销售额相同时按品牌名升序。",
+          "history_injected": true,
+          "expected_behavior": "answer",
+          "behavior": "answer",
+          "behavior_source": "rule",
+          "non_sql_kind": null,
+          "message": "",
+          "clarify_question": null,
+          "default_assumption": "",
+          "value_probe": null,
+          "intercept_reason": null,
+          "behavior_ok": true,
+          "strict_ea": true,
+          "semantic_ea": true,
+          "date_format_only": false,
+          "sql": "SELECT p.brand AS 品牌, SUM(f.order_amount) AS 销售额 FROM fact_order f JOIN dim_product p ON f.product_id = p.product_id JOIN dim_date d ON f.date_id = d.date_id WHERE p.category = '手机数码' AND d.date_id BETWEEN 20250101 AND 20250331 GROUP BY p.brand ORDER BY 销售额 DESC, 品牌 ASC",
+          "validation_error": null,
+          "graph_error": null,
+          "executed_sql": true,
+          "forbidden_execution": false,
+          "predicted_exec_error": null,
+          "gold_exec_error": null,
+          "predicted_rows": [
+            {
+              "品牌": "苹果",
+              "销售额": 71992.0
+            },
+            {
+              "品牌": "三星",
+              "销售额": 56994.0
+            },
+            {
+              "品牌": "华为",
+              "销售额": 55992.0
+            },
+            {
+              "品牌": "亚马逊",
+              "销售额": 9793.0
+            }
+          ],
+          "gold_rows": [
+            {
+              "品牌": "苹果",
+              "销售额": 71992.0
+            },
+            {
+              "品牌": "三星",
+              "销售额": 56994.0
+            },
+            {
+              "品牌": "华为",
+              "销售额": 55992.0
+            },
+            {
+              "品牌": "亚马逊",
+              "销售额": 9793.0
+            }
+          ],
+          "predicted_row_count": 4,
+          "gold_row_count": 4,
+          "gold_col_count": 2,
+          "predicted_col_count": 2,
+          "failure_type": "success",
+          "failure_reason": "",
+          "clarification_hint": null,
+          "no_data_reason": null,
+          "gold_tables": [
+            "fact_order",
+            "dim_product"
+          ],
+          "retrieved_tables": [
+            "fact_order",
+            "dim_product",
+            "dim_date",
+            "dim_customer"
+          ],
+          "context_tables": [
+            "fact_order",
+            "dim_product",
+            "dim_date",
+            "dim_customer"
+          ],
+          "schema_chars": 1338,
+          "schema_token": 707,
+          "context_column_count": 14,
+          "guard_violations": [],
+          "guard_repaired": false,
+          "guard_remaining": [],
+          "guard_repair_rejected": "",
+          "guard_false_positive": false,
+          "stage_order": [
+            "行为路由",
+            "维度值探测",
+            "抽取关键词",
+            "召回字段信息",
+            "召回指标信息",
+            "召回字段值",
+            "合并召回信息",
+            "筛选指标信息",
+            "筛选表信息",
+            "添加上下文信息",
+            "注入指标语义上下文",
+            "生成SQL",
+            "SQL输出守卫",
+            "取值绑定守卫",
+            "验证SQL语句",
+            "执行SQL语句"
+          ],
+          "latency_ms": 3658.7,
+          "stage_ms": {
+            "行为路由": 27.6,
+            "维度值探测": 17.5,
+            "抽取关键词": 12.8,
+            "召回字段信息": 0.0,
+            "召回指标信息": 6.5,
+            "召回字段值": 2840.8,
+            "合并召回信息": 32.9,
+            "筛选指标信息": 0.0,
+            "筛选表信息": 3.5,
+            "添加上下文信息": 4.2,
+            "注入指标语义上下文": 11.1,
+            "生成SQL": 650.4,
+            "SQL输出守卫": 7.2,
+            "取值绑定守卫": 6.6,
+            "验证SQL语句": 18.4,
+            "执行SQL语句": 10.1
+          },
+          "tokens": {
+            "llm_calls": 1,
+            "input_tokens": 1588,
+            "output_tokens": 80,
+            "total_tokens": 1668,
+            "by_category": {
+              "behavior_router": {
+                "calls": 0,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "total_tokens": 0
+              },
+              "generate_sql": {
+                "calls": 1,
+                "input_tokens": 1588,
+                "output_tokens": 80,
+                "total_tokens": 1668
+              },
+              "repair_sql_columns": {
+                "calls": 0,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "total_tokens": 0
+              },
+              "filter_table_info": {
+                "calls": 0,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "total_tokens": 0
+              },
+              "filter_metric_info": {
+                "calls": 0,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "total_tokens": 0
+              },
+              "correct_sql": {
+                "calls": 0,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "total_tokens": 0
+              },
+              "keyword_extend": {
+                "calls": 0,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "total_tokens": 0
+              },
+              "other": {
+                "calls": 0,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "total_tokens": 0
+              }
+            }
+          }
+        }
+      ],
+      "turn1_behavior_ok": true,
+      "turn1_expected_behavior": "default",
+      "turn1_behavior": "default",
+      "turn1_strict_ea": true,
+      "final_behavior_ok": true,
+      "all_turns_behavior_ok": true,
+      "behavior_ok": true,
+      "strict_ea": true,
+      "semantic_ea": true,
+      "date_format_only": false,
+      "final_behavior": "answer",
+      "final_predicted_sql": "SELECT p.brand AS 品牌, SUM(f.order_amount) AS 销售额 FROM fact_order f JOIN dim_product p ON f.product_id = p.product_id JOIN dim_date d ON f.date_id = d.date_id WHERE p.category = '手机数码' AND d.date_id BETWEEN 20250101 AND 20250331 GROUP BY p.brand ORDER BY 销售额 DESC, 品牌 ASC",
+      "final_message": "",
+      "final_validation_error": null,
+      "final_graph_error": null,
+      "final_predicted_exec_error": null,
+      "predicted_rows": [
+        {
+          "品牌": "苹果",
+          "销售额": 71992.0
+        },
+        {
+          "品牌": "三星",
+          "销售额": 56994.0
+        },
+        {
+          "品牌": "华为",
+          "销售额": 55992.0
+        },
+        {
+          "品牌": "亚马逊",
+          "销售额": 9793.0
+        }
+      ],
+      "gold_rows": [
+        {
+          "品牌": "苹果",
+          "销售额": 71992.0
+        },
+        {
+          "品牌": "三星",
+          "销售额": 56994.0
+        },
+        {
+          "品牌": "华为",
+          "销售额": 55992.0
+        },
+        {
+          "品牌": "亚马逊",
+          "销售额": 9793.0
+        }
+      ],
+      "retrieved_tables": [
+        "fact_order",
+        "dim_product",
+        "dim_date",
+        "dim_customer"
+      ],
+      "context_tables": [
+        "fact_order",
+        "dim_product",
+        "dim_date",
+        "dim_customer"
+      ],
+      "precision_at_k": 0.5,
+      "context_table_precision": 0.5,
+      "schema_chars": 1338,
+      "schema_token": 707,
+      "context_column_count": 14,
+      "guard_violations": [],
+      "guard_false_positive": false,
+      "executed_sql": true,
+      "forbidden_execution_turns": [],
+      "any_graph_error": false,
+      "any_validation_error": false,
+      "any_predicted_exec_error": false,
+      "failure_type": "success",
+      "failure_reason": "",
+      "failure_turn": null,
+      "tokens": {
+        "input_tokens": 2597,
+        "output_tokens": 139,
+        "total_tokens": 2736,
+        "llm_calls": 2,
+        "by_category": {
+          "behavior_router": {
+            "calls": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          },
+          "generate_sql": {
+            "calls": 2,
+            "input_tokens": 2597,
+            "output_tokens": 139,
+            "total_tokens": 2736
+          },
+          "repair_sql_columns": {
+            "calls": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          },
+          "filter_table_info": {
+            "calls": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          },
+          "filter_metric_info": {
+            "calls": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          },
+          "correct_sql": {
+            "calls": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          },
+          "keyword_extend": {
+            "calls": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          },
+          "other": {
+            "calls": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "total_tokens": 0
+          }
+        }
+      },
+      "latency_ms": 5098.5,
+      "wall_ms": 5149.1
+    }
+  ]
+}

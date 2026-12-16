@@ -89,6 +89,15 @@ from eval.metrics_util import (  # noqa: E402
     result_col_count,
     schema_text_of,
 )
+from eval.stats_util import (  # noqa: E402
+    WILSON_METHOD_NOTE,
+    wilson_from_flags,
+)
+from eval.version_meta import (  # noqa: E402
+    compute_code_hash,
+    compute_config_hash,
+    crawler_manifest_info,
+)
 
 # 仅评测侧注册 behavior_router 类别（不修改 app/）；用于单列其 token/调用次数。
 run_eval_module.PROMPT_SIGNATURES = (
@@ -127,13 +136,19 @@ C5_FAILURE_PRIORITY = (
     "non_sql_intercept",
     "false_intercept",
     "default_assumption_missing",
+    "default_caliber",
     "behavior_mismatch",
     "multi_turn_context",
     "output_column",
     "grouping_granularity",
     "date_format",
+    "time_range",
+    "limit_scope",
+    "row_count",
+    "ordering",
+    "value_mismatch",
+    "sql_semantics",
     "tie_breaker",
-    "other",
 )
 
 _SYNTAX_RE = re.compile(r"syntax|语法", re.I)
@@ -147,6 +162,13 @@ _TABLE_REF_RE = re.compile(r"(?i)\b(?:from|join)\s+([a-zA-Z_`][\w`\.]*)")
 _CTE_RE = re.compile(r"(?i)(?:\bwith|,)\s*([a-zA-Z_]\w*)\s+as\s+\(")
 _GUARD_FALSE_POSITIVE_RE = re.compile(
     r"(?is)(?:DATE_FORMAT|CAST|STR_TO_DATE)\s*\([^)]*\bdate_id\b")
+_LIMIT_RE = re.compile(r"(?is)\blimit\s+(\d+)\b")
+_TOP_RE = re.compile(r"(?is)\btop\s+(\d+)\b")
+_ORDER_BY_RE = re.compile(r"(?is)\border\s+by\s+(.+?)(?=\blimit\b|\boffset\b|$)")
+_DATE_TOKEN_RE = re.compile(
+    r"\b(?:19|20)\d{2}-\d{1,2}-\d{1,2}\b|\b(?:19|20)\d{6}\b|\b(?:19|20)\d{2}年(?:\d{1,2}月)?"
+)
+_YEAR_EQ_RE = re.compile(r"(?is)\byear\s*\([^)]*\)\s*=\s*(\d{4})")
 
 
 # ---------------------------------------------------------------------------
@@ -262,8 +284,73 @@ def _table_refs(sql: str) -> tuple[set[str], set[str]]:
 
 
 # ---------------------------------------------------------------------------
-# Failure Type（c_schema 枚举 + 行为失败类型）
+# Failure Type（c_schema 枚举 + 行为失败类型 + T14 细分）
 # ---------------------------------------------------------------------------
+def _normalize_date_token(token: str) -> str:
+    text = token.strip()
+    if len(text) == 8 and text.isdigit():
+        return f"{text[:4]}-{text[4:6]}-{text[6:8]}"
+    match = re.fullmatch(r"(\d{4})[-/](\d{1,2})[-/](\d{1,2})", text)
+    if match:
+        return f"{match.group(1)}-{int(match.group(2)):02d}-{int(match.group(3)):02d}"
+    match = re.fullmatch(r"(\d{4})年(?:(\d{1,2})月)?", text)
+    if match:
+        if match.group(2):
+            return f"{match.group(1)}-{int(match.group(2)):02d}"
+        return match.group(1)
+    return text
+
+
+def _time_tokens_of(sql: str | None) -> set[str]:
+    text = sql or ""
+    tokens = {_normalize_date_token(match.group(0)) for match in _DATE_TOKEN_RE.finditer(text)}
+    tokens.update(_YEAR_EQ_RE.findall(text))
+    return tokens
+
+
+def _limit_of(sql: str | None) -> int | None:
+    text = sql or ""
+    match = _LIMIT_RE.search(text) or _TOP_RE.search(text)
+    return int(match.group(1)) if match else None
+
+
+def _order_by_of(sql: str | None) -> str:
+    match = _ORDER_BY_RE.search(sql or "")
+    if not match:
+        return ""
+    return re.sub(r"\s+", " ", match.group(1)).strip().lower()
+
+
+def _diff_hints(
+        *,
+        predicted_sql: str | None,
+        gold_sql: str | None,
+        gold_row_count: int | None,
+        predicted_row_count: int | None,
+        gold_col_count: int | None,
+        predicted_col_count: int | None,
+) -> list[str]:
+    hints: list[str] = []
+    if (gold_row_count is not None and predicted_row_count is not None
+            and gold_row_count != predicted_row_count):
+        hints.append(f"行数 pred={predicted_row_count} != gold={gold_row_count}")
+    if (gold_col_count is not None and predicted_col_count is not None
+            and gold_col_count != predicted_col_count):
+        hints.append(f"列数 pred={predicted_col_count} != gold={gold_col_count}")
+    pred_limit, gold_limit = _limit_of(predicted_sql), _limit_of(gold_sql)
+    if pred_limit != gold_limit:
+        hints.append(f"LIMIT pred={pred_limit}/gold={gold_limit}")
+    pred_time, gold_time = _time_tokens_of(predicted_sql), _time_tokens_of(gold_sql)
+    if pred_time != gold_time:
+        hints.append(f"时间条件 pred={sorted(pred_time) or '-'}/gold={sorted(gold_time) or '-'}")
+    pred_order, gold_order = _order_by_of(predicted_sql), _order_by_of(gold_sql)
+    if pred_order != gold_order and (pred_order or gold_order):
+        hints.append("ORDER BY 不同")
+    if not hints:
+        hints.append("结果值不一致")
+    return hints
+
+
 def classify_turn_failure_c5(
         *,
         expected_behavior: str,
@@ -285,6 +372,9 @@ def classify_turn_failure_c5(
         turn_index: int,
         message: str,
         default_assumption: str,
+        gold_sql: str | None = None,
+        gold_row_count: int | None = None,
+        predicted_row_count: int | None = None,
 ) -> tuple[str, str]:
     candidates: dict[str, str] = {}
 
@@ -337,7 +427,17 @@ def classify_turn_failure_c5(
             elif not (default_assumption or "").strip():
                 add("default_assumption_missing", "behavior=default 但 default_assumption 为空")
             else:
-                add("other", "behavior=default 且假设非空，但严格 EA 未通过（默认口径执行结果差异）")
+                hints = _diff_hints(
+                    predicted_sql=predicted_sql,
+                    gold_sql=gold_sql,
+                    gold_row_count=gold_row_count,
+                    predicted_row_count=predicted_row_count,
+                    gold_col_count=gold_col_count,
+                    predicted_col_count=predicted_col_count,
+                )
+                add("default_caliber",
+                    "behavior=default 且假设非空，但严格 EA 未通过（默认口径执行结果差异："
+                    f"{'；'.join(hints)}）")
         elif expected_behavior in ("answer", "regression") and actual_behavior not in ("answer",):
             add("behavior_mismatch", f"期望 answer，实际 behavior={actual_behavior}")
 
@@ -354,7 +454,28 @@ def classify_turn_failure_c5(
         unknown = _unknown_refs(predicted_sql, context_tables)
         if unknown:
             add("schema_linking", f"SQL 引用未进入上下文的表：{', '.join(unknown)}")
-        add("other", "结果不一致且未命中以上规则")
+        pred_time, gold_time = _time_tokens_of(predicted_sql), _time_tokens_of(gold_sql)
+        if pred_time != gold_time:
+            add("time_range",
+                f"时间条件不一致：pred={sorted(pred_time) or '-'}, gold={sorted(gold_time) or '-'}")
+        pred_limit, gold_limit = _limit_of(predicted_sql), _limit_of(gold_sql)
+        if pred_limit != gold_limit:
+            add("limit_scope", f"LIMIT 不一致：pred={pred_limit}, gold={gold_limit}")
+        if (gold_row_count is not None and predicted_row_count is not None
+                and gold_row_count != predicted_row_count):
+            add("row_count", f"结果行数不一致：pred={predicted_row_count}, gold={gold_row_count}")
+        pred_order, gold_order = _order_by_of(predicted_sql), _order_by_of(gold_sql)
+        if (pred_order != gold_order and (pred_order or gold_order)
+                and (gold_row_count is None or predicted_row_count is None
+                     or gold_row_count == predicted_row_count)):
+            add("ordering",
+                f"ORDER BY 不一致：pred={pred_order or '-'}, gold={gold_order or '-'}")
+        if (gold_row_count is not None and predicted_row_count is not None
+                and gold_row_count == predicted_row_count
+                and gold_col_count is not None and predicted_col_count is not None
+                and gold_col_count == predicted_col_count):
+            add("value_mismatch", "行数/列数一致但结果值不一致")
+        add("sql_semantics", "结果不一致且未命中更细规则（SQL 语义/口径差异）")
 
     for failure_type in C5_FAILURE_PRIORITY:
         if failure_type in candidates:
@@ -510,6 +631,9 @@ async def _run_turn(case: dict[str, Any], turn: dict[str, Any], turn_index: int,
         turn_index=turn_index,
         message=message,
         default_assumption=default_assumption,
+        gold_sql=turn.get("gold_sql"),
+        gold_row_count=len(gold_rows) if gold_rows is not None else None,
+        predicted_row_count=len(predicted_rows) if predicted_rows is not None else None,
     )
 
     forbidden_execution = expected_behavior in ("clarify", "no_data", "non_sql") and executed_sql
@@ -725,10 +849,12 @@ def _ea_units(cases: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 def _behavior_stats(turns: list[dict[str, Any]], expected: str) -> dict[str, Any]:
     group = [turn for turn in turns if turn["expected_behavior"] == expected]
+    flags = [bool(turn.get("behavior_ok")) for turn in group]
     return {
         "count": len(group),
-        "ok": sum(1 for turn in group if turn.get("behavior_ok")),
-        "rate": _mean_bool([bool(turn.get("behavior_ok")) for turn in group]),
+        "ok": sum(1 for flag in flags if flag),
+        "rate": _mean_bool(flags),
+        "ci95": wilson_from_flags(flags),
         "ids": [f"{turn.get('case_id', '-')}#{turn['turn_index']}" for turn in group],
         "failed_ids": [f"{turn.get('case_id', '-')}#{turn['turn_index']}"
                        for turn in group if not turn.get("behavior_ok")],
@@ -746,10 +872,13 @@ def _clarify_stats(turns: list[dict[str, Any]]) -> dict[str, Any]:
         "actual_clarify": len(actual),
         "true_positive": len(true_positive),
         "trigger_accuracy": _ratio(len(true_positive), len(expected)),
+        "ci95": wilson_from_flags([turn["behavior"] == "clarify" for turn in expected]),
         "precision": _ratio(len(true_positive), len(actual)),
         "recall": _ratio(len(true_positive), len(expected)),
         "over_clarification": len(over),
         "over_clarification_rate": _ratio(len(over), len(answerish)),
+        "over_clarification_ci95": wilson_from_flags(
+            [turn["behavior"] == "clarify" for turn in answerish]),
         "over_clarification_ids": [f"{turn.get('case_id', '-')}#{turn['turn_index']}" for turn in over],
         "missed_ids": [f"{turn.get('case_id', '-')}#{turn['turn_index']}"
                        for turn in expected if turn["behavior"] != "clarify"],
@@ -765,6 +894,7 @@ def _no_data_stats(turns: list[dict[str, Any]]) -> dict[str, Any]:
         "actual_no_data": len(actual),
         "true_positive": len(true_positive),
         "accuracy": _ratio(len(true_positive), len(expected)),
+        "ci95": wilson_from_flags([turn["behavior"] == "no_data" for turn in expected]),
         "precision": _ratio(len(true_positive), len(actual)),
         "missed_ids": [f"{turn.get('case_id', '-')}#{turn['turn_index']}"
                        for turn in expected if turn["behavior"] != "no_data"],
@@ -785,8 +915,11 @@ def _non_sql_stats(turns: list[dict[str, Any]]) -> dict[str, Any]:
         "true_positive": len(true_positive),
         "precision": _ratio(len(true_positive), len(actual)),
         "recall": _ratio(len(true_positive), len(expected)),
+        "ci95": wilson_from_flags([turn["behavior"] == "non_sql" for turn in expected]),
         "false_intercept": len(false_intercept),
         "false_intercept_rate": _ratio(len(false_intercept), len(answerish)),
+        "false_intercept_ci95": wilson_from_flags(
+            [turn["behavior"] == "non_sql" for turn in answerish]),
         "false_intercept_ids": [f"{turn.get('case_id', '-')}#{turn['turn_index']}"
                                 for turn in false_intercept],
         "missed_ids": [f"{turn.get('case_id', '-')}#{turn['turn_index']}"
@@ -803,6 +936,7 @@ def _default_stats(turns: list[dict[str, Any]]) -> dict[str, Any]:
         "expected_default": len(expected),
         "ok": len(ok),
         "rate": _ratio(len(ok), len(expected)),
+        "ci95": wilson_from_flags([bool(turn.get("behavior_ok")) for turn in expected]),
         "behavior_only": len(behavior_only),
         "behavior_only_rate": _ratio(len(behavior_only), len(expected)),
         "assumption_present": len(assumption),
@@ -819,10 +953,12 @@ def _case_level_behavior(cases: list[dict[str, Any]]) -> dict[str, Any]:
         if not group:
             continue
         ok = sum(1 for case in group if case.get("behavior_ok"))
+        flags = [bool(case.get("behavior_ok")) for case in group]
         by_expected[behavior] = {
             "count": len(group),
             "ok": ok,
             "rate": _ratio(ok, len(group)),
+            "ci95": wilson_from_flags(flags),
             "ids": [case["id"] for case in group],
             "failed_ids": [case["id"] for case in group if not case.get("behavior_ok")],
         }
@@ -830,6 +966,7 @@ def _case_level_behavior(cases: list[dict[str, Any]]) -> dict[str, Any]:
         "total": len(cases),
         "ok": sum(1 for case in cases if case.get("behavior_ok")),
         "rate": _mean_bool([bool(case.get("behavior_ok")) for case in cases]),
+        "ci95": wilson_from_flags([bool(case.get("behavior_ok")) for case in cases]),
         "by_expected": by_expected,
     }
 
@@ -842,8 +979,11 @@ def _regression_stats(cases: list[dict[str, Any]]) -> dict[str, Any]:
         "ea_evaluated": len(ea),
         "strict_ea": _mean([1.0 if case.get("strict_ea") else 0.0 for case in ea]),
         "semantic_ea": _mean([1.0 if case.get("semantic_ea") else 0.0 for case in ea]),
+        "strict_ea_ci95": wilson_from_flags([bool(case.get("strict_ea")) for case in ea]),
+        "semantic_ea_ci95": wilson_from_flags([bool(case.get("semantic_ea")) for case in ea]),
         "behavior_ok": sum(1 for case in group if case.get("behavior_ok")),
         "behavior_rate": _mean_bool([bool(case.get("behavior_ok")) for case in group]),
+        "behavior_rate_ci95": wilson_from_flags([bool(case.get("behavior_ok")) for case in group]),
         "failed_ids": [case["id"] for case in group if case.get("failure_type") != "success"],
         "details": [
             {
@@ -903,6 +1043,7 @@ def build_summary(cases: list[dict[str, Any]]) -> dict[str, Any]:
         "avg_turns": _mean([float(case.get("turns_total") or 0) for case in multi_cases]),
         "turn1_behavior_ok": sum(1 for turn in turn1_records if turn.get("behavior_ok")),
         "turn1_rate": _mean_bool([bool(turn.get("behavior_ok")) for turn in turn1_records]),
+        "turn1_rate_ci95": wilson_from_flags([bool(turn.get("behavior_ok")) for turn in turn1_records]),
         "turn1_by_expected": {
             behavior: _behavior_stats(turn1_records, behavior)
             for behavior in BEHAVIOR_ENUM
@@ -910,8 +1051,12 @@ def build_summary(cases: list[dict[str, Any]]) -> dict[str, Any]:
         },
         "final_behavior_ok": sum(1 for case in multi_cases if case.get("final_behavior_ok")),
         "final_rate": _mean_bool([bool(case.get("final_behavior_ok")) for case in multi_cases]),
+        "final_rate_ci95": wilson_from_flags(
+            [bool(case.get("final_behavior_ok")) for case in multi_cases]),
         "all_turns_ok": sum(1 for case in multi_cases if case.get("all_turns_behavior_ok")),
         "all_turns_rate": _mean_bool([bool(case.get("all_turns_behavior_ok")) for case in multi_cases]),
+        "all_turns_rate_ci95": wilson_from_flags(
+            [bool(case.get("all_turns_behavior_ok")) for case in multi_cases]),
         "clarify": multi_clarify,
         "turn_details": [
             {
@@ -1003,6 +1148,20 @@ def build_summary(cases: list[dict[str, Any]]) -> dict[str, Any]:
         "semantic_ea_single_turn": _mean([1.0 if turn.get("semantic_ea") else 0.0 for turn in single_units]),
         "strict_ea_multi_turn": _mean([1.0 if turn.get("strict_ea") else 0.0 for turn in multi_units]),
         "semantic_ea_multi_turn": _mean([1.0 if turn.get("semantic_ea") else 0.0 for turn in multi_units]),
+        "ci95": {
+            "method": WILSON_METHOD_NOTE,
+            "strict_ea": wilson_from_flags([turn.get("strict_ea") for turn in units]),
+            "semantic_ea": wilson_from_flags([turn.get("semantic_ea") for turn in units]),
+            "strict_ea_single_turn": wilson_from_flags([turn.get("strict_ea") for turn in single_units]),
+            "strict_ea_multi_turn": wilson_from_flags([turn.get("strict_ea") for turn in multi_units]),
+            "behavior_turns": wilson_from_flags([turn.get("behavior_ok") for turn in all_turns]),
+            "behavior_case": wilson_from_flags([case.get("behavior_ok") for case in cases]),
+            "by_expected_turns": {
+                behavior: turn_behavior[behavior]["ci95"]
+                for behavior in BEHAVIOR_ENUM
+                if turn_behavior[behavior].get("count")
+            },
+        },
         "date_format_count": sum(1 for turn in all_turns if turn.get("date_format_only")),
         "date_format_ids": [f"{turn.get('case_id', '-')}#{turn['turn_index']}"
                             for turn in all_turns if turn.get("date_format_only")],
@@ -1084,26 +1243,36 @@ def _fmt_counts(counts: dict[str, int]) -> str:
     return "；".join(f"{name}={count}" for name, count in sorted(counts.items()))
 
 
+def _fmt_ci(ci: dict[str, Any] | None) -> str:
+    """把 Wilson 区间格式化为 `[low, high]`（n=0 或缺失返回 '-'）。"""
+    if not ci or not ci.get("n") or ci.get("ci_low") is None or ci.get("ci_high") is None:
+        return "-"
+    return f"[{ci['ci_low']:.4f}, {ci['ci_high']:.4f}]"
+
+
 def _behavior_rows(summary: dict[str, Any]) -> list[str]:
-    lines = ["| expected_behavior | 轮次 | 符合数 | 符合率 | 失败轮次 |", "| --- | --- | --- | --- | --- |"]
+    lines = ["| expected_behavior | 轮次 n | 符合数 | 符合率 | 95% CI | 失败轮次 |",
+             "| --- | --- | --- | --- | --- | --- |"]
     for behavior in BEHAVIOR_ENUM:
         stats = (summary.get("behavior_by_expected_turns") or {}).get(behavior)
         if not stats or not stats.get("count"):
             continue
         lines.append(f"| {behavior} | {stats['count']} | {stats['ok']} | {_fmt(stats['rate'])} | "
+                     f"{_fmt_ci(stats.get('ci95'))} | "
                      f"{', '.join(stats.get('failed_ids') or []) or '-'} |")
     return lines
 
 
 def _case_behavior_rows(summary: dict[str, Any]) -> list[str]:
     stats = (summary.get("behavior_case") or {}).get("by_expected") or {}
-    lines = ["| case expected_behavior | 题数 | Final 符合数 | 符合率 | 失败题号 |",
-             "| --- | --- | --- | --- | --- |"]
+    lines = ["| case expected_behavior | 题数 n | Final 符合数 | 符合率 | 95% CI | 失败题号 |",
+             "| --- | --- | --- | --- | --- | --- |"]
     for behavior in BEHAVIOR_ENUM:
         item = stats.get(behavior)
         if not item:
             continue
         lines.append(f"| {behavior} | {item['count']} | {item['ok']} | {_fmt(item['rate'])} | "
+                     f"{_fmt_ci(item.get('ci95'))} | "
                      f"{', '.join(item.get('failed_ids') or []) or '-'} |")
     return lines
 
@@ -1116,29 +1285,31 @@ def _behavior_detail_rows(summary: dict[str, Any]) -> list[str]:
     lines = ["| 分项 | 指标 | 值 |", "| --- | --- | --- |"]
     lines.append(f"| default | 符合率（behavior=default + 假设非空 + 严格 EA） | "
                  f"{default.get('ok', 0)}/{default.get('expected_default', 0)} = "
-                 f"{_fmt(default.get('rate'))} |")
+                 f"{_fmt(default.get('rate'))} {_fmt_ci(default.get('ci95'))} |")
     lines.append(f"| default | 仅 behavior=default 比例 | {default.get('behavior_only', 0)}/"
                  f"{default.get('expected_default', 0)} = {_fmt(default.get('behavior_only_rate'))} |")
     lines.append(f"| default | default_assumption 非空比例 | {default.get('assumption_present', 0)}/"
                  f"{default.get('expected_default', 0)} = {_fmt(default.get('assumption_rate'))} |")
     lines.append(f"| clarify | 触发准确率（expected clarify → actual clarify） | "
                  f"{clarify.get('true_positive', 0)}/{clarify.get('expected_clarify', 0)} = "
-                 f"{_fmt(clarify.get('trigger_accuracy'))} |")
+                 f"{_fmt(clarify.get('trigger_accuracy'))} {_fmt_ci(clarify.get('ci95'))} |")
     lines.append(f"| clarify | precision / recall（轮次） | {_fmt(clarify.get('precision'))} / "
                  f"{_fmt(clarify.get('recall'))} |")
     lines.append(f"| clarify | over-clarification（answer/default/regression → clarify） | "
                  f"{clarify.get('over_clarification', 0)} "
-                 f"({_fmt(clarify.get('over_clarification_rate'))})；"
+                 f"({_fmt(clarify.get('over_clarification_rate'))}) "
+                 f"{_fmt_ci(clarify.get('over_clarification_ci95'))}；"
                  f"{', '.join(clarify.get('over_clarification_ids') or []) or '-'} |")
     lines.append(f"| no_data | 准确率（expected no_data → actual no_data） | "
                  f"{no_data.get('true_positive', 0)}/{no_data.get('expected_no_data', 0)} = "
-                 f"{_fmt(no_data.get('accuracy'))} |")
+                 f"{_fmt(no_data.get('accuracy'))} {_fmt_ci(no_data.get('ci95'))} |")
     lines.append(f"| no_data | precision（实际 no_data 中期望 no_data） | "
                  f"{_fmt(no_data.get('precision'))}；误报 {', '.join(no_data.get('false_ids') or []) or '-'} |")
     lines.append(f"| non_sql | precision / recall | {_fmt(non_sql.get('precision'))} / "
-                 f"{_fmt(non_sql.get('recall'))} |")
+                 f"{_fmt(non_sql.get('recall'))} {_fmt_ci(non_sql.get('ci95'))} |")
     lines.append(f"| non_sql | false intercept（正常查询被拦） | {non_sql.get('false_intercept', 0)} "
-                 f"({_fmt(non_sql.get('false_intercept_rate'))})；"
+                 f"({_fmt(non_sql.get('false_intercept_rate'))}) "
+                 f"{_fmt_ci(non_sql.get('false_intercept_ci95'))}；"
                  f"{', '.join(non_sql.get('false_intercept_ids') or []) or '-'} |")
     return lines
 
@@ -1147,10 +1318,12 @@ def _regression_rows(summary: dict[str, Any]) -> list[str]:
     regression = summary.get("regression") or {}
     lines = ["| 指标 | 值 |", "| --- | --- |"]
     lines.append(f"| 回归题数 | {regression.get('count', 0)} |")
-    lines.append(f"| 严格 EA / 语义 EA（参与 {regression.get('ea_evaluated', 0)}） | "
-                 f"{_fmt(regression.get('strict_ea'))} / {_fmt(regression.get('semantic_ea'))} |")
+    lines.append(f"| 严格 EA / 语义 EA（参与 n={regression.get('ea_evaluated', 0)}） | "
+                 f"{_fmt(regression.get('strict_ea'))} {_fmt_ci(regression.get('strict_ea_ci95'))} / "
+                 f"{_fmt(regression.get('semantic_ea'))} {_fmt_ci(regression.get('semantic_ea_ci95'))} |")
     lines.append(f"| 行为符合（answer + 严格 EA） | {regression.get('behavior_ok', 0)}/"
-                 f"{regression.get('count', 0)} = {_fmt(regression.get('behavior_rate'))} |")
+                 f"{regression.get('count', 0)} = {_fmt(regression.get('behavior_rate'))} "
+                 f"{_fmt_ci(regression.get('behavior_rate_ci95'))} |")
     lines.append(f"| 失败题号 | {', '.join(regression.get('failed_ids') or []) or '-'} |")
     return lines
 
@@ -1162,14 +1335,16 @@ def _multi_turn_rows(summary: dict[str, Any]) -> list[str]:
     lines.append(f"| 多轮题数 / 轮次 | {multi.get('case_count', 0)} / {multi.get('turn_count', 0)} |")
     lines.append(f"| 平均轮数 | {_fmt(multi.get('avg_turns'), 2)} |")
     lines.append(f"| Turn1 符合率 | {multi.get('turn1_behavior_ok', 0)}/"
-                 f"{multi.get('case_count', 0)} = {_fmt(multi.get('turn1_rate'))} |")
+                 f"{multi.get('case_count', 0)} = {_fmt(multi.get('turn1_rate'))} "
+                 f"{_fmt_ci(multi.get('turn1_rate_ci95'))} |")
     for behavior, stats in (multi.get("turn1_by_expected") or {}).items():
         lines.append(f"| Turn1 期望 {behavior} | {stats['ok']}/{stats['count']} = "
-                     f"{_fmt(stats['rate'])} |")
+                     f"{_fmt(stats['rate'])} {_fmt_ci(stats.get('ci95'))} |")
     lines.append(f"| Final 符合率 | {multi.get('final_behavior_ok', 0)}/"
-                 f"{multi.get('case_count', 0)} = {_fmt(multi.get('final_rate'))} |")
+                 f"{multi.get('case_count', 0)} = {_fmt(multi.get('final_rate'))} "
+                 f"{_fmt_ci(multi.get('final_rate_ci95'))} |")
     lines.append(f"| 全轮均符合 | {multi.get('all_turns_ok', 0)}/{multi.get('case_count', 0)} = "
-                 f"{_fmt(multi.get('all_turns_rate'))} |")
+                 f"{_fmt(multi.get('all_turns_rate'))} {_fmt_ci(multi.get('all_turns_rate_ci95'))} |")
     lines.append(f"| 多轮 clarify 触发准确率 | {clarify.get('true_positive', 0)}/"
                  f"{clarify.get('expected_clarify', 0)} = {_fmt(clarify.get('trigger_accuracy'))} |")
     lines.append(f"| 多轮 over-clarification | {clarify.get('over_clarification', 0)} "
@@ -1317,8 +1492,17 @@ def _method_lines(meta: dict[str, Any]) -> list[str]:
         "**这是历史注入，不是真正的会话状态**。",
         "",
         "**Failure Type**：复用 `c_schema` 枚举并新增行为失败类型 "
-        "`non_sql_intercept` / `false_intercept` / `default_assumption_missing` / `behavior_mismatch`，"
-        "按 `C5_FAILURE_PRIORITY` 命中即停。",
+        "`non_sql_intercept` / `false_intercept` / `default_assumption_missing` / `behavior_mismatch`；"
+        "T14 起去除 `other` 兜底，结果不一致细分 `default_caliber`（默认口径）/ `time_range`（时间条件）/ "
+        "`limit_scope`（LIMIT 截断）/ `row_count`（行数）/ `ordering`（ORDER BY）/ `value_mismatch`（值）/ "
+        "`sql_semantics`（SQL 语义兜底），按 `C5_FAILURE_PRIORITY` 命中即停。",
+        "",
+        "**置信区间**：二项比例使用 Wilson score 95% CI（z=1.959964）；"
+        "摘要与各分项以 n/k/rate/CI 展示，并写入 JSON 的 `summary.ci95` 与分项 `ci95` 字段。",
+        "",
+        "**版本元数据**：meta 记录 `code_hash`（app/、main.py、prompts/ 与评测口径源码的确定性哈希）、"
+        "`config_hash`（`conf/app_config.yaml` sha256 + 本次 effective_config 规范 JSON 哈希）与 "
+        "`crawler_manifest_sha256`（`eval/crawlers/evidence/region_reference/manifest.json` sha256）。",
         "",
         "**违规执行**：expected 为 clarify/no_data/non_sql 但阶段中出现“执行SQL语句”的轮次，单独计数。",
         "",
@@ -1336,31 +1520,42 @@ def render_markdown(meta: dict[str, Any], summary: dict[str, Any], cases: list[d
     lines.append(f"- 模型：{meta['model']}；DW：{meta['db_dw']['host']}:{meta['db_dw']['port']}/"
                  f"{meta['db_dw']['database']}；ES（有效）：{meta.get('es_url_effective')}")
     lines.append(f"- Python {meta['python']}；langgraph {meta['versions'].get('langgraph', '-')}")
+    lines.append(f"- 版本元数据：code_hash `{meta.get('code_hash', '-')}`；config_hash "
+                 f"`{meta.get('config_hash', '-')}`；crawler_manifest_sha256 "
+                 f"`{meta.get('crawler_manifest_sha256', '-')}`")
     lines.append(f"- 复现：`{meta['repro_command']}`")
     lines.append("")
     lines.append("> **C5 流程门禁不是行为达标门槛**：本报告只提供 dev60 观测与分项，"
                  "行为达标（四类分项 ≥0.7、执行错误 0、误拦截 ≤0.05 等）在 D 部署门禁定义。")
     lines.append("")
 
+    ci95 = summary.get("ci95") or {}
     lines.append("## 1. 结论摘要")
     lines.append("")
     lines.append("| 指标 | 值 |")
     lines.append("| --- | --- |")
     lines.append(f"| 题数 / 完成 / 失败 | {summary['total']} / {summary['completed']} / {summary['failed']} |")
-    lines.append(f"| 严格 EA（参与 {summary['ea_evaluated']} 轮） | {_fmt(summary.get('strict_ea'))} |")
-    lines.append(f"| 语义 EA（同分母） | {_fmt(summary.get('semantic_ea'))} |")
+    lines.append(f"| 严格 EA（参与 n={summary['ea_evaluated']} 轮） | "
+                 f"{_fmt(summary.get('strict_ea'))} {_fmt_ci(ci95.get('strict_ea'))} |")
+    lines.append(f"| 语义 EA（同分母 n={summary['ea_evaluated']}） | "
+                 f"{_fmt(summary.get('semantic_ea'))} {_fmt_ci(ci95.get('semantic_ea'))} |")
     lines.append(f"| 差值（语义 - 严格） | {_fmt(summary.get('ea_diff_pp'), 2)} pp |")
-    lines.append(f"| 严格/语义 EA（单轮，参与 {summary['ea_single_turn_evaluated']}） | "
-                 f"{_fmt(summary.get('strict_ea_single_turn'))} / "
+    lines.append(f"| 严格/语义 EA（单轮，参与 n={summary['ea_single_turn_evaluated']}） | "
+                 f"{_fmt(summary.get('strict_ea_single_turn'))} "
+                 f"{_fmt_ci(ci95.get('strict_ea_single_turn'))} / "
                  f"{_fmt(summary.get('semantic_ea_single_turn'))} |")
-    lines.append(f"| 严格/语义 EA（多轮 answer 轮，参与 {summary['ea_multi_turn_evaluated']}） | "
-                 f"{_fmt(summary.get('strict_ea_multi_turn'))} / "
+    lines.append(f"| 严格/语义 EA（多轮 answer 轮，参与 n={summary['ea_multi_turn_evaluated']}） | "
+                 f"{_fmt(summary.get('strict_ea_multi_turn'))} "
+                 f"{_fmt_ci(ci95.get('strict_ea_multi_turn'))} / "
                  f"{_fmt(summary.get('semantic_ea_multi_turn'))} |")
-    lines.append(f"| 行为符合率（逐轮） | {summary.get('behavior_ok_turns', 0)}/"
+    lines.append(f"| 行为符合率（逐轮，n={sum(1 for case in cases for _ in case.get('turns') or [])}） | "
+                 f"{summary.get('behavior_ok_turns', 0)}/"
                  f"{sum(1 for case in cases for _ in case.get('turns') or [])} = "
-                 f"{_fmt(summary.get('behavior_rate_turns'))} |")
-    lines.append(f"| 行为符合率（Final/题） | {summary['behavior_case']['ok']}/{summary['total']} = "
-                 f"{_fmt(summary['behavior_case']['rate'])} |")
+                 f"{_fmt(summary.get('behavior_rate_turns'))} {_fmt_ci(ci95.get('behavior_turns'))} |")
+    lines.append(f"| 行为符合率（Final/题，n={summary['total']}） | "
+                 f"{summary['behavior_case']['ok']}/{summary['total']} = "
+                 f"{_fmt(summary['behavior_case']['rate'])} "
+                 f"{_fmt_ci(summary['behavior_case'].get('ci95'))} |")
     lines.append(f"| 执行错误轮次（graph 或 exec，去重） | "
                  f"{summary['errors'].get('exec_error_unique_turns', 0)} |")
     lines.append(f"| 违规执行 | {summary['errors'].get('forbidden_execution_turns', 0)} |")
@@ -1554,11 +1749,15 @@ def _print_summary(summary: dict[str, Any], json_path: Path, md_path: Path,
     tokens = summary.get("tokens") or {}
     router = summary.get("behavior_router") or {}
     print("=" * 72)
+    ci95 = summary.get("ci95") or {}
     print(f"C5 评测完成：{summary['total']} 题（完成 {summary['completed']} / 失败 {summary['failed']}）")
-    print(f"严格 EA {_fmt(summary.get('strict_ea'))}  语义 EA {_fmt(summary.get('semantic_ea'))}  "
+    print(f"严格 EA {_fmt(summary.get('strict_ea'))} {_fmt_ci(ci95.get('strict_ea'))}  "
+          f"语义 EA {_fmt(summary.get('semantic_ea'))} {_fmt_ci(ci95.get('semantic_ea'))}  "
           f"差值 {_fmt(summary.get('ea_diff_pp'), 2)}pp  date_format {summary.get('date_format_count')}")
-    print(f"行为符合率（逐轮）{_fmt(summary.get('behavior_rate_turns'))}  "
-          f"（Final/题）{_fmt(summary['behavior_case']['rate'])}")
+    print(f"行为符合率（逐轮）{_fmt(summary.get('behavior_rate_turns'))} "
+          f"{_fmt_ci(ci95.get('behavior_turns'))}  "
+          f"（Final/题）{_fmt(summary['behavior_case']['rate'])} "
+          f"{_fmt_ci(summary['behavior_case'].get('ci95'))}")
     for behavior in ("default", "clarify", "no_data", "non_sql"):
         stats = summary.get(behavior) or {}
         if behavior == "default":
@@ -1716,6 +1915,9 @@ async def run(args: argparse.Namespace) -> int:
     config_path = PROJECT_ROOT / "conf" / "app_config.yaml"
     config_sha256 = _sha256(config_path) if config_path.exists() else None
     effective_config = _effective_config()
+    code_hash = compute_code_hash(PROJECT_ROOT)
+    config_hash = compute_config_hash(config_sha256, effective_config)
+    crawler_manifest = crawler_manifest_info(PROJECT_ROOT)
     c5_lock = _c5_lock_check(config_sha256 or "", dataset_sha256, split_sha256)
 
     stamp = finished_at.strftime("%Y%m%d_%H%M%S")
@@ -1786,6 +1988,11 @@ async def run(args: argparse.Namespace) -> int:
         "effective_config": effective_config,
         "overrides": {},
         "config_sha256": config_sha256,
+        "config_hash": config_hash,
+        "code_hash": code_hash,
+        "crawler_manifest_sha256": crawler_manifest["sha256"],
+        "crawler_manifest_path": crawler_manifest["path"],
+        "crawler_manifest_exists": crawler_manifest["exists"],
         "c5_lock": c5_lock,
         "history_injection": True,
         "session_state": False,
