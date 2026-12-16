@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -5,20 +6,46 @@ from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from app.api.routers.auth_router import auth_router
 from app.api.routers.chat_router import chat_router
 from app.core.lifespan import lifespan
 from app.core.middleware import RequestIDMiddleware
+from app.core.security_middleware import add_security_middleware
 
 STATIC_DIR = Path(__file__).resolve().parent / "app" / "static"
 SWAGGER_DIR = STATIC_DIR / "swagger_ui"
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None)
 
+app.include_router(auth_router)
 app.include_router(chat_router)
 
 app.add_middleware(RequestIDMiddleware)
 
+# B10：APP_ENV=prod 默认启用安全中间件（缺 JWT_SECRET 启动 fail-closed；显式 SECURITY_ENABLED=0 才关闭）
+# dev/test 环境默认关闭，显式 SECURITY_ENABLED=1 才启用 JWT + 限流
+_SECURITY_ON = add_security_middleware(app, app_env=os.getenv("APP_ENV", "prod"))
+
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+
+@app.get("/healthz", include_in_schema=False)
+async def healthz():
+    """存活探针（F-158）：只证明进程在、事件循环可响应，不做依赖探测。"""
+    return {"status": "ok", "service": "data-agent"}
+
+
+@app.get("/readyz", include_in_schema=False)
+async def readyz():
+    """就绪探针（F-158）：报告 lifespan 里各依赖的启动状态，不发起新的远程调用。"""
+    deps = getattr(app.state, "dependencies", None) or {}
+    failed = [name for name, state in deps.items() if state == "failed"]
+    return {
+        "status": "degraded" if failed else "ok",
+        "service": "data-agent",
+        "dependencies": deps,
+        "failed": failed,
+    }
 
 
 @app.get("/docs", include_in_schema=False)
