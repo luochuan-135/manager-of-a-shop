@@ -375,9 +375,10 @@ async function run(){
         } else if(obj.result){
           renderResult(obj.result);
           addLog(`→ result: ${JSON.stringify(obj.result)}`, 'ok');
-        } else if(obj.error){
-          showResultMessage(obj.error, '#ff6b6b');
-          addLog(`✗ ${obj.error}`, 'er');
+        } else if(obj.error || obj.error_code){
+          const errMsg = obj.message || obj.error || '查询失败，请稍后重试。';
+          showResultMessage(errMsg, '#ff6b6b');
+          addLog(`✗ ${errMsg}`, 'er');
         } else if(obj.message){
           showResultMessage(obj.message);
           addLog(`· ${obj.message}`, 'ok');

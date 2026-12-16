@@ -243,13 +243,13 @@ async function sendQuestion() {
           const last = steps.at(-1);
           if (last && last.status === "running") last.status = "success";
           steps.push({ text: data.stage, status: "running" });
-        } else if (data.error) {
+        } else if (data.error || data.error_code) {
           const last = steps.at(-1);
           if (last) last.status = "error";
           messages.value.push({
             role: "assistant",
             type: "error",
-            content: data.error,
+            content: data.message || data.error || "查询失败，请稍后重试。",
           });
         } else if (Array.isArray(data.result)) {
           const last = steps.at(-1);

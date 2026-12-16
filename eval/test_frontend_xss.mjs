@@ -121,6 +121,16 @@ assert.equal(lastFetch.opts.headers['Authorization'], 'Bearer FAKE.JWT.123');
 assert.equal(lastFetch.opts.headers['Content-Type'], 'application/json');
 assert.ok(lastFetch.opts.body.includes('query'));
 
+// 3b) SSE error frame (error_code + generic message) renders safely as red error text.
+sandbox.fetch = async () => new Response(
+  'data: {"error_code":"db_connection_error","message":"查询执行失败，请稍后重试。","request_id":"req-test-123"}\n\n',
+  { status: 200, headers: { 'Content-Type': 'text/event-stream' } }
+);
+await ctx.__run();
+assert.ok(byId.get('resultBox').textContent.includes('查询执行失败，请稍后重试。'), 'error frame generic message rendered');
+assert.equal(byId.get('resultBox').textContent.includes('db_connection_error'), false, 'error_code not rendered raw');
+assert.equal(all.some(e => e.tagName === 'script' || e.tagName === 'img'), false, 'error frame never creates dangerous elements');
+
 sandbox.fetch = async () => ({ ok: false, status: 401, body: null });
 await ctx.__run();
 assert.equal(storage.getItem('dataagent_jwt'), null, '401 clears stored JWT');
