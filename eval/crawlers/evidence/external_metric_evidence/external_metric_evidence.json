@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "evidence_type": "external_metric_evidence",
-  "generated_at": "2026-12-16T14:32:39+08:00",
+  "generated_at": "2026-12-16T14:58:46+08:00",
   "parser_version": "external-metric-evidence-1.0.0",
   "external_source": {
     "name": "brunolnetto/deh-dbt-mastery",
@@ -30,11 +30,11 @@
         "raw_api_sha256": "b0dcc78c37511eda9837f22b4d96e8e0d9bbdc4e406b578628868e0e7f255b2c",
         "raw_api_file": "raw/semantic_orders_api.json",
         "decoded_file": "raw/semantic_orders.yml",
-        "fetched_at": "2026-12-16T14:32:39+08:00",
+        "fetched_at": "2026-12-16T14:58:46+08:00",
         "headers": {
           "status": "200",
           "etag": "\"400527f803a6fda75cd1769ac8bb29217e24bb7a\"",
-          "x-ratelimit-remaining": "41",
+          "x-ratelimit-remaining": "37",
           "content_type": "application/json; charset=utf-8"
         }
       },
@@ -50,11 +50,11 @@
         "raw_api_sha256": "8cf1c3a94a5c679331046b2d2b6a43dc626aeb8d7162a6fef3496faac08bf72e",
         "raw_api_file": "raw/semantic_products_api.json",
         "decoded_file": "raw/semantic_products.yml",
-        "fetched_at": "2026-12-16T14:32:39+08:00",
+        "fetched_at": "2026-12-16T14:58:46+08:00",
         "headers": {
           "status": "200",
           "etag": "\"2f3e61d34c40a99ead1af41f8305add6d2c774a6\"",
-          "x-ratelimit-remaining": "40",
+          "x-ratelimit-remaining": "36",
           "content_type": "application/json; charset=utf-8"
         }
       }
@@ -71,7 +71,7 @@
   },
   "internal_source": {
     "path": "conf/meta_config.yaml",
-    "sha256": "fa4a058689212d147b92ad0c790f2bf206b379a4d27ab354c8e1a7e1754042fb",
+    "sha256": "84d9fba9895dce09cf51bfeab19e2e65806ae4a23a588269bdabbe33239a1755",
     "metric_count": 12
   },
   "field_mapping": {
@@ -126,7 +126,7 @@
           "source_file": "ecommerce/models/semantic/semantic_orders.yml",
           "source_url": "https://github.com/brunolnetto/deh-dbt-mastery/blob/53c738e452bbaf98ece14279957e9543affd685a/ecommerce/models/semantic/semantic_orders.yml",
           "source_commit": "53c738e452bbaf98ece14279957e9543affd685a",
-          "fetched_at": "2026-12-16T14:32:39+08:00",
+          "fetched_at": "2026-12-16T14:58:46+08:00",
           "license": "MIT",
           "raw_file": "raw/semantic_orders.yml",
           "raw_excerpt": {
@@ -188,7 +188,7 @@
           "source_file": "ecommerce/models/semantic/semantic_orders.yml",
           "source_url": "https://github.com/brunolnetto/deh-dbt-mastery/blob/53c738e452bbaf98ece14279957e9543affd685a/ecommerce/models/semantic/semantic_orders.yml",
           "source_commit": "53c738e452bbaf98ece14279957e9543affd685a",
-          "fetched_at": "2026-12-16T14:32:39+08:00",
+          "fetched_at": "2026-12-16T14:58:46+08:00",
           "license": "MIT",
           "raw_file": "raw/semantic_orders.yml",
           "raw_excerpt": {
@@ -249,7 +249,7 @@
           "source_file": "ecommerce/models/semantic/semantic_orders.yml",
           "source_url": "https://github.com/brunolnetto/deh-dbt-mastery/blob/53c738e452bbaf98ece14279957e9543affd685a/ecommerce/models/semantic/semantic_orders.yml",
           "source_commit": "53c738e452bbaf98ece14279957e9543affd685a",
-          "fetched_at": "2026-12-16T14:32:39+08:00",
+          "fetched_at": "2026-12-16T14:58:46+08:00",
           "license": "MIT",
           "raw_file": "raw/semantic_orders.yml",
           "raw_excerpt": {
@@ -278,7 +278,7 @@
           "source_file": "ecommerce/models/semantic/semantic_orders.yml",
           "source_url": "https://github.com/brunolnetto/deh-dbt-mastery/blob/53c738e452bbaf98ece14279957e9543affd685a/ecommerce/models/semantic/semantic_orders.yml",
           "source_commit": "53c738e452bbaf98ece14279957e9543affd685a",
-          "fetched_at": "2026-12-16T14:32:39+08:00",
+          "fetched_at": "2026-12-16T14:58:46+08:00",
           "license": "MIT",
           "raw_file": "raw/semantic_orders.yml",
           "raw_excerpt": {
@@ -340,7 +340,7 @@
           "source_file": "ecommerce/models/semantic/semantic_orders.yml",
           "source_url": "https://github.com/brunolnetto/deh-dbt-mastery/blob/53c738e452bbaf98ece14279957e9543affd685a/ecommerce/models/semantic/semantic_orders.yml",
           "source_commit": "53c738e452bbaf98ece14279957e9543affd685a",
-          "fetched_at": "2026-12-16T14:32:39+08:00",
+          "fetched_at": "2026-12-16T14:58:46+08:00",
           "license": "MIT",
           "raw_file": "raw/semantic_orders.yml",
           "raw_excerpt": {
@@ -369,7 +369,7 @@
           "source_file": "ecommerce/models/semantic/semantic_orders.yml",
           "source_url": "https://github.com/brunolnetto/deh-dbt-mastery/blob/53c738e452bbaf98ece14279957e9543affd685a/ecommerce/models/semantic/semantic_orders.yml",
           "source_commit": "53c738e452bbaf98ece14279957e9543affd685a",
-          "fetched_at": "2026-12-16T14:32:39+08:00",
+          "fetched_at": "2026-12-16T14:58:46+08:00",
           "license": "MIT",
           "raw_file": "raw/semantic_orders.yml",
           "raw_excerpt": {
@@ -431,7 +431,7 @@
           "source_file": "ecommerce/models/semantic/semantic_products.yml",
           "source_url": "https://github.com/brunolnetto/deh-dbt-mastery/blob/53c738e452bbaf98ece14279957e9543affd685a/ecommerce/models/semantic/semantic_products.yml",
           "source_commit": "53c738e452bbaf98ece14279957e9543affd685a",
-          "fetched_at": "2026-12-16T14:32:39+08:00",
+          "fetched_at": "2026-12-16T14:58:46+08:00",
           "license": "MIT",
           "raw_file": "raw/semantic_products.yml",
           "raw_excerpt": {
@@ -492,7 +492,7 @@
           "source_file": "ecommerce/models/semantic/semantic_orders.yml",
           "source_url": "https://github.com/brunolnetto/deh-dbt-mastery/blob/53c738e452bbaf98ece14279957e9543affd685a/ecommerce/models/semantic/semantic_orders.yml",
           "source_commit": "53c738e452bbaf98ece14279957e9543affd685a",
-          "fetched_at": "2026-12-16T14:32:39+08:00",
+          "fetched_at": "2026-12-16T14:58:46+08:00",
           "license": "MIT",
           "raw_file": "raw/semantic_orders.yml",
           "raw_excerpt": {

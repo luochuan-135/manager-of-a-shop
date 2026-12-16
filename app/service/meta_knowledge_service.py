@@ -98,6 +98,7 @@ class MetaKnowledgeService:
             dimension_constraints=metric_info.dimension_constraints or [],
             synonyms=metric_info.synonyms or [],
             owner=metric_info.owner or "",
+            external_evidence_status=metric_info.external_evidence_status or "",
         )
 
     async def _sync_columns_to_qdrant(self, columns: list[ColumnInfoMySQL]):
@@ -159,7 +160,8 @@ class MetaKnowledgeService:
                 default_time_range=metric.default_time_range,
                 dimension_constraints=metric.dimension_constraints,
                 synonyms=metric.synonyms,
-                owner=metric.owner
+                owner=metric.owner,
+                external_evidence_status=metric.external_evidence_status
             )
             metric_infos.append(metric_info)
 

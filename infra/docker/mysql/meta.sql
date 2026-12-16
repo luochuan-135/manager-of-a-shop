@@ -41,7 +41,8 @@ CREATE TABLE metric_info
     default_time_range    VARCHAR(128) COMMENT '默认时间范围',
     dimension_constraints JSON COMMENT '维度约束',
     synonyms              JSON COMMENT '同义词',
-    owner                 VARCHAR(128) COMMENT '指标负责人'
+    owner                 VARCHAR(128) COMMENT '指标负责人',
+    external_evidence_status VARCHAR(32) COMMENT '外部证据状态(aligned/conflict/blocked/pending_review)'
 );
 
 

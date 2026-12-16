@@ -14,6 +14,7 @@ METRIC_SEMANTIC_COLUMNS: list[tuple[str, str]] = [
     ("dimension_constraints", "JSON NULL COMMENT '维度约束'"),
     ("synonyms", "JSON NULL COMMENT '同义词'"),
     ("owner", "VARCHAR(128) NULL COMMENT '指标负责人'"),
+    ("external_evidence_status", "VARCHAR(32) NULL COMMENT '外部证据状态(aligned/conflict/blocked/pending_review)'"),
 ]
 
 

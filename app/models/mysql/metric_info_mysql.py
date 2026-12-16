@@ -54,3 +54,7 @@ class MetricInfoMySQL(Base):
         String(128),
         comment="指标负责人"
     )
+    external_evidence_status: Mapped[str | None] = mapped_column(
+        String(32),
+        comment="外部证据状态(aligned/conflict/blocked/pending_review)"
+    )

@@ -17,6 +17,7 @@ class MetricInfoState(TypedDict):
     dimension_constraints: NotRequired[list[str]]  # 维度约束
     synonyms: NotRequired[list[str]]  # 同义词
     owner: NotRequired[str]  # 指标负责人
+    external_evidence_status: NotRequired[str]  # 外部证据状态 aligned/conflict/blocked
 
 
 class ColumnInfoState(TypedDict):

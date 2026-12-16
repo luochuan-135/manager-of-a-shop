@@ -17,6 +17,7 @@ from app.agent.context import DataAgentContext
 from app.agent.entity_values import extract_entity_candidates
 from app.agent.history import is_followup_carry, is_followup_question
 from app.agent.llm import llm
+from app.agent.metric_conflicts import detect_metric_conflict_clarify
 from app.agent.observability import elapsed_ms, emit
 from app.agent.sql_column_guard import current_question
 from app.agent.state import DataAgentState
@@ -33,7 +34,7 @@ DEFAULT_CLARIFY_QUESTION = "请明确要看的指标（销售总额/订单笔数
 # ---------------------------------------------------------------------------
 _WRITE_RE = re.compile(
     r"(?i)(?<![a-z])(?:drop|update|delete|insert|alter|truncate|create|grant|revoke)(?![a-z])"
-    r"|修改|更改|改成|改为|更新|删除|删掉|插入|新增|改一下|改会员|改数据"
+    r"|修改|更改|改成|改为|更新|(?<!已)(?<!被)删除|删掉|插入|新增|改一下|改会员|改数据"
 )
 _NON_SQL_RES: tuple[tuple[re.Pattern[str], str, str], ...] = (
     (_WRITE_RE, "safety", "抱歉，我只支持只读查询，不能执行修改/更新/删除/插入等写操作。"),
@@ -353,6 +354,11 @@ def pre_route(query: str, catalog: dict[str, list[str]] | None = None, *,
     if greeting:
         return greeting
 
+    # T13：L16 外部口径冲突种子优先 clarify（如 销售额 vs revenue / 退款 / 软删除）
+    conflict = detect_metric_conflict_clarify(text)
+    if conflict:
+        return conflict
+
     catalog = catalog or {}
     has_metric = bool(_METRIC_RE.search(text))
 
@@ -519,7 +525,11 @@ async def behavior_router(state: DataAgentState, runtime: Runtime[DataAgentConte
         "value_probe": result.get("value_probe"),
         # entity_candidates 保持 D0-1 口径（entity_values 召回）；显式标记取值只用于 value_probe
         "entity_candidates": extract_entity_candidates(current_question(query), catalog),
-        "behavior_context": {"behavior": behavior, "default_assumption": result.get("default_assumption")},
+        "behavior_context": {
+            "behavior": behavior,
+            "default_assumption": result.get("default_assumption"),
+            "conflict_id": result.get("conflict_id"),
+        },
         "behavior_raw": raw,
         "followup_carry": followup_carry,
     }

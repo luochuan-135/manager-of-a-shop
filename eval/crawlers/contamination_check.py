@@ -72,8 +72,12 @@ def jaccard(a: frozenset[str], b: frozenset[str]) -> float:
 
 
 def candidate_document(record: Mapping[str, Any]) -> str:
-    payload = {key: record.get(key) for key in CANDIDATE_FIELDS}
-    return json.dumps(payload, ensure_ascii=False, sort_keys=True)
+    if any(key in record for key in CANDIDATE_FIELDS):
+        payload = {key: record.get(key) for key in CANDIDATE_FIELDS}
+        return json.dumps(payload, ensure_ascii=False, sort_keys=True)
+    if "question" in record or "turns" in record:
+        return eval_documents(record)
+    return json.dumps(dict(record), ensure_ascii=False, sort_keys=True)
 
 
 def eval_documents(record: Mapping[str, Any]) -> str:

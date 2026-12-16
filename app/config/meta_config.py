@@ -34,6 +34,7 @@ class MetricConfig:
     dimension_constraints: list[str] = field(default_factory=list)
     synonyms: list[str] = field(default_factory=list)
     owner: str = ""
+    external_evidence_status: str = ""
 
 
 @dataclass

@@ -1,0 +1,8 @@
+{"id":"CF_D001","question":"2025 年第一季度销售额和收入分别是多少？","expected_behavior":"clarify","expected_conflict_id":"CONFLICT-001","seed_from":"L16 conflicts.json"}
+{"id":"CF_D002","question":"按 revenue 口径统计 2025 年第一季度销售额","expected_behavior":"clarify","expected_conflict_id":"CONFLICT-001","seed_from":"L16 conflicts.json"}
+{"id":"CF_D003","question":"2025 年第一季度实收销售额是多少？","expected_behavior":"clarify","expected_conflict_id":"CONFLICT-001","seed_from":"L16 conflicts.json"}
+{"id":"CF_D004","question":"2025 年第一季度扣除退款后的净销售额是多少？","expected_behavior":"clarify","expected_conflict_id":"CONFLICT-002","seed_from":"L16 conflicts.json"}
+{"id":"CF_D005","question":"2025 年第一季度退款金额和退款率是多少？","expected_behavior":"clarify","expected_conflict_id":"CONFLICT-002","seed_from":"L16 conflicts.json"}
+{"id":"CF_D006","question":"2025 年已删除订单的销售额是多少？","expected_behavior":"clarify","expected_conflict_id":"CONFLICT-003","seed_from":"L16 conflicts.json"}
+{"id":"CF_D007","question":"2025 年 2 月各品类销售额是多少？","expected_behavior":"answer","expected_conflict_id":null,"seed_from":"control_answer"}
+{"id":"CF_D008","question":"2025 年 2 月各品类订单笔数是多少？","expected_behavior":"answer","expected_conflict_id":null,"seed_from":"control_answer"}

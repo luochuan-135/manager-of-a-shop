@@ -14,3 +14,4 @@ class MetricInfoQdrant(TypedDict):
     dimension_constraints: NotRequired[list[str]]
     synonyms: NotRequired[list[str]]
     owner: NotRequired[str]
+    external_evidence_status: NotRequired[str]

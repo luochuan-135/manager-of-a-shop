@@ -179,6 +179,7 @@ metrics:
       - "禁止与 fact_order.order_quantity 混用"
     synonyms: [ 成交总额, 订单总额, 成交金额 ]
     owner: "数据产品组"
+    external_evidence_status: aligned
     relevant_columns:
       - fact_order.order_amount
     alias: [ 成交总额, 订单总额 ]
@@ -193,6 +194,7 @@ metrics:
       - "订单数为 0 时不做除零返回 NULL"
     synonyms: [ 平均单价, 平均订单金额, 客单价 ]
     owner: "数据产品组"
+    external_evidence_status: aligned
     relevant_columns:
       - fact_order.order_amount
       - fact_order.order_id
@@ -208,6 +210,7 @@ metrics:
       - "与 GMV 同口径时不得重复相加"
     synonyms: [ 销售金额, 销售收入, 销售总额, 订单金额 ]
     owner: "数据产品组"
+    external_evidence_status: conflict
     relevant_columns:
       - fact_order.order_amount
     alias: [ 销售金额, 销售收入 ]
@@ -222,6 +225,7 @@ metrics:
       - "不得用 order_quantity 累加代替"
     synonyms: [ 订单数, 订单数量, 订单量 ]
     owner: "数据产品组"
+    external_evidence_status: aligned
     relevant_columns:
       - fact_order.order_id
     alias: [ 订单数, 订单量 ]
@@ -235,6 +239,7 @@ metrics:
       - "可按商品、品类、品牌、日期、地区等维度分组"
     synonyms: [ 销售数量, 商品销量, 购买数量, 件数 ]
     owner: "数据产品组"
+    external_evidence_status: aligned
     relevant_columns:
       - fact_order.order_quantity
     alias: [ 销售数量, 购买数量, 件数 ]
@@ -248,6 +253,7 @@ metrics:
       - "可按地区、会员等级、性别等维度分组"
     synonyms: [ 购买客户数, 成交客户数, 下单客户数 ]
     owner: "数据产品组"
+    external_evidence_status: aligned
     relevant_columns:
       - fact_order.customer_id
     alias: [ 购买客户数, 下单客户数 ]
@@ -262,6 +268,7 @@ metrics:
       - "统计周期以订单日期为准"
     synonyms: [ 复购人数, 重复购买客户数 ]
     owner: "数据产品组"
+    external_evidence_status: blocked
     relevant_columns:
       - fact_order.customer_id
       - fact_order.order_id
@@ -276,6 +283,7 @@ metrics:
       - "可按业务维度分组计算"
     synonyms: [ 单均件数, 平均每单件数 ]
     owner: "数据产品组"
+    external_evidence_status: blocked
     relevant_columns:
       - fact_order.order_quantity
       - fact_order.order_id
@@ -290,6 +298,7 @@ metrics:
       - "与 AOV 区分：AOV 分母为订单数，本指标分母为客户数"
     synonyms: [ 人均消费金额, 客户平均消费额 ]
     owner: "数据产品组"
+    external_evidence_status: blocked
     relevant_columns:
       - fact_order.order_amount
       - fact_order.customer_id
@@ -304,6 +313,7 @@ metrics:
       - "可按业务维度分组"
     synonyms: [ 最大订单金额, 订单金额最高值 ]
     owner: "数据产品组"
+    external_evidence_status: blocked
     relevant_columns:
       - fact_order.order_amount
     alias: [ 最大订单金额, 订单金额最高值 ]
@@ -317,6 +327,7 @@ metrics:
       - "可按业务维度分组"
     synonyms: [ 最小订单金额, 订单金额最低值 ]
     owner: "数据产品组"
+    external_evidence_status: blocked
     relevant_columns:
       - fact_order.order_amount
     alias: [ 最小订单金额, 订单金额最低值 ]
@@ -331,6 +342,7 @@ metrics:
       - "不得把 member_level 当金额参与聚合"
     synonyms: [ 会员销售额, 各等级消费金额, 会员消费总额 ]
     owner: "数据产品组"
+    external_evidence_status: blocked
     relevant_columns:
       - fact_order.order_amount
       - dim_customer.member_level

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "source": "eval/crawlers/evidence/external_metric_evidence/conflicts.json",
+  "source_commit": "53c738e452bbaf98ece14279957e9543affd685a",
+  "note": "T13 口径冲突 clarify 运行时种子：由 L16 外部指标证据 conflicts.json 派生；人工复核仍为 pending_human_review。",
+  "conflicts": [
+    {
+      "id": "CONFLICT-001",
+      "internal_metric": "销售额",
+      "external_metric": "revenue",
+      "severity": "high",
+      "owner": "数据产品组 / 财务口径负责人",
+      "clarify_terms": ["收入", "营收", "revenue", "实收", "已支付", "净销售额", "净收入"],
+      "clarify_question": "你问的是全量订单成交金额（销售额/GMV 口径），还是仅已支付订单收入（revenue 口径）？请确认口径后再查询。"
+    },
+    {
+      "id": "CONFLICT-002",
+      "internal_metric": "GMV",
+      "external_metric": "refunded_amount/refund_rate",
+      "severity": "medium",
+      "owner": "数据平台 / 数据产品组",
+      "clarify_terms": ["退款金额", "退款率", "退款", "扣除退款", "退款后"],
+      "clarify_question": "当前数据仓库没有退款明细表，无法计算退款金额/退款率/退款后净额；请确认是否改为全量销售额（GMV）口径。"
+    },
+    {
+      "id": "CONFLICT-003",
+      "internal_metric": "GMV / 订单笔数",
+      "external_metric": "gross_merchandise_value / orders",
+      "severity": "low",
+      "owner": "数据产品组",
+      "clarify_terms": ["已删除订单", "软删除订单", "软删除"],
+      "clarify_question": "外部口径包含软删除订单，而内部数据仓库未记录订单删除状态；请确认是否按当前全量订单统计，还是需要排除已删除订单。"
+    }
+  ]
+}

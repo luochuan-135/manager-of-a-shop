@@ -2,8 +2,8 @@
   "manifest_version": 1,
   "evidence_type": "external_metric_evidence",
   "parser_version": "external-metric-evidence-1.0.0",
-  "generated_at": "2026-12-16T14:32:39+08:00",
-  "fetched_at": "2026-12-16T14:32:39+08:00",
+  "generated_at": "2026-12-16T14:58:46+08:00",
+  "fetched_at": "2026-12-16T14:58:46+08:00",
   "commit_sha": "53c738e452bbaf98ece14279957e9543affd685a",
   "source": {
     "name": "brunolnetto/deh-dbt-mastery",
@@ -33,11 +33,11 @@
       "raw_api_sha256": "b0dcc78c37511eda9837f22b4d96e8e0d9bbdc4e406b578628868e0e7f255b2c",
       "raw_api_file": "raw/semantic_orders_api.json",
       "decoded_file": "raw/semantic_orders.yml",
-      "fetched_at": "2026-12-16T14:32:39+08:00",
+      "fetched_at": "2026-12-16T14:58:46+08:00",
       "headers": {
         "status": "200",
         "etag": "\"400527f803a6fda75cd1769ac8bb29217e24bb7a\"",
-        "x-ratelimit-remaining": "41",
+        "x-ratelimit-remaining": "37",
         "content_type": "application/json; charset=utf-8"
       }
     },
@@ -53,11 +53,11 @@
       "raw_api_sha256": "8cf1c3a94a5c679331046b2d2b6a43dc626aeb8d7162a6fef3496faac08bf72e",
       "raw_api_file": "raw/semantic_products_api.json",
       "decoded_file": "raw/semantic_products.yml",
-      "fetched_at": "2026-12-16T14:32:39+08:00",
+      "fetched_at": "2026-12-16T14:58:46+08:00",
       "headers": {
         "status": "200",
         "etag": "\"2f3e61d34c40a99ead1af41f8305add6d2c774a6\"",
-        "x-ratelimit-remaining": "40",
+        "x-ratelimit-remaining": "36",
         "content_type": "application/json; charset=utf-8"
       }
     }
@@ -86,7 +86,7 @@
     "aligned": 5,
     "conflict": 1,
     "blocked": 6,
-    "evidence_sha256": "73e5540d93741d811a86489ee39fd39f1b39ef995d5bfda0b730aa741098a46a",
-    "conflicts_sha256": "1a77ccd69159659e962d24fb5ad08e9900c268856f9053b70449b3d41a041c0b"
+    "evidence_sha256": "0641994f0fa6787522421145636e8e8b751b72d75ac7616b34495705d572ea2d",
+    "conflicts_sha256": "8ef666f43d8df4712dd6a1cbd7de9d26d9f5fe7e848bdb97eb48f3d4fc8b7917"
   }
 }

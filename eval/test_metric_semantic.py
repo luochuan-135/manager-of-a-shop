@@ -48,9 +48,24 @@ def test_meta_sql_and_migration_define_all_semantic_columns():
     meta_sql = (ROOT / "infra" / "docker" / "mysql" / "meta.sql").read_text(encoding="utf-8")
     required = [name for name, _ddl in METRIC_SEMANTIC_COLUMNS]
     assert required == ["definition", "aggregation", "default_time_range",
-                        "dimension_constraints", "synonyms", "owner"]
+                        "dimension_constraints", "synonyms", "owner",
+                        "external_evidence_status"]
     for name in required:
         assert name in meta_sql, f"meta.sql 缺少 {name}"
+
+
+def test_external_evidence_status_governance_ledger_matches_l16():
+    import json
+
+    evidence = json.loads((ROOT / "eval" / "crawlers" / "evidence" / "external_metric_evidence"
+                           / "external_metric_evidence.json").read_text(encoding="utf-8"))
+    expected = {m["metric_name"]: m["alignment_status"] for m in evidence["metrics"]}
+    configured = {m.name: m.external_evidence_status for m in meta_config.metrics}
+    assert configured == expected
+    assert sum(1 for v in configured.values() if v == "aligned") == 5
+    assert sum(1 for v in configured.values() if v == "conflict") == 1
+    assert sum(1 for v in configured.values() if v == "blocked") == 6
+    assert all(v in {"aligned", "conflict", "blocked", "pending_review"} for v in configured.values())
 
 
 def test_metric_qdrant_payload_and_generate_sql_prompt_receive_semantic_fields():
