@@ -1,7 +1,16 @@
 from typing import Any
 
+import logging
+import os
+
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
+
+logger = logging.getLogger(__name__)
+
+# 安全的默认值：默认 5 秒语句超时（MySQL MAX_EXECUTION_TIME，毫秒），2000 行消费上限。
+DEFAULT_SQL_TIMEOUT_MS = 5000
+DEFAULT_SQL_MAX_ROWS = 2000
 
 # C5 行为层：value_probe 的列名 -> 维表/列（白名单，禁止把用户输入拼进 SQL 标识符）
 DIMENSION_TARGETS: dict[str, tuple[str, str]] = {
@@ -30,6 +39,8 @@ CATALOG_COLUMNS: tuple[str, ...] = (
 class DWMySQLRepository:
     def __init__(self, dw_session: AsyncSession):
         self.dw_session = dw_session
+        # 上一次 execute_sql 是否触达行数上限（由节点层写入日志/埋点，不静默截断）
+        self.last_truncated = False
 
     async def get_column_types(self, table_name: str) -> dict[str, str]:
         """
@@ -134,5 +145,27 @@ class DWMySQLRepository:
         await self.dw_session.execute(text(f"explain {query}"))
 
     async def execute_sql(self, sql):
+        """执行只读查询。
+
+        防御性上限（沙箱式，与 AST 守卫互为 defense-in-depth）：
+        - 每条查询先 `SET SESSION TRANSACTION READ ONLY`：即使 SQL 守卫被绕过，MySQL 8 也会以 1792 拒绝 DML/DDL。
+        - `DW_SQL_MAX_ROWS`（默认 2000）：结果集只取前 N 行，防止一条
+          `select * from 大表` 把全部行拉进内存再序列化给前端/模型；
+          截断会记录 `last_truncated=True` 并在节点层写日志（不静默）。
+        - `DW_SQL_TIMEOUT_MS`（默认 5000ms）：MySQL 8 下设置会话级
+          `MAX_EXECUTION_TIME`，超时由数据库侧终止；非 MySQL 8 忽略。
+        """
+        timeout_ms = int(os.getenv("DW_SQL_TIMEOUT_MS", str(DEFAULT_SQL_TIMEOUT_MS)) or str(DEFAULT_SQL_TIMEOUT_MS))
+        if timeout_ms > 0:
+            try:
+                await self.dw_session.execute(text(f"SET SESSION MAX_EXECUTION_TIME={timeout_ms}"))
+            except Exception:  # noqa: BLE001 - 非 MySQL8 方言不支持时不阻断查询
+                logger.warning("当前数据库不支持会话级 MAX_EXECUTION_TIME，已跳过超时设置")
+        # Session-level read only (MySQL 8)。不吞异常：不能确认只读就 fail-closed，不继续查询。
+        await self.dw_session.execute(text("SET SESSION TRANSACTION READ ONLY"))
+        max_rows = int(os.getenv("DW_SQL_MAX_ROWS", str(DEFAULT_SQL_MAX_ROWS)) or str(DEFAULT_SQL_MAX_ROWS))
         result = await self.dw_session.execute(text(sql))
-        return [dict(row) for row in result.mappings().fetchall()]
+        # 多取 1 行才能判定“是否被截断”：恰好返回 max_rows 行不是截断（旧实现 >= 会误报）
+        rows = [dict(row) for row in result.mappings().fetchmany(max_rows + 1)]
+        self.last_truncated = len(rows) > max_rows
+        return rows[:max_rows]

@@ -194,14 +194,132 @@ def _normalize_value(value: str) -> str:
     return _normalize_space(value).lower()
 
 
+# F-115：绑定检查只在过滤上下文里做，避免 SELECT 别名 / 注释 / ORDER BY 里的同名文本
+# 被误当成“已绑定”。WHERE/HAVING 是主过滤位置；JOIN … ON 的谓词同样是过滤条件，
+# 一并计入（否则合法的 ON 过滤会被判成未绑定）。
+_FILTER_CLAUSE_END = frozenset({
+    "group", "having", "order", "limit", "union", "intersect", "except",
+    "window", "fetch", "for", "into", "offset", "qualify", "join", "inner",
+    "left", "right", "full", "cross", "natural",
+})
+_ON_CLAUSE_END = frozenset({
+    "join", "inner", "left", "right", "full", "cross", "natural", "where",
+    "group", "having", "order", "limit", "union", "intersect", "except",
+    "window", "offset", "fetch",
+})
+_SQL_SCAN_TOKEN_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*|[()]")
+
+
+def _mask_sql_literals_and_comments(sql: str) -> str:
+    """返回等长掩码：注释与单/双引号、反引号内容替换为空格，括号与关键字保留。"""
+    out = list(sql)
+    n = len(sql)
+    i = 0
+    state = "normal"
+    while i < n:
+        ch = sql[i]
+        nxt = sql[i + 1] if i + 1 < n else ""
+        if state == "normal":
+            if ch == "-" and nxt == "-":
+                out[i] = out[i + 1] = " "
+                state = "line_comment"
+                i += 2
+                continue
+            if ch == "/" and nxt == "*":
+                out[i] = out[i + 1] = " "
+                state = "block_comment"
+                i += 2
+                continue
+            if ch == "#":
+                out[i] = " "
+                state = "line_comment"
+                i += 1
+                continue
+            if ch in "'\"`":
+                state = {"\'": "single", '\"': "double", "`": "backtick"}[ch]
+            i += 1
+            continue
+        if state == "line_comment":
+            if ch == "\n":
+                state = "normal"
+            else:
+                out[i] = " "
+            i += 1
+            continue
+        if state == "block_comment":
+            if ch == "*" and nxt == "/":
+                out[i] = out[i + 1] = " "
+                state = "normal"
+                i += 2
+                continue
+            if ch != "\n":
+                out[i] = " "
+            i += 1
+            continue
+        quote = {"single": "'", "double": '\"', "backtick": "`"}[state]
+        if ch == "\\" and state != "backtick":
+            out[i] = " "
+            if i + 1 < n:
+                out[i + 1] = " "
+            i += 2
+            continue
+        if ch == quote:
+            if nxt == quote:  # SQL 的 '' / "" 双写转义
+                out[i] = out[i + 1] = " "
+                i += 2
+                continue
+            state = "normal"
+            i += 1
+            continue
+        if ch != "\n":
+            out[i] = " "
+        i += 1
+    return "".join(out)
+
+
+def _filter_context_text(sql: str) -> str:
+    """抽取 WHERE / HAVING / JOIN … ON 子句文本（含子查询中的同类子句，F-115）。
+
+    先掩码注释和字符串，再按括号深度找子句边界，避免把字面量/注释里的关键词当子句。
+    """
+    sql = sql or ""
+    masked = _mask_sql_literals_and_comments(sql)
+    tokens: list[tuple[str, int, int, int]] = []  # (word, start, end, depth)
+    depth = 0
+    for match in _SQL_SCAN_TOKEN_RE.finditer(masked):
+        token = match.group(0)
+        if token == "(":
+            depth += 1
+            continue
+        if token == ")":
+            depth = max(0, depth - 1)
+            continue
+        tokens.append((token.lower(), match.start(), match.end(), depth))
+
+    regions: list[str] = []
+    for index, (word, _start, end, clause_depth) in enumerate(tokens):
+        if word not in ("where", "having", "on"):
+            continue
+        boundary = _ON_CLAUSE_END if word == "on" else _FILTER_CLAUSE_END
+        region_end = len(sql)
+        for next_word, next_start, _next_end, next_depth in tokens[index + 1:]:
+            if next_depth < clause_depth:
+                break
+            if next_depth == clause_depth and next_word in boundary:
+                region_end = next_start
+                break
+        regions.append(sql[end:region_end])
+    return "\n".join(regions)
+
+
 def check_value_binding(sql: str, values: list[str]) -> list[str]:
-    """返回 SQL 中未绑定的取值列表；大小写不敏感，按子串匹配。
+    """返回 SQL 中未绑定的取值列表；大小写不敏感，只在过滤上下文（WHERE/HAVING/ON）里匹配。
 
     含 ``%`` / ``_`` 的 LIKE 取值按去通配后的核心片段匹配；``values`` 为空返回 ``[]``。
     """
     if not values:
         return []
-    lowered_sql = re.sub(r"\s+", " ", (sql or "").lower())
+    lowered_sql = re.sub(r"\s+", " ", _filter_context_text(sql).lower())
     missing: list[str] = []
     for raw in values:
         value = _normalize_value(raw)

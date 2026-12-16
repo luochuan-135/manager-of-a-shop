@@ -37,8 +37,15 @@ graph_builder = StateGraph(state_schema=DataAgentState, context_schema=DataAgent
 MAX_CORRECTION_ATTEMPTS = 2
 
 
+def _has_no_data_evidence(state: DataAgentState) -> bool:
+    """N08-001: explicit no_data evidence is a hard stop, independent of behavior state."""
+    return bool(str(state.get("no_data_reason") or "").strip())
+
+
 def route_after_validate(state: DataAgentState) -> str:
     """B4 增量纠错路由：校验通过直接执行；失败且未超过 2 次则纠错，否则带错执行。"""
+    if _has_no_data_evidence(state):
+        return "execute_sql"  # 交给 execute_sql 的 no_data evidence invariant 拒绝并返回 no_data
     if state.get("error") is None:
         return "execute_sql"
     if state.get("correction_attempts", 0) < MAX_CORRECTION_ATTEMPTS:
@@ -52,13 +59,13 @@ def route_after_behavior(state: DataAgentState) -> str:
     answer/default 也走 no_data_check，保证问题里的显式实体取值被探测（探测通过后保持原行为）。
     """
     behavior = state.get("behavior")
-    if behavior in ("clarify", "no_data", "non_sql"):
+    if behavior in ("clarify", "no_data", "non_sql") or _has_no_data_evidence(state):
         return END
     return "no_data_check"
 
 
 def route_after_no_data_check(state: DataAgentState) -> str:
-    return END if state.get("behavior") == "no_data" else "extract_keywords"
+    return END if state.get("behavior") == "no_data" or _has_no_data_evidence(state) else "extract_keywords"
 
 
 def route_after_sql_output_guard(state: DataAgentState) -> str:
@@ -89,7 +96,7 @@ def route_after_correct_guard(state: DataAgentState) -> str:
 
 
 def route_after_value_binding(state: DataAgentState) -> str:
-    return END if state.get("behavior") == "no_data" else "validate_sql"
+    return END if state.get("behavior") == "no_data" or _has_no_data_evidence(state) else "validate_sql"
 
 
 graph_builder.add_node("behavior_router", behavior_router)

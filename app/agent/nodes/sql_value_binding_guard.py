@@ -108,6 +108,7 @@ async def sql_value_binding_guard(state: DataAgentState, runtime: Runtime[DataAg
     return {
         "behavior": "no_data",
         "message": message,
+        "no_data_reason": message,
         "sql": "",
         "intercept_reason": f"value_not_bound:{','.join(missing)}",
         "value_binding_missing": missing,

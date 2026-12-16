@@ -18,6 +18,10 @@ D2-1：判定逻辑收敛为**唯一纯函数** `classify_sql_output(raw, source
 import re
 import time
 
+import sqlglot
+from sqlglot import exp
+from sqlglot.errors import ParseError
+
 from langgraph.runtime import Runtime
 
 from app.agent.context import DataAgentContext
@@ -55,6 +59,19 @@ _ALIAS_FOLLOWERS = {",", "from", "where", "group", "order", "having", "limit", "
 REASON_NON_SELECT = "non_select_text"
 REASON_MIXED = "mixed_text"
 REASON_MULTI = "multi_statement_or_tail_text"
+REASON_INVALID_SQL = "invalid_sql"
+REASON_SIDE_EFFECT = "unsafe_side_effect"
+
+# AST 白名单：根语句只能是 SELECT（含 WITH ... SELECT）或 SELECT 的集合运算。
+# 不把 DELETE/UPDATE/INSERT/CREATE/ALTER/DROP/事务/Command 等放进白名单；
+# 即使文本以 WITH 开头，也不靠字符串判断。
+_ALLOWED_AST_ROOTS = (exp.Select, exp.SetOperation)
+# 有副作用/可被用来拖垮会话的内置函数（AST Anonymous 节点，不是整句字符串黑名单）。
+_SIDE_EFFECT_FUNCTIONS = frozenset({
+    "sleep", "benchmark", "load_file", "get_lock", "release_lock",
+    "release_all_locks", "is_free_lock", "is_used_lock", "master_pos_wait",
+    "wait_for_executed_gtid_set",
+})
 
 
 def _strip_fences(text: str) -> str:
@@ -225,6 +242,48 @@ def _has_non_alias_cjk(skeleton: str) -> bool:
     return False
 
 
+def _sqlglot_readonly_rejection(statement: str) -> str | None:
+    """用 sqlglot(MySQL) 的 AST 做只读判定；通过返回 None，否则返回拦截 reason。
+
+    - 必须恰好解析为 1 条语句；
+    - 根节点只能是 Select / SetOperation（Union/Intersect/Except）；
+    - 树里不得有 Lock（FOR UPDATE / FOR SHARE / LOCK IN SHARE MODE）、
+      Into（SELECT ... INTO 语句）、Hint（/*+ ... */，可 SET_VAR 绕过）、Command；
+    - 拒绝 SLEEP/BENCHMARK/LOAD_FILE/GET_LOCK 等有副作用的函数调用；
+    - MySQL 可执行版本注释 /*! ... */ 会被服务器执行但 sqlglot 会当普通注释忽略，
+      因此必须显式拒绝。
+    """
+    # MySQL 条件注释 sqlglot 30.40 的 tokenizer 不保留（实测），见 tests。
+    if "/*!" in statement:
+        return REASON_SIDE_EFFECT
+    try:
+        parsed = sqlglot.parse(statement, read="mysql")
+    except ParseError:
+        return REASON_INVALID_SQL
+    except Exception:  # noqa: BLE001 - 解析器异常一律拒绝（fail closed）
+        return REASON_INVALID_SQL
+
+    parsed = [item for item in parsed if item is not None]
+    if len(parsed) != 1:
+        return REASON_MULTI
+    root = parsed[0]
+    if not isinstance(root, _ALLOWED_AST_ROOTS):
+        return REASON_NON_SELECT
+    for node in root.walk():
+        if isinstance(node, (exp.Lock, exp.Into, exp.Hint, exp.Command)):
+            return REASON_SIDE_EFFECT
+        if isinstance(node, exp.Anonymous) and str(node.name).lower() in _SIDE_EFFECT_FUNCTIONS:
+            return REASON_SIDE_EFFECT
+    return None
+
+
+def assert_readonly_select(statement: str) -> None:
+    """最后一道 AST 断言（execute_sql 在调用 DB 前再调一次）；不通过抛 ValueError。"""
+    reason = _sqlglot_readonly_rejection(statement)
+    if reason is not None:
+        raise ValueError(f"refusing non-read-only SQL: {reason}")
+
+
 def classify_sql_output(raw: str, source_hint: str = "") -> dict:
     """唯一判定纯函数：返回 `{"sql", "ok", "reason", "source_hint"}`。
 
@@ -263,6 +322,11 @@ def classify_sql_output(raw: str, source_hint: str = "") -> dict:
         return {"sql": "", "ok": False, "reason": REASON_MIXED, "source_hint": source_hint}
     if _has_non_alias_cjk(masked_statement):
         return {"sql": "", "ok": False, "reason": REASON_MIXED, "source_hint": source_hint}
+
+    # 文本启发式只负责原有 reason 归类；真正的只读边界由下面 sqlglot AST 判定。
+    ast_reason = _sqlglot_readonly_rejection(statement)
+    if ast_reason is not None:
+        return {"sql": "", "ok": False, "reason": ast_reason, "source_hint": source_hint}
 
     return {"sql": statement, "ok": True, "reason": "", "source_hint": source_hint}
 

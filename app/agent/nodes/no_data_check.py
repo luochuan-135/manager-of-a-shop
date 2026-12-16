@@ -96,6 +96,7 @@ async def no_data_check(state: DataAgentState, runtime: Runtime[DataAgentContext
                 return {
                     "behavior": "no_data",
                     "message": message,
+                    "no_data_reason": message,
                     "sql": "",
                     "intercept_reason": f"no_data: value_not_found:{value}",
                 }

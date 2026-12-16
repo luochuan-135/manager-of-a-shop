@@ -60,6 +60,7 @@ class DataAgentState(TypedDict):
     # C5 行为层：路由结果与行为输出
     behavior: NotRequired[str]  # answer/clarify/default/no_data/non_sql（needs_value_check 为内部态）
     message: NotRequired[str]  # 面向用户的行为文本（clarify/no_data/non_sql）
+    no_data_reason: NotRequired[str]  # N08-001: 明确的 no_data 证据（有则禁止执行 SQL，返回 no_data）
     clarify_question: NotRequired[str]  # clarify 时返回的追问
     default_assumption: NotRequired[str]  # default 时追加到生成 prompt 的默认口径
     behavior_context: NotRequired[dict]  # 行为上下文（behavior/default_assumption 等）
