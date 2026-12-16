@@ -38,23 +38,23 @@ function Fail([string]$Message) {
 function Resolve-Workspace {
     if (-not [string]::IsNullOrWhiteSpace($WorkspaceRoot)) {
         $candidate = [System.IO.Path]::GetFullPath($WorkspaceRoot)
-        if (Test-Path -LiteralPath (Join-Path $candidate '2_ziliao\docker\docker-compose.yaml')) {
+        if (Test-Path -LiteralPath (Join-Path $candidate 'infra\docker\docker-compose.yaml')) {
             return $candidate
         }
-        Fail ("-WorkspaceRoot does not contain 2_ziliao\docker\docker-compose.yaml: {0}" -f $candidate)
+        Fail ("-WorkspaceRoot does not contain infra\docker\docker-compose.yaml: {0}" -f $candidate)
     }
     $candidates = @(
-        (Join-Path $AppRoot '..\..\..'),
-        (Join-Path $AppRoot '..\..\..\..'),
+        $AppRoot,
+        (Join-Path $AppRoot '..'),
         (Join-Path $AppRoot '..\..')
     )
     foreach ($item in $candidates) {
         $candidate = [System.IO.Path]::GetFullPath($item)
-        if (Test-Path -LiteralPath (Join-Path $candidate '2_ziliao\docker\docker-compose.yaml')) {
+        if (Test-Path -LiteralPath (Join-Path $candidate 'infra\docker\docker-compose.yaml')) {
             return $candidate
         }
     }
-    Fail 'Cannot find 2_ziliao\docker\docker-compose.yaml. Pass -WorkspaceRoot.'
+    Fail 'Cannot find infra\docker\docker-compose.yaml. Pass -WorkspaceRoot.'
 }
 
 function Copy-Required([string]$Source, [string]$Destination) {
@@ -66,7 +66,7 @@ function Copy-Required([string]$Source, [string]$Destination) {
 
 # ---- resolve paths ---------------------------------------------------------
 $workspace  = Resolve-Workspace
-$baseDocker = Join-Path $workspace '2_ziliao\docker'
+$baseDocker = Join-Path $workspace 'infra\docker'
 $modelDir   = Join-Path $baseDocker 'embedding\bge-large-zh-v1.5'
 $sqlDir     = Join-Path $baseDocker 'mysql'
 $esDir      = Join-Path $baseDocker 'elasticsearch'

@@ -12,15 +12,15 @@ logging:
 db_meta:
   host: localhost
   port: 13307
-  user: atguigu
-  password: REDACTED_DB_PASSWORD
+  user: ${oc.env:DB_USER,dataagent_ro}
+  password: ${oc.env:DB_PASSWORD,''}
   database: meta
 
 db_dw:
   host: localhost
   port: 13307
-  user: atguigu
-  password: REDACTED_DB_PASSWORD
+  user: ${oc.env:DB_USER,dataagent_ro}
+  password: ${oc.env:DB_PASSWORD,''}
   database: dw
 
 qdrant:
@@ -36,7 +36,7 @@ embedding:
 
 es:
   host: localhost
-  port: 9200
+  port: 9200  # A08-008: 宿主发布端口已为 9200（9080 无 data_agent 索引）
   index_name: data_agent
 
 

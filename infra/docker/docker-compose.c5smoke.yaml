@@ -1,0 +1,9 @@
+# 临时覆盖：本机 9200 落在 Windows/Hyper-V 的 TCP 排除段（9193-9292），
+# docker 无法发布 9200。C5 行为冒烟期间把 ES 发布到 9080：
+#   docker compose -f docker-compose.yaml -f docker-compose.c5smoke.yaml up -d elasticsearch
+# 应用 conf/app_config.yaml 里的 ES 仍是 localhost:9200（B5 冻结配置，未改）。
+# 待 9200 可用后删除本文件并 `docker compose up -d elasticsearch` 恢复。
+services:
+  elasticsearch:
+    ports: !override
+      - "9080:9200"

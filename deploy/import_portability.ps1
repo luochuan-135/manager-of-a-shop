@@ -1,6 +1,6 @@
 #Requires -Version 5.1
 # Restore a portability bundle on a target machine.
-# It restores base assets under <WorkspaceRoot>\2_ziliao\docker and app-side configs.
+# It restores base assets under <WorkspaceRoot>\infra\docker and app-side configs.
 # It does NOT start Docker; the next step is bootstrap.ps1 -RebuildIndex.
 #
 # Usage:
@@ -36,17 +36,17 @@ function Resolve-Workspace {
         return [System.IO.Path]::GetFullPath($WorkspaceRoot)
     }
     $candidates = @(
-        (Join-Path $AppRoot '..\..\..'),
-        (Join-Path $AppRoot '..\..\..\..'),
+        $AppRoot,
+        (Join-Path $AppRoot '..'),
         (Join-Path $AppRoot '..\..')
     )
     foreach ($item in $candidates) {
         $candidate = [System.IO.Path]::GetFullPath($item)
-        if (Test-Path -LiteralPath (Join-Path $candidate '2_ziliao\docker\docker-compose.yaml')) {
+        if (Test-Path -LiteralPath (Join-Path $candidate 'infra\docker\docker-compose.yaml')) {
             return $candidate
         }
     }
-    Fail 'Cannot find 2_ziliao\docker. Pass -WorkspaceRoot <path-to-6_agentwenjiaoxitong>.'
+    Fail 'Cannot find infra\docker. Pass -WorkspaceRoot <path-to-6_agentwenjiaoxitong>.'
 }
 
 function Copy-DirContent([string]$Source, [string]$Destination, [switch]$Overwrite) {
@@ -129,7 +129,7 @@ if ($modelBytes -gt 0) {
     Ensure-FreeSpace $workspace ($modelBytes + 2GB)
 }
 
-$baseDocker = Join-Path $workspace '2_ziliao\docker'
+$baseDocker = Join-Path $workspace 'infra\docker'
 $destMysql  = Join-Path $baseDocker 'mysql'
 $destEs     = Join-Path $baseDocker 'elasticsearch'
 $destModel  = Join-Path $baseDocker 'embedding\bge-large-zh-v1.5'
@@ -152,7 +152,7 @@ if (Test-Path -LiteralPath (Join-Path $temp 'base\embedding\bge-large-zh-v1.5'))
     Copy-DirContent (Join-Path $temp 'base\embedding\bge-large-zh-v1.5') $destModel -Overwrite:$Force
 }
 else {
-    Write-Step 'Bundle has no model weights; put bge-large-zh-v1.5 under 2_ziliao\docker\embedding manually.'
+    Write-Step 'Bundle has no model weights; put bge-large-zh-v1.5 under infra\docker\embedding manually.'
 }
 
 $destMeta = Join-Path $AppRoot 'conf\meta_config.yaml'

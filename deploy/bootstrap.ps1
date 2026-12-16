@@ -9,8 +9,7 @@
 # - The base compose lives outside the app git repo (2_ziliao/docker). This script
 #   locates it by walking up from the app root, so no duplicated service definitions.
 # - Kibana is intentionally NOT started (only the four services the app needs).
-# - The ES host port is overridden to 9080 via docker-compose.c5smoke.yaml because
-#   9200 falls in the Windows/Hyper-V excluded port range on this machine.
+# - The ES host port is 9200 via infra/docker/docker-compose.yaml (the old c5smoke 9080 override is obsolete).
 # - Requires a real DEEPSEEK_API_KEY in deploy/.env before starting the api container.
 
 param(
@@ -85,23 +84,23 @@ function Ensure-DockerEngine {
 function Resolve-Workspace {
     if (-not [string]::IsNullOrWhiteSpace($WorkspaceRoot)) {
         $candidate = [System.IO.Path]::GetFullPath($WorkspaceRoot)
-        if (Test-Path -LiteralPath (Join-Path $candidate '2_ziliao\docker\docker-compose.yaml')) {
+        if (Test-Path -LiteralPath (Join-Path $candidate 'infra\docker\docker-compose.yaml')) {
             return $candidate
         }
-        Fail ("-WorkspaceRoot does not contain 2_ziliao\docker\docker-compose.yaml: {0}" -f $candidate)
+        Fail ("-WorkspaceRoot does not contain infra\docker\docker-compose.yaml: {0}" -f $candidate)
     }
     $candidates = @(
-        (Join-Path $AppRoot '..\..\..'),
-        (Join-Path $AppRoot '..\..\..\..'),
+        $AppRoot,
+        (Join-Path $AppRoot '..'),
         (Join-Path $AppRoot '..\..')
     )
     foreach ($item in $candidates) {
         $candidate = [System.IO.Path]::GetFullPath($item)
-        if (Test-Path -LiteralPath (Join-Path $candidate '2_ziliao\docker\docker-compose.yaml')) {
+        if (Test-Path -LiteralPath (Join-Path $candidate 'infra\docker\docker-compose.yaml')) {
             return $candidate
         }
     }
-    Fail 'Cannot find 2_ziliao\docker\docker-compose.yaml. Pass -WorkspaceRoot <path-to-6_agentwenjiaoxitong>.'
+    Fail 'Cannot find infra\docker\docker-compose.yaml. Pass -WorkspaceRoot <path-to-6_agentwenjiaoxitong>.'
 }
 
 function Test-TcpPort([int]$Port) {
@@ -131,7 +130,7 @@ function Wait-BaseServices {
     while ((Get-Date) -lt $deadline) {
         $bad = New-Object System.Collections.Generic.List[string]
         if (-not (Test-TcpPort 13307)) { $bad.Add('13307(mysql)') }
-        if (-not (Test-HttpOk 9080 '/')) { $bad.Add('9080(es)') }
+        if (-not (Test-HttpOk 9200 '/')) { $bad.Add('9200(es)') }
         if (-not (Test-TcpPort 6333)) { $bad.Add('6333(qdrant)') }
         if (-not (Test-HttpOk 8081 '/info')) { $bad.Add('8081(tei)') }
         if ($bad.Count -eq 0) {
@@ -186,8 +185,8 @@ function Wait-WebHealthy {
 
 # ---- main ------------------------------------------------------------------
 $workspace = Resolve-Workspace
-$baseCompose = Join-Path $workspace '2_ziliao\docker\docker-compose.yaml'
-$esOverride  = Join-Path $workspace '2_ziliao\docker\docker-compose.c5smoke.yaml'
+$baseCompose = Join-Path $workspace 'infra\docker\docker-compose.yaml'
+$esOverride  = Join-Path $workspace 'infra\docker\docker-compose.c5smoke.yaml'
 
 Write-Step ("Workspace root: {0}" -f $workspace)
 Ensure-DockerEngine

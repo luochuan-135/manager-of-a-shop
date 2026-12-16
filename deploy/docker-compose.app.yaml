@@ -31,6 +31,10 @@ services:
     environment:
       # 显式收敛时区，日志时间与宿主机一致
       TZ: ${TZ:-Asia/Shanghai}
+      # B10：默认生产 + 启用鉴权；JWT_SECRET/APP_API_TOKEN 由 deploy/.env 的 env_file 注入（不入镜像/前端）。
+      # 缺 JWT_SECRET 时 main import 会 RuntimeError，容器启动失败（fail-closed），secret 不写 dead default。
+      APP_ENV: ${APP_ENV:-prod}
+      SECURITY_ENABLED: ${SECURITY_ENABLED:-1}
     ports:
       - "${API_PORT:-8000}:8000"
     volumes:

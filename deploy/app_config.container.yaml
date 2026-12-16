@@ -20,18 +20,20 @@ logging:
     level: ${oc.env:LOG_CONSOLE_LEVEL,INFO}
 
 # 宿主端口 13307 是发布端口，容器内走内部端口 3306
+# A08-004: runtime 改用 SELECT-only 的 dataagent_ro（deploy/.env 的 DB_USER/DB_PASSWORD 注入，
+# 不再使用有 ALL PRIVILEGES 的 atguigu）；DB_PASSWORD 无默认值，缺失会启动失败（fail-closed）。
 db_meta:
   host: ${oc.env:DB_HOST,mysql}
   port: ${oc.env:DB_PORT,3306}
-  user: ${oc.env:DB_USER,atguigu}
-  password: ${oc.env:DB_PASSWORD,REDACTED_DB_PASSWORD}
+  user: ${oc.env:DB_USER,dataagent_ro}
+  password: ${oc.env:DB_PASSWORD,''}  # A08-004: 无默认，必须从 deploy/.env 注入只读账号口令
   database: ${oc.env:META_DATABASE,meta}
 
 db_dw:
   host: ${oc.env:DB_HOST,mysql}
   port: ${oc.env:DB_PORT,3306}
-  user: ${oc.env:DB_USER,atguigu}
-  password: ${oc.env:DB_PASSWORD,REDACTED_DB_PASSWORD}
+  user: ${oc.env:DB_USER,dataagent_ro}
+  password: ${oc.env:DB_PASSWORD,''}  # A08-004: 无默认，必须从 deploy/.env 注入只读账号口令
   database: ${oc.env:DW_DATABASE,dw}
 
 qdrant:

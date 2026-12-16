@@ -40,7 +40,9 @@ function Fail([string]$Message) {
 
 function Get-MySqlCounts {
     $sql = "SELECT table_schema, COUNT(*) FROM information_schema.tables WHERE table_schema IN ('dw','meta') GROUP BY table_schema;"
-    $raw = & docker exec mysql mysql --host=127.0.0.1 --user=atguigu --password=REDACTED_DB_PASSWORD --skip-column-names --batch -e $sql 2>$null
+    if ([string]::IsNullOrWhiteSpace($env:DB_PASSWORD)) { Fail 'DB_PASSWORD env is required (load deploy/.env)' }
+    $dbUser = if ($env:DB_USER) { $env:DB_USER } else { 'dataagent_ro' }
+    $raw = & docker exec -e "MYSQL_PWD=$env:DB_PASSWORD" mysql mysql --host=127.0.0.1 --user=$dbUser --skip-column-names --batch -e $sql 2>$null
     if ($LASTEXITCODE -ne 0) { Fail 'MySQL count query failed. Is the mysql container running?' }
     $counts = @{ dw = 0; meta = 0 }
     foreach ($line in $raw) {
@@ -54,9 +56,9 @@ function Get-MySqlCounts {
 
 function Get-EsCounts {
     try {
-        $indices = Invoke-RestMethod -Uri 'http://localhost:9080/_cat/indices?format=json' -TimeoutSec 10
+        $indices = Invoke-RestMethod -Uri 'http://localhost:9200/_cat/indices?format=json' -TimeoutSec 10
     }
-    catch { Fail ("ES is not reachable on 9080: {0}" -f $_.Exception.Message) }
+    catch { Fail ("ES is not reachable on 9200: {0}" -f $_.Exception.Message) }
     $docs = 0
     foreach ($idx in @($indices)) {
         $docs += [int64]$idx.'docs.count'
@@ -86,7 +88,7 @@ function Get-QdrantCounts {
 }
 
 function Get-ModelInfo {
-    $modelFile = Join-Path $AppRoot '..\..\..\2_ziliao\docker\embedding\bge-large-zh-v1.5\pytorch_model.bin'
+    $modelFile = Join-Path $AppRoot '..\..\..\infra\docker\embedding\bge-large-zh-v1.5\pytorch_model.bin'
     $modelFile = [System.IO.Path]::GetFullPath($modelFile)
     if (Test-Path -LiteralPath $modelFile) {
         $sizeGb = [math]::Round((Get-Item -LiteralPath $modelFile).Length / 1GB, 2)

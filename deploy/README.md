@@ -1,5 +1,7 @@
 # data-agent 容器化部署
 
+> **C 波更新（2026-12-15）**：基础编排现位于 `infra/docker/docker-compose.yaml`（旧 `2_ziliao/docker` 路径已过期）。首次需 `Copy-Item infra/docker/.env.example infra/docker/.env` 并填 `MYSQL_ROOT_PASSWORD/MYSQL_USER/MYSQL_PASSWORD`——compose 不再有明文或默认口令，缺 env 会直接报错。`deploy/.env` 的 `DB_USER/DB_PASSWORD` 由 `app/config/config_loader.py` 自动读取（宿主 `conf/app_config.yaml` 也走 env 占位）。`infra/docker/docker-compose.yaml` 的 ES 宿主端口统一为 9200。
+
 把应用侧容器化，与四个基础服务（MySQL/Elasticsearch/Qdrant/TEI）解耦：基础服务仍由 `2_ziliao/docker` 的 compose 项目（project 名 `dataagent`）管理，本目录只负责应用本身的两个服务——`api`（FastAPI）与 `web`（Nginx 静态前端）。应用侧改动为「密钥环境变量化 + 启动自检 fail-fast + 前端容器化」，未改评测、提示词与业务逻辑。
 
 ## 一、前置：先起四个基础服务（必须）
@@ -11,14 +13,14 @@
 docker compose -f 2_ziliao/docker/docker-compose.yaml -f 2_ziliao/docker/docker-compose.c5smoke.yaml up -d
 ```
 
-> 说明：`c5smoke.yaml` 把 ES 的宿主发布端口覆盖为 9080（9200 落在 Windows 端口排除段），容器内部仍是 9200，本编排不受影响。
+> 说明：当前 `infra/docker/docker-compose.yaml` 直接把 ES 宿主发布端口设为 9200（容器内 9200），不再使用 c5smoke 的 9080 覆盖；评测默认也从 conf/env 读取 9200。
 
 端口对照（**容器内一律用内部端口**，见 `deploy/.env.example` 注释）：
 
 | 服务 | 容器内端口 | 宿主发布端口 |
 |---|---|---|
 | mysql | 3306 | 13307 |
-| elasticsearch | 9200 | 9080 |
+| elasticsearch | 9200 | 9200 |
 | qdrant | 6333 | 未发布（仅容器网络） |
 | embedding (TEI) | 80 | 8081 |
 
@@ -128,7 +130,7 @@ docker compose -f deploy/docker-compose.app.yaml down -v       # 连同 api_logs
 |---|---|
 | 容器反复重启（Restarting） | `docker logs dataagent-api` 看启动报错；最常见是 `.env` 缺 `DEEPSEEK_API_KEY`（报 `RuntimeError: DEEPSEEK_API_KEY is not set`）；其次是配置路径问题：`docker exec dataagent-api ls conf` 应显示 `app_config.yaml` |
 | 连不上 MySQL/ES/Qdrant/TEI | 先确认基础服务活着：`docker ps`（mysql/elasticsearch/embedding/qdrant）；再确认 `docker exec dataagent-api cat conf/app_config.yaml` 里 host 是 `mysql/elasticsearch/embedding/qdrant`（容器网络服务名），且端口是内部端口（3306/9200/6333/80） |
-| 宿主机直连测试通、容器内不通 | 检查 `.env` 是否把端口误写成宿主发布端口（13307/9080/8081） |
+| 宿主机直连测试通、容器内不通 | 检查 `.env` 是否把端口误写成宿主发布端口（13307/9200/8081） |
 | 冒烟返回 `401 Authentication Fails` | `deploy/.env` 的 `DEEPSEEK_API_KEY` 仍是占位符或已失效；换成后台新生成的 Key 后 `docker compose -f deploy/docker-compose.app.yaml up -d` 重建容器 |
 | 访问 8099 返回 502 / 连接被拒 | `docker ps` 看 `dataagent-web` 是否 healthy；`docker logs dataagent-web`。api 未 healthy 时 Nginx 启动会因解析不到 `api` 主机名直接退出，等 api 恢复后执行 `docker compose -f deploy/docker-compose.app.yaml up -d web` |
 | 页面能打开但结果一次性出现 / 长时间空白 | 确认 `deploy/frontend/nginx.conf` 的 `/api/` 段包含 `proxy_buffering off;`，且 web 镜像是用当前代码重建的（`docker compose -f deploy/docker-compose.app.yaml up -d --build web`） |
