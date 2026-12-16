@@ -11,7 +11,7 @@
 #   5. 环境前置检查：套件启动时起一个**临时 TcpListener（随机端口）**，
 #      除 C13（故意用不可达端口 1 造超时）外，全部用例传 -ServicePorts <该端口>，
 #      既证明“端口可达 → 继续”，又不依赖本机 Docker 是否真的起来了，用例可重复。
-#      注意：HTTP 200 校验**只在端口号属于默认集合 9080/6333/8081 时启用**，
+#      注意：HTTP 200 校验**只在端口号属于默认集合 9200/6333/8081 时启用**，
 #      随机端口只做 TCP，所以临时监听器无需真实 HTTP 服务。
 #   6. Docker 引擎探测：套件启动时把一个“假 docker.cmd（恒 exit 0）”前置到子进程
 #      PATH，使既有用例不依赖本机 Docker 状态；S4/S5/S7 再各自前置自己的假 docker.cmd
@@ -52,7 +52,7 @@ $envPathBackup = $env:PATH
 $env:PATH = $fakeOkDir + ';' + $env:PATH
 
 # 临时 TCP 监听器（随机端口）：供除 C13 外的全部用例当作“环境已就绪”的服务端口；
-# 随机端口不属于默认集合 9080/6333/8081，按实现只做 TCP 探测，不发 HTTP 请求。
+# 随机端口不属于默认集合 9200/6333/8081，按实现只做 TCP 探测，不发 HTTP 请求。
 $listener = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback, 0)
 $listener.Start()
 $svcPort = [int]$listener.LocalEndpoint.Port

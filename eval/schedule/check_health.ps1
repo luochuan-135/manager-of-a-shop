@@ -6,7 +6,7 @@ $failed = @()
 
 $checks = @(
     @{ Name = 'mysql(13307)';        Type = 'tcp';  Port = 13307 },
-    @{ Name = 'elasticsearch(9080)'; Type = 'http'; Url = 'http://localhost:9080/' },
+    @{ Name = 'elasticsearch(9200)'; Type = 'http'; Url = 'http://localhost:9200/' },
     @{ Name = 'qdrant(6333)';        Type = 'http'; Url = 'http://localhost:6333/collections' },
     @{ Name = 'tei(8081)';           Type = 'http'; Url = 'http://localhost:8081/info' }
 )

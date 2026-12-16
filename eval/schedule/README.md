@@ -1,6 +1,6 @@
 # 每日门禁定时任务（D2R2-lite 3 天窗口）
 
-- 环境：Windows 11 + PowerShell 5；代码目录 `E:\Project\ai_product\xiangmu2zu\6_agentwenjiaoxitong\3_code\data-agent\data-agent`
+- 环境：Windows 11 + PowerShell 5；代码目录 `E:\Project\ai_product\projects\08-data-agent`
 - 任务（两个，**同一包装器**）：
   | 任务名 | 触发 | 作用 |
   | --- | --- | --- |
@@ -40,13 +40,13 @@
 ### 2.1 主任务（XML 模板，推荐）
 
 ```powershell
-schtasks /create /TN Text2SQL_DailyGate /XML "E:\Project\ai_product\xiangmu2zu\6_agentwenjiaoxitong\3_code\data-agent\data-agent\eval\schedule\daily_gate_task.xml" /F
+schtasks /create /TN Text2SQL_DailyGate /XML "E:\Project\ai_product\projects\08-data-agent\eval\schedule\daily_gate_task.xml" /F
 ```
 
 ### 2.2 登录补偿任务（XML 模板）
 
 ```powershell
-schtasks /create /TN Text2SQL_DailyGate_ONLOGON /XML "E:\Project\ai_product\xiangmu2zu\6_agentwenjiaoxitong\3_code\data-agent\data-agent\eval\schedule\daily_gate_onlogon.xml" /F
+schtasks /create /TN Text2SQL_DailyGate_ONLOGON /XML "E:\Project\ai_product\projects\08-data-agent\eval\schedule\daily_gate_onlogon.xml" /F
 ```
 
 > 两个 XML 均为 **UTF-16（BOM `FF FE`）**，符合 `schtasks /create /XML` 要求。
@@ -57,7 +57,7 @@ schtasks /create /TN Text2SQL_DailyGate_ONLOGON /XML "E:\Project\ai_product\xian
 
 ```powershell
 schtasks /create /SC DAILY /ST 10:00 /TN Text2SQL_DailyGate /F `
-  /TR "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"E:\Project\ai_product\xiangmu2zu\6_agentwenjiaoxitong\3_code\data-agent\data-agent\eval\schedule\run_daily_gate.ps1\"" `
+  /TR "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"E:\Project\ai_product\projects\08-data-agent\eval\schedule\run_daily_gate.ps1\"" `
   /SD 2026-10-30
 ```
 
@@ -67,7 +67,7 @@ schtasks /create /SC DAILY /ST 10:00 /TN Text2SQL_DailyGate /F `
 ### 2.4 管理员提权兜底
 
 ```powershell
-Start-Process powershell -Verb RunAs -ArgumentList '-NoProfile','-Command',"schtasks /create /TN Text2SQL_DailyGate /XML 'E:\Project\ai_product\xiangmu2zu\6_agentwenjiaoxitong\3_code\data-agent\data-agent\eval\schedule\daily_gate_task.xml' /F"
+Start-Process powershell -Verb RunAs -ArgumentList '-NoProfile','-Command',"schtasks /create /TN Text2SQL_DailyGate /XML 'E:\Project\ai_product\projects\08-data-agent\eval\schedule\daily_gate_task.xml' /F"
 ```
 
 ## 3. 查询命令
@@ -140,7 +140,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "…\eval\schedule\run_daily
 | 现象 | 原因 | 处理 |
 | --- | --- | --- |
 | 任务 `Last Result = 0x1` | 门禁判红（探针 flaky / smoke 失败 / 未登记 stable_fail） | **只读归因**，看 `eval/reports/D2R2L_DAY<n>_摘要.md` 与日志；不改码 |
-| 任务 `Last Result = 0x2` | 包装脚本自身异常（Python/报告/JSON/路径问题） | 看日志首行时间戳定位；确认 `.venv\Scripts\python.exe` 存在、ES `localhost:9080` 可达 |
+| 任务 `Last Result = 0x2` | 包装脚本自身异常（Python/报告/JSON/路径问题） | 看日志首行时间戳定位；确认 `.venv\Scripts\python.exe` 存在、ES `localhost:9200` 可达 |
 | 任务显示 `Running` 长时间不结束 | ES 不可达导致 smoke/探针超时 | 检查 ES；主任务 2 小时强杀、ONLOGON 1 小时强杀 |
 | 日志出现 `锁被占用` | 另一任务正在跑，或残留锁未超时 | 正常跳过；确认无进程后等待 2 小时或手动删除 `.daily_gate.lock` |
 | 日志出现 `stale lock removed` | 上次异常退出留下锁，已超过 2 小时 | 自动恢复，无需人工 |
