@@ -1,0 +1,32 @@
+{
+  "method": "simhash64+token_jaccard",
+  "thresholds": {
+    "hamming_distance": 3,
+    "jaccard": 0.85
+  },
+  "candidate_count": 367,
+  "datasets": [
+    {
+      "group": "c5_dev",
+      "records": 60,
+      "hits": 0
+    },
+    {
+      "group": "c5_holdout",
+      "records": 30,
+      "hits": 0
+    },
+    {
+      "group": "mt_dev",
+      "records": 16,
+      "hits": 0
+    }
+  ],
+  "total_hits": 0,
+  "hits": [],
+  "holdout_content_logged": false,
+  "clean_count": 367,
+  "quarantine_file": "quarantine.jsonl",
+  "quarantine_written": 0,
+  "quarantine_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

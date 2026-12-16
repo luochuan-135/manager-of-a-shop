@@ -2,10 +2,12 @@
   "crawler": {
     "name": "region_reference",
     "script": "eval/crawlers/fetch_region_reference.py",
-    "fetched_at": "2026-12-16T14:05:15+08:00",
+    "parser_version": "region-reference-parser-1.0.0",
+    "fetched_at": "2026-12-16T14:25:36+08:00",
     "timezone": "Asia/Shanghai",
     "reproduce_command": ".venv\\Scripts\\python.exe eval\\crawlers\\fetch_region_reference.py"
   },
+  "parser_version": "region-reference-parser-1.0.0",
   "source": {
     "name": "modood/Administrative-divisions-of-China",
     "repo_url": "https://github.com/modood/Administrative-divisions-of-China",
@@ -30,14 +32,25 @@
         "size": 1081,
         "size_matches_decoded": true,
         "sha256": "a7e6a230102fee054daa7f63d91ca8da4320c11a2ddd4e5f093999b579fd7d4f",
+        "decoded_sha256": "a7e6a230102fee054daa7f63d91ca8da4320c11a2ddd4e5f093999b579fd7d4f",
+        "raw_api_sha256": "3d5dad76465fc8aa5df84b0640a104e10ba39bf169e9bf7339cb89766bc8e71d",
         "raw_api_file": "raw/provinces_api.json",
         "decoded_file": "raw/provinces.json",
-        "fetched_at": "2026-12-16T14:05:15+08:00",
+        "fetched_at": "2026-12-16T14:25:36+08:00",
         "headers": {
           "status": "200",
           "etag": "\"8b1417706e4911ac145ec2672f1ff747b065be85\"",
-          "x-ratelimit-remaining": "32",
+          "x-ratelimit-remaining": "57",
           "content_type": "application/json; charset=utf-8"
+        },
+        "http": {
+          "status": "200",
+          "headers": {
+            "status": "200",
+            "etag": "\"8b1417706e4911ac145ec2672f1ff747b065be85\"",
+            "x-ratelimit-remaining": "57",
+            "content_type": "application/json; charset=utf-8"
+          }
         }
       },
       {
@@ -49,14 +62,25 @@
         "size": 19528,
         "size_matches_decoded": true,
         "sha256": "3f569aaa0bfbeba72f1597657511c64f54107baae71710fef7146f390a41af32",
+        "decoded_sha256": "3f569aaa0bfbeba72f1597657511c64f54107baae71710fef7146f390a41af32",
+        "raw_api_sha256": "6f532a932d7ae7d7fc6e6c7ae5a7bc0931048cecaf52ab787db2207c68c75abe",
         "raw_api_file": "raw/cities_api.json",
         "decoded_file": "raw/cities.json",
-        "fetched_at": "2026-12-16T14:05:15+08:00",
+        "fetched_at": "2026-12-16T14:25:36+08:00",
         "headers": {
           "status": "200",
           "etag": "\"db79349bfb35da6eb071ca42c94218794bd60438\"",
-          "x-ratelimit-remaining": "31",
+          "x-ratelimit-remaining": "56",
           "content_type": "application/json; charset=utf-8"
+        },
+        "http": {
+          "status": "200",
+          "headers": {
+            "status": "200",
+            "etag": "\"db79349bfb35da6eb071ca42c94218794bd60438\"",
+            "x-ratelimit-remaining": "56",
+            "content_type": "application/json; charset=utf-8"
+          }
         }
       },
       {
@@ -68,14 +92,25 @@
         "size": 8028,
         "size_matches_decoded": true,
         "sha256": "546616aa6ec7239d9bcf02cb063539652604162b1ab74ef65293537c54ea3534",
+        "decoded_sha256": "546616aa6ec7239d9bcf02cb063539652604162b1ab74ef65293537c54ea3534",
+        "raw_api_sha256": "c347215dec9ef3f87a2241e463c1a581a1958c127c7f96652fce611270fb727d",
         "raw_api_file": "raw/hk_mo_tw_api.json",
         "decoded_file": "raw/hk_mo_tw.json",
-        "fetched_at": "2026-12-16T14:05:15+08:00",
+        "fetched_at": "2026-12-16T14:25:36+08:00",
         "headers": {
           "status": "200",
           "etag": "\"1ebb86b6f8ff2f5072caaacaf33ed0428dec2b9c\"",
-          "x-ratelimit-remaining": "30",
+          "x-ratelimit-remaining": "55",
           "content_type": "application/json; charset=utf-8"
+        },
+        "http": {
+          "status": "200",
+          "headers": {
+            "status": "200",
+            "etag": "\"1ebb86b6f8ff2f5072caaacaf33ed0428dec2b9c\"",
+            "x-ratelimit-remaining": "55",
+            "content_type": "application/json; charset=utf-8"
+          }
         }
       }
     ],
@@ -332,6 +367,6 @@
   "output": {
     "data_file": "eval/crawlers/evidence/region_reference/region_reference.jsonl",
     "record_count": 367,
-    "sha256": "d00e9f5f0b49bcf0f05914039988ababbd344fd62e924c756f21839b985a37fa"
+    "sha256": "65f342bbb352cc8aa249d3d83156b938b2b9d8489ddc473fe36b7ce5667c8e55"
   }
 }

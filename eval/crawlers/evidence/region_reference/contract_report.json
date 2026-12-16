@@ -1,0 +1,127 @@
+{
+  "ok": true,
+  "evidence_dir": "E:\\Project\\ai_product\\projects\\08-data-agent\\eval\\crawlers\\evidence\\region_reference",
+  "manifest_errors": [],
+  "contamination": {
+    "method": "simhash64+token_jaccard",
+    "thresholds": {
+      "hamming_distance": 3,
+      "jaccard": 0.85
+    },
+    "candidate_count": 367,
+    "datasets": [
+      {
+        "group": "c5_dev",
+        "records": 60,
+        "hits": 0
+      },
+      {
+        "group": "c5_holdout",
+        "records": 30,
+        "hits": 0
+      },
+      {
+        "group": "mt_dev",
+        "records": 16,
+        "hits": 0
+      }
+    ],
+    "total_hits": 0,
+    "hits": [],
+    "holdout_content_logged": false,
+    "clean_count": 367,
+    "quarantine_file": "quarantine.jsonl",
+    "quarantine_written": 0,
+    "quarantine_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "contract": {
+    "ok": true,
+    "errors": [],
+    "warnings": [
+      "single_source_repo"
+    ],
+    "metrics": {
+      "record_count": 367,
+      "validated_count": 367,
+      "by_level": {
+        "city": 333,
+        "province": 34
+      },
+      "field_coverage": {
+        "canonical_name": 1.0,
+        "short_name": 1.0,
+        "level": 1.0,
+        "province_name": 1.0,
+        "source_file": 1.0,
+        "source_url": 1.0,
+        "source_commit": 1.0,
+        "fetched_at": 1.0,
+        "license": 1.0,
+        "code": 0.9918,
+        "aliases": 0.891,
+        "parent_code": 0.9074
+      },
+      "duplicate_keys": [],
+      "duplicate_key_count": 0,
+      "orphan_parent_count": 0,
+      "unknown_parent_codes": [],
+      "source_commits": [
+        "c49d495b40ac73eb1a66f6eeae5f8fd10696f035"
+      ],
+      "licenses": [
+        "WTFPL"
+      ],
+      "source_files": [
+        "dist/HK-MO-TW.json",
+        "dist/cities.json",
+        "dist/provinces.json"
+      ],
+      "source_repos": [
+        "https://github.com"
+      ],
+      "levels": [
+        "city",
+        "province"
+      ],
+      "freshness": {
+        "max_age_days": 30,
+        "max_future_skew_days": 1,
+        "checked_at": "2026-12-16T06:34:45.729158+00:00",
+        "oldest_age_days": 0.01,
+        "newest_age_days": 0.01
+      }
+    },
+    "thresholds": {
+      "min_records": 300,
+      "required_coverage": 1.0,
+      "min_code_coverage": 0.99,
+      "min_alias_coverage": 0.85,
+      "min_parent_code_coverage": 0.9,
+      "max_age_days": 30,
+      "max_future_skew_days": 1,
+      "min_levels": 2,
+      "min_source_files": 2
+    }
+  },
+  "baseline_diff": {
+    "previous_present": true,
+    "added_count": 0,
+    "removed_count": 0,
+    "changed_count": 0,
+    "added": [],
+    "removed": [],
+    "changed": [],
+    "record_count_delta": 0
+  },
+  "isolation": {
+    "candidate_only": true,
+    "policy": "candidate data must pass contamination+contract gates and never be written into gold/frozen datasets or DW",
+    "frozen_artifacts": {
+      "eval/dataset/nl2sql_C5.jsonl": "80f937d7c136fb6a2a9bfedb3749a595b7d27bcfe8ce45d43460dcb61432b30c",
+      "eval/split_C5_dev_holdout.json": "075573fd0c7b3b7e5523b308a0052c7d9e96f3ec59285be030085a3da9f30514",
+      "eval/dataset/nl2sql_mt_dev.jsonl": "479743730c8b743a703659b1621f2348c52391eb2d698338f05346a0ba17edc1",
+      "infra/docker/mysql/dw.sql": "812a2d38e475a562d0f470733549632a8185d91d211aa70e15477ab303273cf1"
+    },
+    "frozen_artifacts_modified_by_validation": false
+  }
+}

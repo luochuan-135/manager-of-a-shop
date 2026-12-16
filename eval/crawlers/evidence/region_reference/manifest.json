@@ -1,0 +1,173 @@
+{
+  "manifest_version": 1,
+  "parser_version": "region-reference-parser-1.0.0",
+  "generated_at": "2026-12-16T14:25:36+08:00",
+  "fetched_at": "2026-12-16T14:25:36+08:00",
+  "commit_sha": "c49d495b40ac73eb1a66f6eeae5f8fd10696f035",
+  "source": {
+    "name": "modood/Administrative-divisions-of-China",
+    "repo_url": "https://github.com/modood/Administrative-divisions-of-China",
+    "license": "WTFPL",
+    "commit_sha": "c49d495b40ac73eb1a66f6eeae5f8fd10696f035",
+    "repo": {
+      "full_name": "modood/Administrative-divisions-of-China",
+      "html_url": "https://github.com/modood/Administrative-divisions-of-China",
+      "default_branch": "master",
+      "license_spdx": "WTFPL",
+      "description": "中华人民共和国行政区划：省级（省份）、 地级（城市）、 县级（区县）、 乡级（乡镇街道）、 村级（村委会居委会） ，中国省市区镇村二级三级四级五级联动地址数据。",
+      "commit_sha": "c49d495b40ac73eb1a66f6eeae5f8fd10696f035",
+      "commit_date": "2025-12-27T10:03:06Z"
+    }
+  },
+  "files": [
+    {
+      "key": "provinces",
+      "path": "dist/provinces.json",
+      "api_url": "https://api.github.com/repos/modood/Administrative-divisions-of-China/contents/dist/provinces.json?ref=c49d495b40ac73eb1a66f6eeae5f8fd10696f035",
+      "html_url": "https://github.com/modood/Administrative-divisions-of-China/blob/c49d495b40ac73eb1a66f6eeae5f8fd10696f035/dist/provinces.json",
+      "blob_sha": "8b1417706e4911ac145ec2672f1ff747b065be85",
+      "size": 1081,
+      "size_matches_decoded": true,
+      "sha256": "a7e6a230102fee054daa7f63d91ca8da4320c11a2ddd4e5f093999b579fd7d4f",
+      "decoded_sha256": "a7e6a230102fee054daa7f63d91ca8da4320c11a2ddd4e5f093999b579fd7d4f",
+      "raw_api_sha256": "3d5dad76465fc8aa5df84b0640a104e10ba39bf169e9bf7339cb89766bc8e71d",
+      "raw_api_file": "raw/provinces_api.json",
+      "decoded_file": "raw/provinces.json",
+      "fetched_at": "2026-12-16T14:25:36+08:00",
+      "headers": {
+        "status": "200",
+        "etag": "\"8b1417706e4911ac145ec2672f1ff747b065be85\"",
+        "x-ratelimit-remaining": "57",
+        "content_type": "application/json; charset=utf-8"
+      },
+      "http": {
+        "status": "200",
+        "headers": {
+          "status": "200",
+          "etag": "\"8b1417706e4911ac145ec2672f1ff747b065be85\"",
+          "x-ratelimit-remaining": "57",
+          "content_type": "application/json; charset=utf-8"
+        }
+      }
+    },
+    {
+      "key": "cities",
+      "path": "dist/cities.json",
+      "api_url": "https://api.github.com/repos/modood/Administrative-divisions-of-China/contents/dist/cities.json?ref=c49d495b40ac73eb1a66f6eeae5f8fd10696f035",
+      "html_url": "https://github.com/modood/Administrative-divisions-of-China/blob/c49d495b40ac73eb1a66f6eeae5f8fd10696f035/dist/cities.json",
+      "blob_sha": "db79349bfb35da6eb071ca42c94218794bd60438",
+      "size": 19528,
+      "size_matches_decoded": true,
+      "sha256": "3f569aaa0bfbeba72f1597657511c64f54107baae71710fef7146f390a41af32",
+      "decoded_sha256": "3f569aaa0bfbeba72f1597657511c64f54107baae71710fef7146f390a41af32",
+      "raw_api_sha256": "6f532a932d7ae7d7fc6e6c7ae5a7bc0931048cecaf52ab787db2207c68c75abe",
+      "raw_api_file": "raw/cities_api.json",
+      "decoded_file": "raw/cities.json",
+      "fetched_at": "2026-12-16T14:25:36+08:00",
+      "headers": {
+        "status": "200",
+        "etag": "\"db79349bfb35da6eb071ca42c94218794bd60438\"",
+        "x-ratelimit-remaining": "56",
+        "content_type": "application/json; charset=utf-8"
+      },
+      "http": {
+        "status": "200",
+        "headers": {
+          "status": "200",
+          "etag": "\"db79349bfb35da6eb071ca42c94218794bd60438\"",
+          "x-ratelimit-remaining": "56",
+          "content_type": "application/json; charset=utf-8"
+        }
+      }
+    },
+    {
+      "key": "hk_mo_tw",
+      "path": "dist/HK-MO-TW.json",
+      "api_url": "https://api.github.com/repos/modood/Administrative-divisions-of-China/contents/dist/HK-MO-TW.json?ref=c49d495b40ac73eb1a66f6eeae5f8fd10696f035",
+      "html_url": "https://github.com/modood/Administrative-divisions-of-China/blob/c49d495b40ac73eb1a66f6eeae5f8fd10696f035/dist/HK-MO-TW.json",
+      "blob_sha": "1ebb86b6f8ff2f5072caaacaf33ed0428dec2b9c",
+      "size": 8028,
+      "size_matches_decoded": true,
+      "sha256": "546616aa6ec7239d9bcf02cb063539652604162b1ab74ef65293537c54ea3534",
+      "decoded_sha256": "546616aa6ec7239d9bcf02cb063539652604162b1ab74ef65293537c54ea3534",
+      "raw_api_sha256": "c347215dec9ef3f87a2241e463c1a581a1958c127c7f96652fce611270fb727d",
+      "raw_api_file": "raw/hk_mo_tw_api.json",
+      "decoded_file": "raw/hk_mo_tw.json",
+      "fetched_at": "2026-12-16T14:25:36+08:00",
+      "headers": {
+        "status": "200",
+        "etag": "\"1ebb86b6f8ff2f5072caaacaf33ed0428dec2b9c\"",
+        "x-ratelimit-remaining": "55",
+        "content_type": "application/json; charset=utf-8"
+      },
+      "http": {
+        "status": "200",
+        "headers": {
+          "status": "200",
+          "etag": "\"1ebb86b6f8ff2f5072caaacaf33ed0428dec2b9c\"",
+          "x-ratelimit-remaining": "55",
+          "content_type": "application/json; charset=utf-8"
+        }
+      }
+    }
+  ],
+  "target_fields": [
+    "canonical_name",
+    "short_name",
+    "aliases",
+    "code",
+    "level",
+    "parent_code",
+    "province_name",
+    "source_file",
+    "source_url",
+    "source_commit",
+    "fetched_at",
+    "license"
+  ],
+  "field_mapping": {
+    "dist/provinces.json": {
+      "code": "code",
+      "name": "canonical_name",
+      "constant": {
+        "level": "province",
+        "parent_code": null,
+        "province_name": "canonical_name"
+      }
+    },
+    "dist/cities.json": {
+      "code": "code",
+      "name": "canonical_name",
+      "provinceCode": "parent_code",
+      "province_name": "lookup(provinces.code->name); placeholder names filtered"
+    },
+    "dist/HK-MO-TW.json": {
+      "top-level keys": "canonical_name",
+      "constant": {
+        "level": "province",
+        "code": null,
+        "parent_code": null,
+        "province_name": "canonical_name"
+      },
+      "nested detail": "kept in raw file only"
+    }
+  },
+  "compliance": {
+    "public_data_only": true,
+    "login_or_captcha_bypass": false,
+    "request_interval_seconds": 0.5,
+    "max_retries": 3,
+    "retry_strategy": "exponential backoff (2s, 4s) + 0.5s spacing",
+    "user_agent": "manager-of-a-shop-data-agent/0.1 (public-data-research; python-urllib)",
+    "api": "GitHub REST Contents API (public, GET only)"
+  },
+  "output": {
+    "data_file": "region_reference.jsonl",
+    "sha256": "65f342bbb352cc8aa249d3d83156b938b2b9d8489ddc473fe36b7ce5667c8e55",
+    "record_count": 367,
+    "by_level": {
+      "province": 34,
+      "city": 333
+    }
+  }
+}
