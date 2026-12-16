@@ -82,6 +82,11 @@
     .top{flex-wrap:wrap;gap:10px}
     .sub{letter-spacing:.6px}
   }
+  .auth-row{display:flex;gap:8px}
+  .auth-row input{flex:1;background:#0a1119;border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--txt);outline:none;font-size:12px}
+  .auth-row button{padding:8px 12px;border:0;border-radius:8px;background:#2c6fd0;color:#fff;cursor:pointer;font-size:12px}
+  .auth-row button.secondary{background:#1c2a3c}
+  .auth-row button:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -102,6 +107,15 @@
 
   <div class="grid">
     <div>
+      <div class="card" style="margin-bottom:16px">
+        <h2>登录</h2>
+        <div class="auth-row">
+          <input id="apiToken" type="password" autocomplete="off" placeholder="APP_API_TOKEN" />
+          <button id="loginBtn">登录</button>
+          <button id="logoutBtn" class="secondary" hidden>退出</button>
+        </div>
+        <div class="meta"><div>状态 <b id="authState">未登录</b></div></div>
+      </div>
       <div class="card">
         <h2>提问</h2>
         <textarea id="q">帮我看下今年第一季度整体销售额怎么样</textarea>
@@ -150,6 +164,64 @@ const stEl = document.getElementById('st');
 const runBtn = document.getElementById('run');
 const resultBox = document.getElementById('resultBox');
 const stampEl = document.getElementById('stamp');
+const authStateEl = document.getElementById('authState');
+const apiTokenInput = document.getElementById('apiToken');
+const loginBtn = document.getElementById('loginBtn');
+const logoutBtn = document.getElementById('logoutBtn');
+const JWT_STORAGE_KEY = 'dataagent_jwt';
+const JWT_EXP_STORAGE_KEY = 'dataagent_jwt_exp';
+let jwtToken = '';
+let jwtExpiresAt = 0;
+try {
+  jwtToken = localStorage.getItem(JWT_STORAGE_KEY) || '';
+  jwtExpiresAt = Number(localStorage.getItem(JWT_EXP_STORAGE_KEY) || 0);
+} catch(e) { jwtToken = ''; jwtExpiresAt = 0; }
+
+function setAuthState(text, color){
+  authStateEl.textContent = text;
+  if(color) authStateEl.style.color = color;
+}
+
+function clearJwt(){
+  jwtToken = ''; jwtExpiresAt = 0;
+  try { localStorage.removeItem(JWT_STORAGE_KEY); localStorage.removeItem(JWT_EXP_STORAGE_KEY); } catch(e) {}
+  logoutBtn.hidden = true;
+}
+
+function tokenIsValid(){
+  return !!jwtToken && (!jwtExpiresAt || Date.now() < jwtExpiresAt * 1000);
+}
+
+async function login(){
+  loginBtn.disabled = true;
+  const raw = String(apiTokenInput.value || '').trim();
+  if(!raw){ setAuthState('请输入访问令牌', '#ffb454'); loginBtn.disabled = false; return; }
+  try {
+    const resp = await fetch('/api/login', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({api_token: raw})
+    });
+    if(resp.status === 401){ setAuthState('访问令牌无效', '#ff6b6b'); return; }
+    if(!resp.ok){ setAuthState('登录失败 ('+resp.status+')', '#ff6b6b'); return; }
+    const data = await resp.json();
+    if(!data.access_token) throw new Error('登录响应缺少 access_token');
+    jwtToken = data.access_token;
+    jwtExpiresAt = Number(data.expires_at || 0);
+    try { localStorage.setItem(JWT_STORAGE_KEY, jwtToken); localStorage.setItem(JWT_EXP_STORAGE_KEY, String(jwtExpiresAt)); } catch(e) {}
+    apiTokenInput.value = '';
+    logoutBtn.hidden = false;
+    setAuthState('已登录', '#35d399');
+    addLog('✓ 登录成功', 'ok');
+  } catch(e) {
+    setAuthState('登录失败: '+e.message, '#ff6b6b');
+  } finally { loginBtn.disabled = false; }
+}
+
+function logout(){
+  clearJwt();
+  setAuthState('未登录', '#8496ad');
+  addLog('已退出登录', 'ok');
+}
 
 STAGES.forEach((name,i)=>{
   const d = document.createElement('div');
@@ -185,11 +257,33 @@ function addLog(text, cls){
   logEl.scrollTop = logEl.scrollHeight;
 }
 
+function resultHeading(){
+  const h = document.createElement('h2');
+  h.style.margin = '2px 0 8px';
+  h.textContent = '查询结果';
+  return h;
+}
+
+function showResultMessage(text, color){
+  // 全部用 textContent：LLM message / error 含 HTML 时只显示成文字，不进入 innerHTML。
+  const box = document.createElement('div');
+  box.className = 'empty';
+  if(color) box.style.color = color;
+  box.textContent = String(text);
+  resultBox.textContent = '';
+  resultBox.appendChild(resultHeading());
+  resultBox.appendChild(box);
+}
+
 function renderResult(rows){
-  let html = '<h2 style="margin:2px 0 8px">查询结果</h2>';
+  // 所有不可信值（列名/单元格/message）都走 textContent / createElement，不拼 innerHTML。
+  resultBox.textContent = '';
+  resultBox.appendChild(resultHeading());
   if(!Array.isArray(rows) || rows.length === 0){
-    html += '<div class="empty">查询成功，但结果为空</div>';
-    resultBox.innerHTML = html;
+    const empty = document.createElement('div');
+    empty.className = 'empty';
+    empty.textContent = '查询成功，但结果为空';
+    resultBox.appendChild(empty);
     return;
   }
   const keys = Object.keys(rows[0] || {});
@@ -197,14 +291,35 @@ function renderResult(rows){
     const raw = rows[0][keys[0]];
     const num = Number(raw);
     if(raw !== null && raw !== undefined && String(raw).trim() !== '' && Number.isFinite(num)){
-      html += `<div class="big"><span class="k">${keys[0]}</span>
-               <span class="v">${num.toLocaleString('zh-CN',{maximumFractionDigits:2})}</span></div>`;
+      const big = document.createElement('div'); big.className = 'big';
+      const k = document.createElement('span'); k.className = 'k'; k.textContent = String(keys[0]);
+      const v = document.createElement('span'); v.className = 'v';
+      v.textContent = num.toLocaleString('zh-CN',{maximumFractionDigits:2});
+      big.appendChild(k); big.appendChild(v);
+      resultBox.appendChild(big);
     }
   }
-  html += '<table><thead><tr>' + keys.map(k=>`<th>${k}</th>`).join('') + '</tr></thead><tbody>';
-  rows.forEach(r=>{ html += '<tr>' + keys.map(k=>`<td>${r[k]}</td>`).join('') + '</tr>'; });
-  html += '</tbody></table>';
-  resultBox.innerHTML = html;
+  const table = document.createElement('table');
+  const thead = document.createElement('thead');
+  const headRow = document.createElement('tr');
+  keys.forEach(k=>{
+    const th = document.createElement('th');
+    th.textContent = String(k);
+    headRow.appendChild(th);
+  });
+  thead.appendChild(headRow); table.appendChild(thead);
+  const tbody = document.createElement('tbody');
+  rows.forEach(r=>{
+    const tr = document.createElement('tr');
+    keys.forEach(k=>{
+      const td = document.createElement('td');
+      td.textContent = String(r[k]);
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  resultBox.appendChild(table);
 }
 
 async function run(){
@@ -213,10 +328,33 @@ async function run(){
   const t0 = performance.now();
   let done = 0;
   try{
+    if(!tokenIsValid()){
+      clearJwt();
+      setAuthState('登录已过期或尚未登录', '#ffb454');
+      stEl.textContent='未登录'; stEl.style.color='#ffb454';
+      showResultMessage('请先在上方输入访问令牌并登录（登录已过期或尚未登录）', '#ffb454');
+      addLog('✗ 未登录或登录已过期', 'er');
+      return;
+    }
     const resp = await fetch('/api/query',{
-      method:'POST', headers:{'Content-Type':'application/json'},
+      method:'POST', headers:{'Content-Type':'application/json', 'Authorization':'Bearer '+jwtToken},
       body: JSON.stringify({query: document.getElementById('q').value})
     });
+    if(resp.status === 401){
+      clearJwt();
+      setAuthState('登录已过期或无效，请重新登录', '#ff6b6b');
+      stEl.textContent='未登录'; stEl.style.color='#ff6b6b';
+      showResultMessage('登录已过期或无效，请重新登录', '#ff6b6b');
+      addLog('✗ 401 未授权，请重新登录', 'er');
+      return;
+    }
+    if(resp.status === 429){
+      stEl.textContent='限流'; stEl.style.color='#ffb454';
+      showResultMessage('请求过于频繁（429），请稍后再试', '#ffb454');
+      addLog('✗ 429 限流', 'er');
+      return;
+    }
+    if(!resp.ok) throw new Error('HTTP '+resp.status);
     const reader = resp.body.getReader();
     const dec = new TextDecoder();
     let buf = '';
@@ -238,12 +376,10 @@ async function run(){
           renderResult(obj.result);
           addLog(`→ result: ${JSON.stringify(obj.result)}`, 'ok');
         } else if(obj.error){
-          resultBox.innerHTML = `<h2 style="margin:2px 0 8px">查询结果</h2>
-            <div class="empty" style="color:#ff6b6b">${obj.error}</div>`;
+          showResultMessage(obj.error, '#ff6b6b');
           addLog(`✗ ${obj.error}`, 'er');
         } else if(obj.message){
-          resultBox.innerHTML = `<h2 style="margin:2px 0 8px">查询结果</h2>
-            <div class="empty">${obj.message}</div>`;
+          showResultMessage(obj.message);
           addLog(`· ${obj.message}`, 'ok');
         }
       }
@@ -262,10 +398,21 @@ async function run(){
 }
 
 runBtn.onclick = run;
+loginBtn.onclick = login;
+logoutBtn.onclick = logout;
+apiTokenInput.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') login(); });
+if(jwtToken && tokenIsValid()){
+  setAuthState('已登录', '#35d399'); logoutBtn.hidden = false;
+} else if(jwtToken){
+  clearJwt(); setAuthState('登录已过期，请重新登录', '#ffb454');
+}
 window.addEventListener('load', ()=>{
   const initial = new URLSearchParams(location.search).get('q');
-  if(initial) document.getElementById('q').value = initial;
-  setTimeout(run, 350);
+  if(initial){
+    document.getElementById('q').value = initial;
+    // 安全问题：不再自动从 URL 参数发起查询，需用户确认并点击「运行查询」。
+    addLog('已填入链接中的问题（不会自动执行）；请确认后点击「运行查询」。', 'ok');
+  }
 });
 </script>
 </body>
