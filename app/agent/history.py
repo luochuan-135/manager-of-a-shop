@@ -108,12 +108,17 @@ def render_history_block(state: Mapping[str, Any], *, max_chars: int = MAX_HISTO
     if not records:
         return ""
 
-    header = ["[对话历史（最近轮次，供追问复用）]"]
+    header = [
+        "[对话历史（最近轮次，仅用于理解追问指代；与当前问题冲突时以当前问题为准）]",
+    ]
     summary = str(state.get("history_summary") or "").strip()
     if summary:
         header.append(f"摘要：{summary}")
 
     tail: list[str] = []
+    prev_assumption = str(state.get("previous_default_assumption") or "").strip()
+    if prev_assumption:
+        tail.append("上一轮默认口径：" + prev_assumption[:240])
     prev_values = [str(v) for v in (state.get("previous_bound_values") or []) if str(v).strip()]
     if prev_values:
         tail.append("上一轮过滤取值：" + "、".join(prev_values)[:200])

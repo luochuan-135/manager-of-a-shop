@@ -36,7 +36,7 @@ async def metric_recall(state: DataAgentState, runtime: Runtime[DataAgentContext
             output_parser = JsonOutputParser()
             chain = prompt | llm | output_parser
 
-            result = chain.invoke(input={"query": query})
+            result = await chain.ainvoke(input={"query": query})
             keywords = list(set(keywords + result))
 
         metrics_map: dict[str, MetricInfoQdrant] = {}
@@ -49,7 +49,7 @@ async def metric_recall(state: DataAgentState, runtime: Runtime[DataAgentContext
                 if metric['id'] not in metrics_map:
                     metrics_map[metric['id']] = metric
 
-        retrieved_metrics = metrics_map.values()
+        retrieved_metrics = list(metrics_map.values())
 
         logger.info(f"召回指标信息: {metrics_map.keys()}")
         return {"retrieved_metrics": retrieved_metrics}

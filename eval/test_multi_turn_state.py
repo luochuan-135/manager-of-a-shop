@@ -32,6 +32,7 @@ from app.api.deps import get_chat_service  # noqa: E402
 from app.api.routers.chat_router import chat_router  # noqa: E402
 from app.core.middleware import RequestIDMiddleware  # noqa: E402
 from app.schemas.chat import QuerySchema  # noqa: E402
+from app.agent.nodes import value_recall as value_recall_module  # noqa: E402
 from app.service.chat_service import ChatService  # noqa: E402
 
 
@@ -199,6 +200,20 @@ def test_chat_service_uses_thread_id_and_persists_trimmed_history():
     _drain(svc.stream_chat("各品类销售额是多少", thread_id="t2"))
     third_tid, third_input = g.inputs[2]
     assert third_tid == "t2" and third_input["turn_count"] == 1 and third_input["previous_sql"] == ""
+
+
+def test_value_recall_returns_msgpack_serializable_list():
+    class _Repo:
+        async def query(self, keyword, score_threshold=0.6, limit=5):
+            return [{"id": "v1", "value": "华为", "column_id": "c1", "table_id": "dim_product"}]
+
+    class _Runtime:
+        context = {"value_es_repository": _Repo()}
+        stream_writer = staticmethod(lambda chunk: None)
+
+    result = asyncio.run(value_recall_module.value_recall(
+        {"keywords": ["华为"], "query": "华为"}, _Runtime()))
+    assert isinstance(result["retrieved_values"], list)
 
 
 def test_query_schema_thread_id_validation():

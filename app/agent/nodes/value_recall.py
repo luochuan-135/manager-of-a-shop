@@ -44,7 +44,7 @@ async def value_recall(state: DataAgentState, runtime: Runtime[DataAgentContext]
                 if value["id"] not in values_map:
                     values_map[value["id"]] = value
 
-        retrieved_values = values_map.values()
+        retrieved_values = list(values_map.values())
         logger.info(f"召回字段值: {values_map.keys()}")
         return {"retrieved_values": retrieved_values}
     except Exception as e:

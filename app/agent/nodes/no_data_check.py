@@ -132,8 +132,7 @@ async def no_data_check(state: DataAgentState, runtime: Runtime[DataAgentContext
                 return {"behavior": _continue_behavior(state),
                         "probe_error": f"{type(e).__name__}: {e}"}
 
-    previous_bound = [str(v) for v in (state.get("bound_values") or []) if str(v).strip()]
-    bound_values = list(dict.fromkeys([*previous_bound, *[value for _hint, value in resolved]]))
+    bound_values = [value for _hint, value in resolved]
     logger.info(f"no_data_check: 取值全部存在 bound_values={bound_values}，继续 "
                 f"{_continue_behavior(state)}")
     emit("node_end", step_id="no_data_check", tool_name="no_data_check",

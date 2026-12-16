@@ -31,9 +31,12 @@ class ChatService:
         self.value_es_repository = value_es_repository
         self.metric_qdrant_repository = metric_qdrant_repository
 
-    async def stream_chat(self, query: str, thread_id: str | None = None):
+    async def stream_chat(self, query: str, thread_id: str | None = None,
+                          callbacks: list[Any] | None = None):
         thread_id = (thread_id or "").strip() or uuid.uuid4().hex
-        config = {"configurable": {"thread_id": thread_id}, "recursion_limit": 30}
+        config: dict[str, Any] = {"configurable": {"thread_id": thread_id}, "recursion_limit": 30}
+        if callbacks:
+            config["callbacks"] = callbacks
         previous_state: dict[str, Any] = {}
         try:
             snapshot = await self.graph.aget_state(config)
