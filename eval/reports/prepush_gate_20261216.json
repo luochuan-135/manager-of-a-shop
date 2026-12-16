@@ -1,0 +1,50 @@
+{
+  "generated_at": "2026-12-16",
+  "stage": "prepush_gate_task1",
+  "git_state": {
+    "local_head_before_task1_commit": "3c95e5a",
+    "origin_master": "526e543bb1a5dc54e2e30b4ad2acda8b58112da6",
+    "ahead_commits_before_task1": 7,
+    "working_tree_clean": true,
+    "push_mode": "fast-forward"
+  },
+  "t01_scans": {
+    "commands": [
+      "git log --all -G 'sk-[A-Za-z0-9]{20}' --oneline",
+      "git log --all -S 'Atguigu.123' --oneline",
+      "git rev-list --all (git grep -l old password per rev)",
+      "git ls-files | select .env"
+    ],
+    "sk_pattern_log_hits": 0,
+    "old_password_log_hits": 0,
+    "old_password_all_object_hits": 0,
+    "tracked_env_files": 0,
+    "result": "pass"
+  },
+  "github_deploy_key_audit": {
+    "notification_key_title": "trae-temp-1797400209",
+    "endpoint": "GET /repos/luochuan-135/manager-of-a-shop/keys",
+    "keys_returned": [],
+    "finding": "通知中的临时 deploy key 当前已不在仓库 deploy keys 列表中（未输出任何 token/私钥）",
+    "result": "pass"
+  },
+  "historical_holdout_lock_fix": {
+    "file": "eval/C5_VERSION_LOCK.json",
+    "c5_holdout_runs_total_before": 1,
+    "c5_holdout_runs_total_after": 2,
+    "c5_holdout_targeted_retests": 1,
+    "c5_holdout_status": "consumed_legacy",
+    "evidence_reports": [
+      "eval/reports/c5_holdout_20261029_114138.json",
+      "eval/reports/c5_holdout_20261215_225354.json",
+      "eval/reports/n08_001_targeted_retest_20261215_232755.json"
+    ]
+  },
+  "l16_human_review_todo": "eval/crawlers/evidence/external_metric_evidence/HUMAN_REVIEW_TODO.md",
+  "status_docs_updated": [
+    "README.md",
+    "docs/INTERVIEW_GUIDE.md",
+    "eval/CI_DAILY_GATE.md"
+  ],
+  "ci_note": "Gitee 推送触发 daily_gate_light 台账口径，不执行 .github/workflows/ci.yml；测试 CI 在 GitHub 镜像执行 pytest+ruff。"
+}

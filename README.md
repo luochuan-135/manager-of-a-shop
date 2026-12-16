@@ -104,6 +104,8 @@ D:\develop\Anaconda\Anaconda\envs\kg\python.exe -m pytest eval -q
 ```
 
 2026-12-16 实测：`uv run --frozen pytest eval -q` → `345 passed, 53 subtests passed`；依赖用 `uv sync --frozen --group dev` 安装（dev 组含 pytest/ruff），`sqlglot==30.40.0` 已锁定在 pyproject 与 uv.lock。多轮状态/时间继承/爬虫证据管线（manifest/离线回放/污染检测/契约门禁）/外部指标口径证据/指标语义层等新增覆盖见 `eval/test_time_inheritance.py`、`eval/test_region_reference.py`、`eval/test_crawler_replay.py`、`eval/test_crawler_contamination.py`、`eval/test_crawler_contract.py`、`eval/test_external_metric_evidence.py`、`eval/test_metric_semantic.py`。
+
+**当前状态（2026-12-16）**：T01 复扫（`sk-…`/旧口令/`.env` 跟踪）0 命中，证据见 `eval/reports/prepush_gate_20261216.json`；T03 测试 CI 为 `.github/workflows/ci.yml`（GitHub 镜像生效，Gitee 推送只触发台账 CI）；T05–T07 多轮状态、T11 指标语义表、L13–L16 证据管线已落地；L16 人工复核为 `pending_human_review`（见 `eval/crawlers/evidence/external_metric_evidence/HUMAN_REVIEW_TODO.md`）；旧 C5 holdout30 已标记 `consumed_legacy`（2 次全量 + 1 次定向复测，见 `eval/C5_VERSION_LOCK.json`）；T12/T13/T14/T16–T18/T24 待推进。
 `eval/` 下另有依赖真实 MySQL/ES/Qdrant/TEI/LLM 的评测脚本（`run_eval*.py`、`run_probes_D0.py`、
 `daily_gate.py`），不在本离线单测范围，勿在无依赖时贸然全跑。
 

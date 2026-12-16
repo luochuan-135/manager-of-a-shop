@@ -166,8 +166,17 @@
   },
   "c5_holdout_run": true,
   "c5_dev_run": true,
-  "c5_holdout_runs_total": 1,
-  "note": "C5 行为层；C4/B5 只读。C5-2 已跑 dev60（c5_dev_20261029_113812）；C5-3 已跑 holdout30 一次（c5_holdout_20261029_114138）。运行前后未修改 app/、conf/、prompts/、C5 数据集/split、C4/B5 冻结文件；除 holdout 报告与协议回填外未新增变更。",
+  "c5_holdout_runs_total": 2,
+  "c5_holdout_targeted_retests": 1,
+  "c5_holdout_status": "consumed_legacy",
+  "c5_holdout_reports": [
+    "eval/reports/c5_holdout_20261029_114138.json",
+    "eval/reports/c5_holdout_20261215_225354.json"
+  ],
+  "c5_holdout_targeted_retest_reports": [
+    "eval/reports/n08_001_targeted_retest_20261215_232755.json"
+  ],
+  "note": "C5 行为层；C4/B5 只读。历史事实：C5-2 跑 dev60（c5_dev_20261029_113812）；旧 holdout30 已在 2026-10-29（c5_holdout_20261029_114138）与 2026-12-15（c5_holdout_20261215_225354）两次全量运行，另有 2026-12-15 定向复测（n08_001_targeted_retest_20261215_232755）；旧 C5 holdout30 标记 consumed_legacy，不再用于新代码正式分数，新未见 holdout 待 T24 冻结。运行前后未修改 app/、conf/、prompts/、C5 数据集/split、C4/B5 冻结文件；除 holdout 报告与协议回填外未新增变更。",
   "behavior_code": [
     {
       "path": "e:\\Project\\ai_product\\xiangmu2zu\\6_agentwenjiaoxitong\\3_code\\data-agent\\data-agent\\app\\agent\\nodes\\behavior_router.py",

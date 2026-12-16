@@ -1,6 +1,6 @@
 # CI 化草案：D2R2L 每日门禁（**仅契约，未写 workflow**）
 
-> **2026-12-16 更新**：`.github/workflows/ci.yml` 已落地（PR/push 运行 ruff+pytest，在 GitHub 镜像生效；Gitee 侧仍无自动测试 workflow）；`.github/workflows/daily_gate_light.yml` 仍只校验台账。下文 §1–§9 保留为端到端门禁契约草案。
+> **2026-12-16 更新**：`.github/workflows/ci.yml` 已落地（PR/push 运行 `uv sync --frozen --group dev` + ruff+pytest，在 GitHub 镜像生效；Gitee 侧推送不会触发 GitHub Actions，仅 `.github/workflows/daily_gate_light.yml` 台账校验）；T03 测试 CI 已在 GitHub 镜像验证，Gitee 如需自动测试需配置镜像/Gitee Go。下文 §1–§9 保留为端到端门禁契约草案。
 > 现状：窗口 **1/3**（Day2/Day3 未跑），挂 CI **暂缓**；本文仅把“未来挂 CI 时必须满足的契约”写死，防止先行落地造成误判。
 
 ## 1. 退出码契约（唯一判定口径）
