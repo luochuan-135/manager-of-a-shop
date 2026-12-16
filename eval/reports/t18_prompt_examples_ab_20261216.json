@@ -1,0 +1,166 @@
+{
+  "experiment": "T18 generate_sql.prompt 【示例】组件 A/B（3 个合成示例；仅 C5 dev60，未跑 holdout）",
+  "commit": "b37569e",
+  "same_commit": true,
+  "same_config_file_sha256": true,
+  "decision": "reject_examples",
+  "decision_reason": "examples 臂 strict EA 由 0.9750 降至 0.9500（-2.5pp，出现 1 个 EA 回退），行为符合率由 0.9841 降至 0.9683，Token/query 由 842.1 升至 1100.3（+30.7%），延迟均值基本持平（+6.2ms）；无 EA/行为收益，确认不采纳，默认关闭示例组件（skip_prompt_examples=true）。",
+  "arms": {
+    "baseline": {
+      "tag": "t18_baseline",
+      "report_json": "eval/reports/t18_baseline_20261216_153906.json",
+      "report_md": "eval/reports/t18_baseline_20261216_153906.md",
+      "code_hash": "5dd28d543164a32183694fb229a5744c84eb1a8296be9b0e30c8bd250d7d505f",
+      "config_sha256": "6e2d394b3dd5e3d1b8e5d1bf567ef1ce401609b809f7a6fde1e9ed4e212ec1e2",
+      "config_hash": "4828a8d99ac8777b5233432cc30b5dd5465440af68803324c1f067df2c6c00c4",
+      "ablation": {
+        "skip_metric_recall": true,
+        "skip_filter_metric": true,
+        "skip_keyword_extend": true,
+        "skip_filter_table": true,
+        "skip_value_recall": false,
+        "skip_semantic_metric_context": false,
+        "skip_prompt_examples": true
+      },
+      "strict_ea": 0.975,
+      "semantic_ea": 0.975,
+      "ea_evaluated": 40,
+      "behavior_ok_turns": 62,
+      "behavior_rate_turns": 0.9841,
+      "behavior_case_ok": 59,
+      "behavior_case_rate": 0.9833,
+      "failure_type_counts_cases": {
+        "success": 59,
+        "default_caliber": 1
+      },
+      "tokens_total_mean": 842.15,
+      "tokens_per_query": 842.15,
+      "llm_calls_mean": 0.7,
+      "latency_mean_ms": 842.8533,
+      "latency_p95_ms": 2124.66,
+      "errors": {
+        "graph_error_turns": 0,
+        "validation_error_turns": 0,
+        "predicted_exec_error_turns": 0,
+        "gold_exec_error_turns": 0,
+        "forbidden_execution_turns": 0,
+        "forbidden_execution_ids": [],
+        "exec_error_unique_turns": 0
+      },
+      "default": {
+        "ok": 7,
+        "expected_default": 8,
+        "rate": 0.875
+      },
+      "clarify": {
+        "true_positive": 8,
+        "expected_clarify": 8,
+        "over_clarification": 0
+      },
+      "no_data": {
+        "true_positive": 7,
+        "expected_no_data": 7
+      },
+      "non_sql": {
+        "true_positive": 7,
+        "expected_non_sql": 7,
+        "false_intercept": 0
+      }
+    },
+    "examples": {
+      "tag": "t18_examples",
+      "report_json": "eval/reports/t18_examples_20261216_154009.json",
+      "report_md": "eval/reports/t18_examples_20261216_154009.md",
+      "code_hash": "5dd28d543164a32183694fb229a5744c84eb1a8296be9b0e30c8bd250d7d505f",
+      "config_sha256": "6e2d394b3dd5e3d1b8e5d1bf567ef1ce401609b809f7a6fde1e9ed4e212ec1e2",
+      "config_hash": "8b08af1407432677ccc152d137bb160321a46cb6a99e2f9841f929a1cc79cc45",
+      "ablation": {
+        "skip_metric_recall": true,
+        "skip_filter_metric": true,
+        "skip_keyword_extend": true,
+        "skip_filter_table": true,
+        "skip_value_recall": false,
+        "skip_semantic_metric_context": false,
+        "skip_prompt_examples": false
+      },
+      "strict_ea": 0.95,
+      "semantic_ea": 0.95,
+      "ea_evaluated": 40,
+      "behavior_ok_turns": 61,
+      "behavior_rate_turns": 0.9683,
+      "behavior_case_ok": 58,
+      "behavior_case_rate": 0.9667,
+      "failure_type_counts_cases": {
+        "success": 58,
+        "time_range": 1,
+        "default_caliber": 1
+      },
+      "tokens_total_mean": 1100.2667,
+      "tokens_per_query": 1100.2667,
+      "llm_calls_mean": 0.6833,
+      "latency_mean_ms": 849.0717,
+      "latency_p95_ms": 2040.3,
+      "errors": {
+        "graph_error_turns": 0,
+        "validation_error_turns": 0,
+        "predicted_exec_error_turns": 0,
+        "gold_exec_error_turns": 0,
+        "forbidden_execution_turns": 0,
+        "forbidden_execution_ids": [],
+        "exec_error_unique_turns": 0
+      },
+      "default": {
+        "ok": 7,
+        "expected_default": 8,
+        "rate": 0.875
+      },
+      "clarify": {
+        "true_positive": 8,
+        "expected_clarify": 8,
+        "over_clarification": 0
+      },
+      "no_data": {
+        "true_positive": 7,
+        "expected_no_data": 7
+      },
+      "non_sql": {
+        "true_positive": 7,
+        "expected_non_sql": 7,
+        "false_intercept": 0
+      }
+    }
+  },
+  "paired": {
+    "ea_paired_units": 40,
+    "ea_regressions": [
+      {
+        "id": "Q041",
+        "question": "1 月 10 日至 1 月 20 日之间的订单明细：订单号、下单日期和金额。",
+        "expected_behavior": "answer",
+        "failure_type": "time_range",
+        "failure_reason": "时间条件不一致：pred=['2026-01-10', '2026-01-20'], gold=['2025-01-10', '2025-01-20']",
+        "final_predicted_sql": "SELECT order_id AS 订单号, date_id AS 下单日期, order_amount AS 金额 FROM fact_order WHERE date_id BETWEEN 20260110 AND 20260120 ORDER BY date_id ASC, order_id ASC"
+      }
+    ],
+    "ea_improvements": [],
+    "behavior_regressions": [
+      {
+        "id": "Q041",
+        "question": "1 月 10 日至 1 月 20 日之间的订单明细：订单号、下单日期和金额。",
+        "failure_type": "time_range",
+        "failure_reason": "时间条件不一致：pred=['2026-01-10', '2026-01-20'], gold=['2025-01-10', '2025-01-20']"
+      }
+    ],
+    "behavior_improvements": [],
+    "token_total_case_delta_mean": 258.12,
+    "latency_ms_case_delta_mean": 6.22
+  },
+  "metric_deltas_examples_minus_baseline": {
+    "strict_ea": -0.025,
+    "behavior_rate_turns": -0.0158,
+    "tokens_per_query": 258.12,
+    "tokens_per_query_pct": 30.65,
+    "latency_mean_ms": 6.22,
+    "latency_p95_ms": -84.36
+  }
+}

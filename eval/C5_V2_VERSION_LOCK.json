@@ -2,7 +2,7 @@
   "version": "C5v2-0",
   "stage": "T24",
   "status": "frozen_unrun",
-  "created_at": "2026-12-16 15:26:14",
+  "created_at": "2026-12-16 15:41:37",
   "dataset": {
     "path": "eval/dataset/nl2sql_C5v2.jsonl",
     "sha256": "ad13c3b2c9813a529d8cff0e1392ba3593a65699c5638f8aa2e34c9ae5d111da",
@@ -46,12 +46,12 @@
   },
   "config": {
     "path": "conf/app_config.yaml",
-    "sha256": "efbe0bdc0dab5c0642498c1efac65cc4500c8a8da3f7297d50941156454c8c7e"
+    "sha256": "df4578dc3d47c4b941503d47ae5d938af009c8e095ddda176650cb778ec5f000"
   },
   "eval_code": [
     {
       "path": "eval/run_eval_C5.py",
-      "sha256": "67a01c8f80b0393cc2fa9b6d508154a4c84774aec119366c00e3cec393672ec6"
+      "sha256": "8b8c8d84ab71bcef1810bb0013581d5f1dd00a0235dda247485cb1a0643daf5a"
     },
     {
       "path": "eval/stats_util.py",
@@ -85,7 +85,7 @@
   "prompts": [
     {
       "path": "prompts/generate_sql.prompt",
-      "sha256": "56f4c198fcc93a43092e2a881ed2a3494e6e332c8c2cc1a17273c059fcf8062a"
+      "sha256": "b99bd132c45f2420c069c7741bc69144357951981c33abd993fb69c4f717f617"
     },
     {
       "path": "prompts/behavior_router.prompt",

@@ -254,6 +254,14 @@ class MetricsCallback(BaseCallbackHandler):
         except Exception:  # noqa: BLE001
             return
 
+    def on_chat_model_start(self, serialized: dict | None, messages: Any, *args: Any, **kwargs: Any) -> None:
+        try:
+            run_id = kwargs.get("run_id")
+            if run_id is not None:
+                self._starts[str(run_id)] = time.perf_counter()
+        except Exception:  # noqa: BLE001
+            return
+
     def on_llm_end(self, response: Any, *args: Any, **kwargs: Any) -> None:
         try:
             input_tokens, output_tokens, total_tokens = _extract_usage(response)

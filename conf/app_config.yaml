@@ -69,5 +69,5 @@ ablation:
   skip_value_recall: false
   # T12：语义指标上下文默认注入（指标语义表 definition/aggregation/等进入 prompt）；置 true 可做 on/off 消融
   skip_semantic_metric_context: false
-  # T18：generate_sql 示例组件（3 个合成示例）；置 true 为 baseline（无示例）A/B 臂
-  skip_prompt_examples: false
+  # T18：generate_sql 示例组件 A/B 未采纳（EA -2.5pp、Token +30.7%），默认关闭即 baseline；置 false 可启用示例
+  skip_prompt_examples: true
