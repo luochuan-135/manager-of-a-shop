@@ -21,7 +21,7 @@ SENSITIVE = "connection refused mysql://root:supersecret@10.0.0.5:13307/dw SELEC
 
 
 class _BoomChatService:
-    async def stream_chat(self, query):
+    async def stream_chat(self, query, thread_id=None):
         if False:  # pragma: no cover - make this an async generator
             yield {}
         raise RuntimeError(SENSITIVE)

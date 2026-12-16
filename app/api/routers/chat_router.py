@@ -1,4 +1,5 @@
 import json
+import uuid
 
 from fastapi import APIRouter, Depends, Request
 from starlette.responses import StreamingResponse
@@ -28,10 +29,11 @@ def _request_id(request: Request) -> str | None:
 @chat_router.post("/query")
 async def date_query(query: QuerySchema, request: Request, chat_service=Depends(get_chat_service)):
     request_id = _request_id(request)
+    thread_id = query.thread_id or uuid.uuid4().hex
 
     async def event_stream():
         try:
-            async for chunk in chat_service.stream_chat(query.query):
+            async for chunk in chat_service.stream_chat(query.query, thread_id=thread_id):
                 yield f"data: {json.dumps(chunk, ensure_ascii=False, default=str)}\n\n"
         except Exception as e:  # noqa: BLE001 - SSE 流内异常必须转为固定脱敏帧
             error_code = classify_error(e)
@@ -52,4 +54,5 @@ async def date_query(query: QuerySchema, request: Request, chat_service=Depends(
     return StreamingResponse(
         event_stream(),
         media_type="text/event-stream",
+        headers={"X-Thread-ID": thread_id, "Cache-Control": "no-cache"},
     )

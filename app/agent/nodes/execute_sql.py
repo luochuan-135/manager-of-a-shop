@@ -165,6 +165,11 @@ async def execute_sql(state: DataAgentState, runtime: Runtime[DataAgentContext])
              duration_ms=elapsed_ms(db_start), status="ok",
              row_count=len(result) if isinstance(result, list) else None)
         writer({"result": result})
+        row_count = len(result) if isinstance(result, list) else None
+        result_columns = (
+            list(result[0].keys())
+            if isinstance(result, list) and result and isinstance(result[0], dict) else []
+        )
     except Exception as e:
         emit("db_exec", step_id="execute_sql", tool_name="dw_mysql_repository.execute_sql",
              behavior=behavior or None, output_guard_blocked=False,
@@ -174,4 +179,10 @@ async def execute_sql(state: DataAgentState, runtime: Runtime[DataAgentContext])
     emit("node_end", step_id="execute_sql", tool_name="execute_sql",
          behavior=behavior or None, output_guard_blocked=False, duration_ms=elapsed_ms(start),
          status="ok", executed=True, forbidden_execution_attempts=0)
-    return {"forbidden_execution_attempts": 0, "sql": verdict["sql"]}
+    return {
+        "forbidden_execution_attempts": 0,
+        "sql": verdict["sql"],
+        "result_row_count": row_count,
+        "result_columns": result_columns,
+        "result_truncated": bool(truncated),
+    }

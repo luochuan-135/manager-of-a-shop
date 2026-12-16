@@ -1,3 +1,5 @@
+import copy
+
 from langgraph.runtime import Runtime
 
 from app.agent.context import DataAgentContext
@@ -94,8 +96,44 @@ async def merge_retrieved_info(state: DataAgentState, runtime: Runtime[DataAgent
         )
         metric_infos.append(metric_info_state)
 
+    if state.get("followup_carry"):
+        table_infos = _carry_previous_tables(table_infos, state.get("previous_table_infos"))
+        metric_infos = _carry_previous_metrics(metric_infos, state.get("previous_metric_infos"))
+
     logger.info("召回信息合并成功")
     return {"table_infos": table_infos, "metric_infos": metric_infos}
+
+
+def _carry_previous_tables(table_infos: list[TableInfoState],
+                           previous_tables: list[dict] | None) -> list[TableInfoState]:
+    """T06 followup：把上一轮召回的表/列补回当前上下文（按表名/列名去重，deepcopy 防污染）。"""
+    by_name = {str(t.get("name")): t for t in table_infos if isinstance(t, dict)}
+    for prev in previous_tables or []:
+        if not isinstance(prev, dict) or not prev.get("name"):
+            continue
+        name = str(prev["name"])
+        existing = by_name.get(name)
+        if existing is None:
+            copied = copy.deepcopy(prev)
+            table_infos.append(copied)
+            by_name[name] = copied
+            continue
+        existing_cols = {str(c.get("name")) for c in (existing.get("columns") or []) if isinstance(c, dict)}
+        for column in prev.get("columns") or []:
+            if isinstance(column, dict) and str(column.get("name")) not in existing_cols:
+                existing.setdefault("columns", []).append(copy.deepcopy(column))
+                existing_cols.add(str(column.get("name")))
+    return table_infos
+
+
+def _carry_previous_metrics(metric_infos: list[MetricInfoState],
+                            previous_metrics: list[dict] | None) -> list[MetricInfoState]:
+    existing = {str(m.get("name")) for m in metric_infos if isinstance(m, dict)}
+    for prev in previous_metrics or []:
+        if isinstance(prev, dict) and prev.get("name") and str(prev["name"]) not in existing:
+            metric_infos.append(copy.deepcopy(prev))
+            existing.add(str(prev["name"]))
+    return metric_infos
 
 
 # value_recall 新增维表的关键词门控：仅当该维表尚未出现在上下文中时生效。

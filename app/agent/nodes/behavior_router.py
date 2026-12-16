@@ -15,6 +15,7 @@ from langgraph.runtime import Runtime
 
 from app.agent.context import DataAgentContext
 from app.agent.entity_values import extract_entity_candidates
+from app.agent.history import is_followup_carry, is_followup_question
 from app.agent.llm import llm
 from app.agent.observability import elapsed_ms, emit
 from app.agent.sql_column_guard import current_question
@@ -108,8 +109,6 @@ _SUPERLATIVE_RE = re.compile(r"最好|最强|最差|最火|最热|最佳|更好|
 _COMPARISON_RE = re.compile(r"对比|相比|比一下|比一比|跟.{0,6}比|和.{0,6}比")
 # 口径指代：无历史口径说明时属真歧义
 _CALIBER_REFERENCE_RE = re.compile(r"那个口径|这个口径|按老规矩|按之前|那个指标")
-# 多轮接力短问句标志词
-_FOLLOWUP_RE = re.compile(r"那|这|它|呢|同样|继续|换成|再来|再算|再看|再按|这样|那样")
 _METRIC_RE = re.compile(
     r"销售额|销售总额|订单金额|消费总额|消费金额|消费额|金额|客单价|平均每笔|人均"
     r"|订单量|订单数|订单笔数|下单次数|下单客户|客户数|客户人数|人数|销量|销售件数|件数"
@@ -313,14 +312,6 @@ def has_prior_context(query: str) -> bool:
     return "对话历史：" in text and "助手：" in text
 
 
-def is_followup_question(current: str) -> bool:
-    """接力式短问句：很短，或含“那/这/它/呢/再算/换成/这样”等指代与延续词。"""
-    text = _clean_text(current)
-    if not text:
-        return False
-    return len(text) <= 12 or bool(_FOLLOWUP_RE.search(text))
-
-
 def _prior_context_has_caliber(query: str) -> bool:
     """历史轮里是否已有 SQL 或口径说明，可用于解析“那个口径/按之前”。"""
     if not has_prior_context(query):
@@ -331,10 +322,13 @@ def _prior_context_has_caliber(query: str) -> bool:
     return "SQL：" in history or "口径" in history
 
 
-def pre_route(query: str, catalog: dict[str, list[str]] | None = None) -> dict | None:
+def pre_route(query: str, catalog: dict[str, list[str]] | None = None, *,
+              has_prior_turns: bool = False, has_prior_caliber: bool = False) -> dict | None:
     """规则优先的路由；返回 None 表示规则不确定，交给 LLM。
 
     多轮历史注入时只看“当前问题：”之后的内容，避免历史里的“改成/删除”等词误触发。
+    T06：真实会话历史通过 ``has_prior_turns`` / ``has_prior_caliber`` 传入，不再依赖文本标记；
+    旧的 ``对话历史：`` 文本拼接仅作为冻结评测的兼容回退。
 
     判定优先级（D0-2；D0R2-3 插入纯社交短句）：
     空问题 → non_sql（安全/能力/客服/定义等）→ 纯社交短句（寒暄/致谢/自我介绍/告别）→
@@ -363,7 +357,8 @@ def pre_route(query: str, catalog: dict[str, list[str]] | None = None) -> dict |
 
     # 多轮接力：有历史 + 短问句 + 当前轮没有指标 → 不得重复澄清（接受 answer，
     # 历史里已给出可沿用的口径；判断不出默认口径时也走 answer 让 SQL 复用历史上下文）。
-    if has_prior_context(query) and is_followup_question(text) and not has_metric:
+    has_history = has_prior_turns or has_prior_context(query)
+    if has_history and is_followup_question(text) and not has_metric:
         return {"behavior": "answer"}
 
     # 真歧义优先级最高（业务上必须先问清再看数）：
@@ -375,7 +370,7 @@ def pre_route(query: str, catalog: dict[str, list[str]] | None = None) -> dict |
         return _clarify()
     # 口径指代：仅在完全没有指标词时算真歧义；有指标词时指标已确定，可走默认/回答。
     if (not has_metric and _CALIBER_REFERENCE_RE.search(text)
-            and not _prior_context_has_caliber(query)):
+            and not (has_prior_caliber or _prior_context_has_caliber(query))):
         return _clarify()
 
     candidates = _router_candidates(text, catalog)
@@ -484,7 +479,20 @@ async def behavior_router(state: DataAgentState, runtime: Runtime[DataAgentConte
     except Exception as e:  # noqa: BLE001
         logger.warning(f"维度值目录读取失败，规则按无目录运行: {e}")
 
-    result = pre_route(query, catalog)
+    state_has_history = bool(state.get("messages") or state.get("previous_sql") or state.get("previous_query"))
+    legacy_history = has_prior_context(query)
+    has_history = state_has_history or legacy_history
+    followup_carry = bool(
+        state.get("followup_carry")
+        or (has_history and is_followup_carry(current_question(query)))
+    )
+    has_prior_caliber = bool(
+        state.get("previous_sql")
+        or state.get("previous_behavior") in ("answer", "default")
+        or state.get("previous_default_assumption")
+        or _prior_context_has_caliber(query)
+    )
+    result = pre_route(query, catalog, has_prior_turns=has_history, has_prior_caliber=has_prior_caliber)
     raw: dict
     if result is None:
         result, raw = await _llm_route(query, catalog)
@@ -500,6 +508,7 @@ async def behavior_router(state: DataAgentState, runtime: Runtime[DataAgentConte
          behavior=behavior, output_guard_blocked=False, duration_ms=elapsed_ms(start),
          source=(raw.get("source") if isinstance(raw, dict) else None),
          has_value_probe=bool(result.get("value_probe")),
+         followup_carry=followup_carry,
          status="ok")
     return {
         "behavior": behavior,
@@ -511,4 +520,5 @@ async def behavior_router(state: DataAgentState, runtime: Runtime[DataAgentConte
         "entity_candidates": extract_entity_candidates(current_question(query), catalog),
         "behavior_context": {"behavior": behavior, "default_assumption": result.get("default_assumption")},
         "behavior_raw": raw,
+        "followup_carry": followup_carry,
     }

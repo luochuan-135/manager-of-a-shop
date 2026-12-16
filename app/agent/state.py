@@ -99,6 +99,24 @@ class DataAgentState(TypedDict):
     sql_guard_remaining: NotRequired[list[str]]
     sql_guard_repair_rejected: NotRequired[str]  # 拒绝原因：order_by_changed / invalid_sql
 
+    # T06 多轮会话：由 checkpointer 按 thread_id 持久化，messages 为裁剪后的已完成轮次摘要
+    messages: NotRequired[list[dict]]
+    history_summary: NotRequired[str]
+    turn_count: NotRequired[int]
+    previous_query: NotRequired[str]
+    previous_sql: NotRequired[str]
+    previous_behavior: NotRequired[str]
+    previous_bound_values: NotRequired[list[str]]
+    previous_table_infos: NotRequired[list[TableInfoState]]
+    previous_metric_infos: NotRequired[list[MetricInfoState]]
+    previous_default_assumption: NotRequired[str]
+    followup_carry: NotRequired[bool]
+
+    # 执行结果摘要（只存行数/列名/截断标记，不存结果明细）
+    result_row_count: NotRequired[int]
+    result_columns: NotRequired[list[str]]
+    result_truncated: NotRequired[bool]
+
 
 if __name__ == '__main__':
     columns = [

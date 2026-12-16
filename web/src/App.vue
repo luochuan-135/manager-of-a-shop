@@ -103,10 +103,12 @@ const loginLoading = ref(false);
 const jwtToken = ref(localStorage.getItem(JWT_KEY) || "");
 const jwtExpiresAt = ref(Number(localStorage.getItem(JWT_EXP_KEY) || 0));
 const authStatus = ref(jwtToken.value ? "已登录" : "未登录");
+const threadId = ref("");
 
 function clearAuth() {
   jwtToken.value = "";
   jwtExpiresAt.value = 0;
+  threadId.value = "";
   localStorage.removeItem(JWT_KEY);
   localStorage.removeItem(JWT_EXP_KEY);
   authStatus.value = "未登录";
@@ -190,8 +192,10 @@ async function sendQuestion() {
         Authorization: `Bearer ${jwtToken.value}`,
       },
       // ✅ 这里已由 question 改为 query
-      body: JSON.stringify({ query: q }),
+      body: JSON.stringify(threadId.value ? { query: q, thread_id: threadId.value } : { query: q }),
     });
+    const sid = response.headers?.get?.("X-Thread-ID");
+    if (sid) threadId.value = sid;
 
     if (response.status === 401) {
       clearAuth();

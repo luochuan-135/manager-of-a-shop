@@ -6,6 +6,7 @@ from langchain_core.prompts import PromptTemplate
 from langgraph.runtime import Runtime
 
 from app.agent.context import DataAgentContext
+from app.agent.history import render_history_block
 from app.agent.llm import llm
 from app.agent.observability import classify_error, elapsed_ms, emit, redact_text
 from app.agent.schema_renderer import render_schema
@@ -35,9 +36,13 @@ def build_query_with_default(query: str, default_assumption: str | None) -> str:
     return f"{query}\n默认口径：{assumption}"
 
 
-def build_prompt_query(query: str, default_assumption: str | None, retry: bool = False) -> str:
+def build_prompt_query(query: str, default_assumption: str | None, retry: bool = False,
+                       history_block: str = "") -> str:
     """构造传给 generate_sql prompt 的 query；仅自愈重生成时追加“只输出 SELECT”约束。"""
     prompt_query = build_query_with_default(query, default_assumption)
+    history_block = (history_block or "").strip()
+    if history_block:
+        prompt_query = f"{prompt_query}\n{history_block}"
     if retry:
         prompt_query = f"{prompt_query}\n{RETRY_INSTRUCTION}"
     return prompt_query
@@ -106,7 +111,10 @@ async def generate_sql(state: DataAgentState, runtime: Runtime[DataAgentContext]
     retry = int(state.get("output_guard_retries") or 0) >= 1
     if retry:
         logger.info("SQL 输出守卫首次拦截，触发一次重生成")
-    prompt_query = build_prompt_query(query, state.get("default_assumption"), retry=retry)
+    history_block = render_history_block(state) if state.get("followup_carry") else ""
+    prompt_query = build_prompt_query(query, state.get("default_assumption"), retry=retry,
+                                      history_block=history_block)
+    repair_query = f"{query}\n{history_block}" if history_block else query
 
     try:
         prompt = PromptTemplate(template=load_prompt("generate_sql"),
@@ -131,7 +139,7 @@ async def generate_sql(state: DataAgentState, runtime: Runtime[DataAgentContext]
         violations = format_violations(check_sql(query, sql))
         if violations:
             logger.warning(f"输出列守卫违规({len(violations)}): {' | '.join(violations)}; SQL: {sql}")
-            outcome = await repair_sql_columns_once(query, sql, violations, table_infos)
+            outcome = await repair_sql_columns_once(repair_query, sql, violations, table_infos)
             if outcome["accepted"]:
                 sql = outcome["repaired_sql"]
                 repaired = True

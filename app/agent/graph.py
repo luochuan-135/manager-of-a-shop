@@ -1,4 +1,5 @@
 
+from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.constants import START, END
 from langgraph.graph import StateGraph
 
@@ -145,7 +146,10 @@ graph_builder.add_edge("correct_sql", "correct_sql_guard")
 graph_builder.add_conditional_edges("correct_sql_guard", route_after_correct_guard,
                                     {END: END, "validate_sql": "validate_sql"})
 graph_builder.add_edge("execute_sql", END)
+# 评测/离线脚本继续使用无状态 graph（兼容冻结 C5 文本历史注入协议）；
+# API 会话使用带 InMemorySaver 的 session_graph（按 thread_id 持久化多轮状态）。
 graph = graph_builder.compile()
+session_graph = graph_builder.compile(checkpointer=InMemorySaver())
 
 
 async def main():

@@ -172,6 +172,7 @@ const JWT_STORAGE_KEY = 'dataagent_jwt';
 const JWT_EXP_STORAGE_KEY = 'dataagent_jwt_exp';
 let jwtToken = '';
 let jwtExpiresAt = 0;
+let threadId = '';
 try {
   jwtToken = localStorage.getItem(JWT_STORAGE_KEY) || '';
   jwtExpiresAt = Number(localStorage.getItem(JWT_EXP_STORAGE_KEY) || 0);
@@ -183,7 +184,7 @@ function setAuthState(text, color){
 }
 
 function clearJwt(){
-  jwtToken = ''; jwtExpiresAt = 0;
+  jwtToken = ''; jwtExpiresAt = 0; threadId = '';
   try { localStorage.removeItem(JWT_STORAGE_KEY); localStorage.removeItem(JWT_EXP_STORAGE_KEY); } catch(e) {}
   logoutBtn.hidden = true;
 }
@@ -336,10 +337,14 @@ async function run(){
       addLog('✗ 未登录或登录已过期', 'er');
       return;
     }
+    const runPayload = {query: document.getElementById('q').value};
+    if(threadId) runPayload.thread_id = threadId;
     const resp = await fetch('/api/query',{
       method:'POST', headers:{'Content-Type':'application/json', 'Authorization':'Bearer '+jwtToken},
-      body: JSON.stringify({query: document.getElementById('q').value})
+      body: JSON.stringify(runPayload)
     });
+    const sid = resp.headers && resp.headers.get ? resp.headers.get('X-Thread-ID') : '';
+    if(sid) threadId = sid;
     if(resp.status === 401){
       clearJwt();
       setAuthState('登录已过期或无效，请重新登录', '#ff6b6b');

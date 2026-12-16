@@ -1,8 +1,12 @@
+import uuid
+from typing import Any
+
 from langchain_huggingface import HuggingFaceEndpointEmbeddings
 from langgraph.graph.state import CompiledStateGraph
 
 from app.agent.context import DataAgentContext
-from app.agent.state import DataAgentState
+from app.agent.history import build_turn_input, make_turn_record, trim_history
+from app.core.logging import logger
 from app.repositories.es.value_es_repository import ValueESRepository
 from app.repositories.mysql.dw_mysql_repository import DWMySQLRepository
 from app.repositories.mysql.meta_mysql_repository import MetaMySQLRepository
@@ -27,8 +31,17 @@ class ChatService:
         self.value_es_repository = value_es_repository
         self.metric_qdrant_repository = metric_qdrant_repository
 
-    async def stream_chat(self, query: str):
-        state = DataAgentState(query=query)
+    async def stream_chat(self, query: str, thread_id: str | None = None):
+        thread_id = (thread_id or "").strip() or uuid.uuid4().hex
+        config = {"configurable": {"thread_id": thread_id}, "recursion_limit": 30}
+        previous_state: dict[str, Any] = {}
+        try:
+            snapshot = await self.graph.aget_state(config)
+            previous_state = dict(getattr(snapshot, "values", None) or {})
+        except Exception as e:  # noqa: BLE001 - 读会话失败时降级为新一轮
+            logger.warning(f"读取会话状态失败，按新会话处理: {type(e).__name__}")
+
+        state = build_turn_input(query, previous_state)
         context = DataAgentContext(
             metric_qdrant_repository=self.metric_qdrant_repository,
             value_es_repository=self.value_es_repository,
@@ -36,5 +49,22 @@ class ChatService:
             embedding_client=self.embedding_client,
             meta_mysql_repository=self.meta_mysql_repository,
             dw_mysql_repository=self.dw_mysql_repository)
-        async for chunk in self.graph.astream(input=state, context=context, stream_mode="custom"):
+        async for chunk in self.graph.astream(input=state, context=context, config=config, stream_mode="custom"):
             yield chunk
+
+        try:
+            snapshot = await self.graph.aget_state(config)
+            final_state = dict(getattr(snapshot, "values", None) or {})
+            if final_state:
+                messages = list(final_state.get("messages") or [])
+                current_query = str(final_state.get("query") or "").strip()
+                last_query = (
+                    str(messages[-1].get("query") or "")
+                    if messages and isinstance(messages[-1], dict) else None
+                )
+                if current_query and last_query != current_query:
+                    messages.append(make_turn_record(final_state))
+                kept, summary = trim_history(messages)
+                await self.graph.aupdate_state(config, {"messages": kept, "history_summary": summary})
+        except Exception as e:  # noqa: BLE001 - 历史写入失败不影响已返回结果
+            logger.warning(f"写入会话历史失败: {type(e).__name__}")

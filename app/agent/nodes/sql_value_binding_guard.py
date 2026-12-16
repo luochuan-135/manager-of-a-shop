@@ -12,6 +12,7 @@ from langgraph.runtime import Runtime
 
 from app.agent.context import DataAgentContext
 from app.agent.entity_values import check_value_binding, render_binding_violation
+from app.agent.history import render_history_block
 from app.agent.nodes.sql_output_guard import normalize_sql_candidate
 from app.agent.llm import llm
 from app.agent.observability import elapsed_ms, emit, redact_text
@@ -82,8 +83,13 @@ async def sql_value_binding_guard(state: DataAgentState, runtime: Runtime[DataAg
         return {"value_binding_missing": []}
 
     logger.warning(f"取值绑定守卫：SQL 未绑定取值 {missing}，尝试一次修复；SQL: {sql}")
+    repair_query = state.get("query") or ""
+    if state.get("followup_carry"):
+        history_block = render_history_block(state)
+        if history_block:
+            repair_query = f"{repair_query}\n{history_block}"
     outcome = await repair_value_binding_once(
-        state.get("query") or "", sql, missing, state.get("table_infos") or [])
+        repair_query, sql, missing, state.get("table_infos") or [])
     if outcome["accepted"]:
         logger.info(f"取值绑定守卫：修复成功，SQL: {outcome['repaired_sql']}")
         emit("node_end", step_id="value_guard", tool_name="sql_value_binding_guard",

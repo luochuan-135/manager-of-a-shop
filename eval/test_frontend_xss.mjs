@@ -106,7 +106,7 @@ sandbox.fetch = async (url, opts) => {
   if (url === '/api/login') return { ok: true, status: 200, json: async () => ({ access_token: 'FAKE.JWT.123', token_type: 'bearer', expires_in: 300, expires_at: Math.floor(Date.now()/1000)+300 }) };
   if (url === '/api/query') {
     const sse = 'data: {"message":"ok"}\n\n';
-    return new Response(sse, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+    return new Response(sse, { status: 200, headers: { 'Content-Type': 'text/event-stream', 'X-Thread-ID': 'thread-abc' } });
   }
   throw new Error('unexpected fetch ' + url);
 };
@@ -120,6 +120,11 @@ assert.equal(lastFetch.url, '/api/query');
 assert.equal(lastFetch.opts.headers['Authorization'], 'Bearer FAKE.JWT.123');
 assert.equal(lastFetch.opts.headers['Content-Type'], 'application/json');
 assert.ok(lastFetch.opts.body.includes('query'));
+assert.equal(JSON.parse(lastFetch.opts.body).thread_id, undefined, 'first turn has no thread_id');
+
+// 3a) Server-issued X-Thread-ID is sent back on the next turn.
+await ctx.__run();
+assert.equal(JSON.parse(lastFetch.opts.body).thread_id, 'thread-abc', 'follow-up sends thread_id header value');
 
 // 3b) SSE error frame (error_code + generic message) renders safely as red error text.
 sandbox.fetch = async () => new Response(

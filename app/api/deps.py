@@ -1,6 +1,6 @@
 from fastapi import Depends
 
-from app.agent.graph import graph
+from app.agent.graph import session_graph
 from app.clients.embedding_client import embedding_client_manager
 from app.clients.mysql_client import dw_client_manager, meta_client_manager
 from app.clients.qdrant_client import qdrant_client_manager
@@ -47,9 +47,9 @@ async def get_value_es_repository():
 async def get_embedding_client():
     return embedding_client_manager.client
 
-# 获取 Graph
+# 获取 Graph（带 checkpointer，按 thread_id 持久化多轮会话状态）
 async def get_graph():
-    return graph
+    return session_graph
 
 # 获取 Chat Service
 async def get_chat_service(

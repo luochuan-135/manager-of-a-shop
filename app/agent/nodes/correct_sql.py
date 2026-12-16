@@ -5,6 +5,7 @@ from langchain_core.prompts import PromptTemplate
 from langgraph.runtime import Runtime
 
 from app.agent.context import DataAgentContext
+from app.agent.history import render_history_block
 from app.agent.llm import llm
 from app.agent.observability import classify_error, elapsed_ms, emit, redact_text
 from app.agent.state import DataAgentState
@@ -21,6 +22,8 @@ async def correct_sql(state: DataAgentState, runtime: Runtime[DataAgentContext])
     writer({"stage": "校正SQL"})
 
     query = state["query"]
+    history_block = render_history_block(state) if state.get("followup_carry") else ""
+    prompt_query = f"{query}\n{history_block}" if history_block else query
     sql = state["sql"]
     error = state["error"]
     table_infos = state["table_infos"]
@@ -38,7 +41,7 @@ async def correct_sql(state: DataAgentState, runtime: Runtime[DataAgentContext])
         chain = prompt | llm | output_parser
 
         result = await chain.ainvoke(
-            {"query": query, "sql": sql, "error": error, "table_infos": table_infos, "metric_infos": metric_infos,
+            {"query": prompt_query, "sql": sql, "error": error, "table_infos": table_infos, "metric_infos": metric_infos,
              "date_info": date_info, "db_info": db_info})
         logger.info(f'校正SQL结果（第 {attempts + 1} 次）：{result}')
         emit("node_end", step_id="correct_sql", tool_name="correct_sql",
