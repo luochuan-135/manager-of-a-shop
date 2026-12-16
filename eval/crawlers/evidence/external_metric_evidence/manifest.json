@@ -1,0 +1,92 @@
+{
+  "manifest_version": 1,
+  "evidence_type": "external_metric_evidence",
+  "parser_version": "external-metric-evidence-1.0.0",
+  "generated_at": "2026-12-16T14:32:39+08:00",
+  "fetched_at": "2026-12-16T14:32:39+08:00",
+  "commit_sha": "53c738e452bbaf98ece14279957e9543affd685a",
+  "source": {
+    "name": "brunolnetto/deh-dbt-mastery",
+    "repo_url": "https://github.com/brunolnetto/deh-dbt-mastery",
+    "license": "MIT",
+    "commit_sha": "53c738e452bbaf98ece14279957e9543affd685a",
+    "repo": {
+      "full_name": "brunolnetto/deh-dbt-mastery",
+      "html_url": "https://github.com/brunolnetto/deh-dbt-mastery",
+      "default_branch": "main",
+      "license_spdx": "MIT",
+      "description": null,
+      "commit_sha": "53c738e452bbaf98ece14279957e9543affd685a",
+      "commit_date": "2026-09-09T15:44:17Z"
+    }
+  },
+  "files": [
+    {
+      "key": "semantic_orders",
+      "path": "ecommerce/models/semantic/semantic_orders.yml",
+      "api_url": "https://api.github.com/repos/brunolnetto/deh-dbt-mastery/contents/ecommerce/models/semantic/semantic_orders.yml?ref=53c738e452bbaf98ece14279957e9543affd685a",
+      "html_url": "https://github.com/brunolnetto/deh-dbt-mastery/blob/53c738e452bbaf98ece14279957e9543affd685a/ecommerce/models/semantic/semantic_orders.yml",
+      "blob_sha": "400527f803a6fda75cd1769ac8bb29217e24bb7a",
+      "size": 3816,
+      "size_matches_decoded": true,
+      "decoded_sha256": "04eefef6730133e7baee28d05e0cfc221faa004aa419d30566a6762596d8c6b8",
+      "raw_api_sha256": "b0dcc78c37511eda9837f22b4d96e8e0d9bbdc4e406b578628868e0e7f255b2c",
+      "raw_api_file": "raw/semantic_orders_api.json",
+      "decoded_file": "raw/semantic_orders.yml",
+      "fetched_at": "2026-12-16T14:32:39+08:00",
+      "headers": {
+        "status": "200",
+        "etag": "\"400527f803a6fda75cd1769ac8bb29217e24bb7a\"",
+        "x-ratelimit-remaining": "41",
+        "content_type": "application/json; charset=utf-8"
+      }
+    },
+    {
+      "key": "semantic_products",
+      "path": "ecommerce/models/semantic/semantic_products.yml",
+      "api_url": "https://api.github.com/repos/brunolnetto/deh-dbt-mastery/contents/ecommerce/models/semantic/semantic_products.yml?ref=53c738e452bbaf98ece14279957e9543affd685a",
+      "html_url": "https://github.com/brunolnetto/deh-dbt-mastery/blob/53c738e452bbaf98ece14279957e9543affd685a/ecommerce/models/semantic/semantic_products.yml",
+      "blob_sha": "2f3e61d34c40a99ead1af41f8305add6d2c774a6",
+      "size": 1793,
+      "size_matches_decoded": true,
+      "decoded_sha256": "33fd0e62e8a0a6b03a7a47367d8d53b52f11656c6e71f5bdd73d778962ed03e6",
+      "raw_api_sha256": "8cf1c3a94a5c679331046b2d2b6a43dc626aeb8d7162a6fef3496faac08bf72e",
+      "raw_api_file": "raw/semantic_products_api.json",
+      "decoded_file": "raw/semantic_products.yml",
+      "fetched_at": "2026-12-16T14:32:39+08:00",
+      "headers": {
+        "status": "200",
+        "etag": "\"2f3e61d34c40a99ead1af41f8305add6d2c774a6\"",
+        "x-ratelimit-remaining": "40",
+        "content_type": "application/json; charset=utf-8"
+      }
+    }
+  ],
+  "field_mapping": {
+    "external_metric.name": "metrics[].name",
+    "external_metric.description": "metrics[].description",
+    "external_metric.aggregation": "type_params.measure -> semantic_models[].measures[] (agg/expr/description) 或 ratio numerator/denominator",
+    "external_metric.source_file": "manifest.files[].path",
+    "external_metric.source_url": "manifest.files[].html_url (pinned commit)",
+    "external_metric.license": "source.license (MIT)",
+    "alignment.internal": "conf/meta_config.yaml metrics[name].definition/aggregation/default_time_range"
+  },
+  "compliance": {
+    "public_data_only": true,
+    "login_or_captcha_bypass": false,
+    "request_interval_seconds": 0.5,
+    "max_retries": 3,
+    "user_agent": "manager-of-a-shop-data-agent/0.1 (public-data-research; python-urllib)",
+    "attribution": "external metric definitions excerpted from MIT-licensed repository; license text at repo URL"
+  },
+  "output": {
+    "evidence_file": "external_metric_evidence.json",
+    "conflicts_file": "conflicts.json",
+    "internal_metric_count": 12,
+    "aligned": 5,
+    "conflict": 1,
+    "blocked": 6,
+    "evidence_sha256": "73e5540d93741d811a86489ee39fd39f1b39ef995d5bfda0b730aa741098a46a",
+    "conflicts_sha256": "1a77ccd69159659e962d24fb5ad08e9900c268856f9053b70449b3d41a041c0b"
+  }
+}

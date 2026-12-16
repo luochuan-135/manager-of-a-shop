@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-16T14:32:39+08:00",
+  "external_source_commit": "53c738e452bbaf98ece14279957e9543affd685a",
+  "license": "MIT",
+  "count": 3,
+  "conflicts": [
+    {
+      "id": "CONFLICT-001",
+      "internal_metric": "销售额",
+      "external_metric": "revenue",
+      "conflict_type": "revenue_vs_gmv_scope",
+      "severity": "high",
+      "description": "外部将 revenue 定义为已支付订单收入（Total recognized revenue from paid orders），而内部销售额定义为全量订单金额 SUM(order_amount)（与外部 GMV 同口径）；若按英文名 revenue 直译会产生口径歧义。",
+      "owner": "数据产品组 / 财务口径负责人",
+      "status": "open",
+      "recommendation": "确认销售额业务口径：若为全量成交额统一映射 GMV；若为已支付收入则更名或增加支付状态过滤，并在语义表区分。"
+    },
+    {
+      "id": "CONFLICT-002",
+      "internal_metric": "GMV",
+      "external_metric": "refunded_amount/refund_rate",
+      "conflict_type": "refund_scope_gap",
+      "severity": "medium",
+      "description": "外部语义模型提供退款金额/退款率指标；内部 DW 无退款表/字段，内部 GMV 明确定义不扣退款。",
+      "owner": "数据平台 / 数据产品组",
+      "status": "open",
+      "recommendation": "若业务需要退款净额口径，需扩展 DW 模型；当前对外话术不得宣称支持退款净额。"
+    },
+    {
+      "id": "CONFLICT-003",
+      "internal_metric": "GMV / 订单笔数",
+      "external_metric": "gross_merchandise_value / orders",
+      "conflict_type": "soft_delete_scope_diff",
+      "severity": "low",
+      "description": "外部 semantic_models 描述声明 soft-deleted orders 包含在模型内、查询时按 status/deleted_at 过滤；内部 DW 无软删除字段，默认包含全部事实行。",
+      "owner": "数据产品组",
+      "status": "open",
+      "recommendation": "对齐外部定义时需补充 deleted_at/status 等价过滤的适用性说明。"
+    }
+  ],
+  "human_review_summary": {
+    "status": "pending_human_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "required_reviewer": "数据产品组指标 owner",
+    "note": "本文件为自动对齐草稿，人工复核尚未完成；不得宣称已完成人工签署。"
+  }
+}

@@ -1,0 +1,802 @@
+{
+  "schema_version": 1,
+  "evidence_type": "external_metric_evidence",
+  "generated_at": "2026-12-16T14:32:39+08:00",
+  "parser_version": "external-metric-evidence-1.0.0",
+  "external_source": {
+    "name": "brunolnetto/deh-dbt-mastery",
+    "repo_url": "https://github.com/brunolnetto/deh-dbt-mastery",
+    "license": "MIT",
+    "commit_sha": "53c738e452bbaf98ece14279957e9543affd685a",
+    "repo": {
+      "full_name": "brunolnetto/deh-dbt-mastery",
+      "html_url": "https://github.com/brunolnetto/deh-dbt-mastery",
+      "default_branch": "main",
+      "license_spdx": "MIT",
+      "description": null,
+      "commit_sha": "53c738e452bbaf98ece14279957e9543affd685a",
+      "commit_date": "2026-09-09T15:44:17Z"
+    },
+    "files": [
+      {
+        "key": "semantic_orders",
+        "path": "ecommerce/models/semantic/semantic_orders.yml",
+        "api_url": "https://api.github.com/repos/brunolnetto/deh-dbt-mastery/contents/ecommerce/models/semantic/semantic_orders.yml?ref=53c738e452bbaf98ece14279957e9543affd685a",
+        "html_url": "https://github.com/brunolnetto/deh-dbt-mastery/blob/53c738e452bbaf98ece14279957e9543affd685a/ecommerce/models/semantic/semantic_orders.yml",
+        "blob_sha": "400527f803a6fda75cd1769ac8bb29217e24bb7a",
+        "size": 3816,
+        "size_matches_decoded": true,
+        "decoded_sha256": "04eefef6730133e7baee28d05e0cfc221faa004aa419d30566a6762596d8c6b8",
+        "raw_api_sha256": "b0dcc78c37511eda9837f22b4d96e8e0d9bbdc4e406b578628868e0e7f255b2c",
+        "raw_api_file": "raw/semantic_orders_api.json",
+        "decoded_file": "raw/semantic_orders.yml",
+        "fetched_at": "2026-12-16T14:32:39+08:00",
+        "headers": {
+          "status": "200",
+          "etag": "\"400527f803a6fda75cd1769ac8bb29217e24bb7a\"",
+          "x-ratelimit-remaining": "41",
+          "content_type": "application/json; charset=utf-8"
+        }
+      },
+      {
+        "key": "semantic_products",
+        "path": "ecommerce/models/semantic/semantic_products.yml",
+        "api_url": "https://api.github.com/repos/brunolnetto/deh-dbt-mastery/contents/ecommerce/models/semantic/semantic_products.yml?ref=53c738e452bbaf98ece14279957e9543affd685a",
+        "html_url": "https://github.com/brunolnetto/deh-dbt-mastery/blob/53c738e452bbaf98ece14279957e9543affd685a/ecommerce/models/semantic/semantic_products.yml",
+        "blob_sha": "2f3e61d34c40a99ead1af41f8305add6d2c774a6",
+        "size": 1793,
+        "size_matches_decoded": true,
+        "decoded_sha256": "33fd0e62e8a0a6b03a7a47367d8d53b52f11656c6e71f5bdd73d778962ed03e6",
+        "raw_api_sha256": "8cf1c3a94a5c679331046b2d2b6a43dc626aeb8d7162a6fef3496faac08bf72e",
+        "raw_api_file": "raw/semantic_products_api.json",
+        "decoded_file": "raw/semantic_products.yml",
+        "fetched_at": "2026-12-16T14:32:39+08:00",
+        "headers": {
+          "status": "200",
+          "etag": "\"2f3e61d34c40a99ead1af41f8305add6d2c774a6\"",
+          "x-ratelimit-remaining": "40",
+          "content_type": "application/json; charset=utf-8"
+        }
+      }
+    ],
+    "compliance": {
+      "public_data_only": true,
+      "login_or_captcha_bypass": false,
+      "request_interval_seconds": 0.5,
+      "max_retries": 3,
+      "user_agent": "manager-of-a-shop-data-agent/0.1 (public-data-research; python-urllib)",
+      "attribution": "external metric definitions excerpted from MIT-licensed repository; license text at repo URL"
+    },
+    "exceptions": []
+  },
+  "internal_source": {
+    "path": "conf/meta_config.yaml",
+    "sha256": "fa4a058689212d147b92ad0c790f2bf206b379a4d27ab354c8e1a7e1754042fb",
+    "metric_count": 12
+  },
+  "field_mapping": {
+    "external_metric.name": "metrics[].name",
+    "external_metric.description": "metrics[].description",
+    "external_metric.aggregation": "type_params.measure -> semantic_models[].measures[] (agg/expr/description) 或 ratio numerator/denominator",
+    "external_metric.source_file": "manifest.files[].path",
+    "external_metric.source_url": "manifest.files[].html_url (pinned commit)",
+    "external_metric.license": "source.license (MIT)",
+    "alignment.internal": "conf/meta_config.yaml metrics[name].definition/aggregation/default_time_range"
+  },
+  "summary": {
+    "internal_metrics": 12,
+    "aligned": 5,
+    "conflict": 1,
+    "blocked": 6,
+    "unmatched_internal_metrics": [],
+    "human_review_status": "pending_human_review",
+    "human_reviewed_count": 0,
+    "human_review_pending_count": 12
+  },
+  "metrics": [
+    {
+      "metric_name": "GMV",
+      "internal": {
+        "name": "GMV",
+        "description": "全称Gross Merchandise Value，表示所有订单的成交金额总和。",
+        "definition": "所有订单的成交金额总和，计算口径为 SUM(fact_order.order_amount)；不扣除退款（DW 无退款表）。",
+        "aggregation": "SUM(fact_order.order_amount)",
+        "default_time_range": "2025-01-01~2025-03-31（问题未指定时间且命中 default 口径时）",
+        "dimension_constraints": [
+          "可按 dim_date.year/quarter/month/day 或 date_id 范围过滤",
+          "可按 dim_region/dim_product/dim_customer 的维度字段分组；分组粒度按业务维度名称，不按 ID 细分",
+          "禁止与 fact_order.order_quantity 混用"
+        ],
+        "synonyms": [
+          "成交总额",
+          "订单总额",
+          "成交金额"
+        ],
+        "owner": "数据产品组",
+        "relevance": "internal"
+      },
+      "alignment_status": "aligned",
+      "external_metrics": [
+        {
+          "name": "gross_merchandise_value",
+          "description": "Total gross order value across all orders.",
+          "definition": "Total gross order value across all orders.；measure=gross_merchandise_value: Sum of gross order value across all orders. (agg=sum, expr=amount)",
+          "aggregation": "sum(amount)",
+          "type": "simple",
+          "source_file": "ecommerce/models/semantic/semantic_orders.yml",
+          "source_url": "https://github.com/brunolnetto/deh-dbt-mastery/blob/53c738e452bbaf98ece14279957e9543affd685a/ecommerce/models/semantic/semantic_orders.yml",
+          "source_commit": "53c738e452bbaf98ece14279957e9543affd685a",
+          "fetched_at": "2026-12-16T14:32:39+08:00",
+          "license": "MIT",
+          "raw_file": "raw/semantic_orders.yml",
+          "raw_excerpt": {
+            "metric": {
+              "name": "gross_merchandise_value",
+              "description": "Total gross order value across all orders.",
+              "type": "simple",
+              "type_params": {
+                "measure": "gross_merchandise_value"
+              }
+            },
+            "related_measure": {
+              "name": "gross_merchandise_value",
+              "description": "Sum of gross order value across all orders.",
+              "agg": "sum",
+              "expr": "amount"
+            }
+          }
+        }
+      ],
+      "alignment_notes": "外部定义：Sum of gross order value across all orders（sum of amount）；内部：SUM(fact_order.order_amount) 不扣退款。公式一致。",
+      "blocked_reason": null,
+      "human_review": {
+        "status": "pending_human_review",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": "自动对齐草稿；需对应指标 owner 人工确认口径与冲突处理结论"
+      }
+    },
+    {
+      "metric_name": "AOV",
+      "internal": {
+        "name": "AOV",
+        "description": "全称Average Order Value，表示所有订单的成交金额平均值。",
+        "definition": "平均订单金额 = SUM(fact_order.order_amount) / COUNT(DISTINCT fact_order.order_id)，按订单去重计算，不按明细行数平均。",
+        "aggregation": "SUM(fact_order.order_amount) / COUNT(DISTINCT fact_order.order_id)",
+        "default_time_range": "2025-01-01~2025-03-31（问题未指定时间且命中 default 口径时）",
+        "dimension_constraints": [
+          "分母为 COUNT(DISTINCT fact_order.order_id)",
+          "可按业务维度分组后分别计算",
+          "订单数为 0 时不做除零返回 NULL"
+        ],
+        "synonyms": [
+          "平均单价",
+          "平均订单金额",
+          "客单价"
+        ],
+        "owner": "数据产品组",
+        "relevance": "internal"
+      },
+      "alignment_status": "aligned",
+      "external_metrics": [
+        {
+          "name": "average_order_value",
+          "description": "Gross merchandise value per order.",
+          "definition": "Gross merchandise value per order.；ratio: None / None",
+          "aggregation": "None / None",
+          "type": "ratio",
+          "source_file": "ecommerce/models/semantic/semantic_orders.yml",
+          "source_url": "https://github.com/brunolnetto/deh-dbt-mastery/blob/53c738e452bbaf98ece14279957e9543affd685a/ecommerce/models/semantic/semantic_orders.yml",
+          "source_commit": "53c738e452bbaf98ece14279957e9543affd685a",
+          "fetched_at": "2026-12-16T14:32:39+08:00",
+          "license": "MIT",
+          "raw_file": "raw/semantic_orders.yml",
+          "raw_excerpt": {
+            "metric": {
+              "name": "average_order_value",
+              "description": "Gross merchandise value per order.",
+              "type": "ratio",
+              "numerator": {
+                "name": "gross_merchandise_value"
+              },
+              "denominator": {
+                "name": "orders"
+              }
+            },
+            "related_measure": null
+          }
+        }
+      ],
+      "alignment_notes": "外部：average_order_value = gross_merchandise_value / orders；内部：SUM(order_amount) / COUNT(DISTINCT order_id)，等价。",
+      "blocked_reason": null,
+      "human_review": {
+        "status": "pending_human_review",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": "自动对齐草稿；需对应指标 owner 人工确认口径与冲突处理结论"
+      }
+    },
+    {
+      "metric_name": "销售额",
+      "internal": {
+        "name": "销售额",
+        "description": "统计周期内订单成交金额合计，业务常用核心收入指标。",
+        "definition": "销售额 = SUM(fact_order.order_amount)，时间范围按统计周期过滤。",
+        "aggregation": "SUM(fact_order.order_amount)",
+        "default_time_range": "2025-01-01~2025-03-31（问题未指定时间且命中 default 口径时）",
+        "dimension_constraints": [
+          "可按日期、大区、省份、品类、品牌、会员等级、性别拆分",
+          "默认时间过滤使用 dim_date.date_id 或 fact_order.date_id",
+          "与 GMV 同口径时不得重复相加"
+        ],
+        "synonyms": [
+          "销售金额",
+          "销售收入",
+          "销售总额",
+          "订单金额"
+        ],
+        "owner": "数据产品组",
+        "relevance": "internal"
+      },
+      "alignment_status": "conflict",
+      "external_metrics": [
+        {
+          "name": "revenue",
+          "description": "Total recognized revenue from paid orders.",
+          "definition": "Total recognized revenue from paid orders.；measure=recognized_revenue: Sum of recognized revenue across paid orders. (agg=sum, expr=recognized_revenue)",
+          "aggregation": "sum(recognized_revenue)",
+          "type": "simple",
+          "source_file": "ecommerce/models/semantic/semantic_orders.yml",
+          "source_url": "https://github.com/brunolnetto/deh-dbt-mastery/blob/53c738e452bbaf98ece14279957e9543affd685a/ecommerce/models/semantic/semantic_orders.yml",
+          "source_commit": "53c738e452bbaf98ece14279957e9543affd685a",
+          "fetched_at": "2026-12-16T14:32:39+08:00",
+          "license": "MIT",
+          "raw_file": "raw/semantic_orders.yml",
+          "raw_excerpt": {
+            "metric": {
+              "name": "revenue",
+              "description": "Total recognized revenue from paid orders.",
+              "type": "simple",
+              "type_params": {
+                "measure": "recognized_revenue"
+              }
+            },
+            "related_measure": {
+              "name": "recognized_revenue",
+              "description": "Sum of recognized revenue across paid orders.",
+              "agg": "sum",
+              "expr": "recognized_revenue"
+            }
+          }
+        },
+        {
+          "name": "gross_merchandise_value",
+          "description": "Total gross order value across all orders.",
+          "definition": "Total gross order value across all orders.；measure=gross_merchandise_value: Sum of gross order value across all orders. (agg=sum, expr=amount)",
+          "aggregation": "sum(amount)",
+          "type": "simple",
+          "source_file": "ecommerce/models/semantic/semantic_orders.yml",
+          "source_url": "https://github.com/brunolnetto/deh-dbt-mastery/blob/53c738e452bbaf98ece14279957e9543affd685a/ecommerce/models/semantic/semantic_orders.yml",
+          "source_commit": "53c738e452bbaf98ece14279957e9543affd685a",
+          "fetched_at": "2026-12-16T14:32:39+08:00",
+          "license": "MIT",
+          "raw_file": "raw/semantic_orders.yml",
+          "raw_excerpt": {
+            "metric": {
+              "name": "gross_merchandise_value",
+              "description": "Total gross order value across all orders.",
+              "type": "simple",
+              "type_params": {
+                "measure": "gross_merchandise_value"
+              }
+            },
+            "related_measure": {
+              "name": "gross_merchandise_value",
+              "description": "Sum of gross order value across all orders.",
+              "agg": "sum",
+              "expr": "amount"
+            }
+          }
+        }
+      ],
+      "alignment_notes": "外部 revenue 仅统计已支付订单（paid orders），而内部销售额=SUM(order_amount) 全量订单金额，等同外部 GMV；同名指标映射存在口径歧义。",
+      "blocked_reason": null,
+      "human_review": {
+        "status": "pending_human_review",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": "自动对齐草稿；需对应指标 owner 人工确认口径与冲突处理结论"
+      }
+    },
+    {
+      "metric_name": "订单笔数",
+      "internal": {
+        "name": "订单笔数",
+        "description": "完成下单的订单数量（按订单号去重计数）。",
+        "definition": "订单笔数 = COUNT(DISTINCT fact_order.order_id)。",
+        "aggregation": "COUNT(DISTINCT fact_order.order_id)",
+        "default_time_range": "2025-01-01~2025-03-31（问题未指定时间且命中 default 口径时）",
+        "dimension_constraints": [
+          "按 order_id 去重计数",
+          "可按业务维度分组",
+          "不得用 order_quantity 累加代替"
+        ],
+        "synonyms": [
+          "订单数",
+          "订单数量",
+          "订单量"
+        ],
+        "owner": "数据产品组",
+        "relevance": "internal"
+      },
+      "alignment_status": "aligned",
+      "external_metrics": [
+        {
+          "name": "orders",
+          "description": "Total number of orders.",
+          "definition": "Total number of orders.；measure=order_count: Distinct count of orders. (agg=count_distinct, expr=order_id)",
+          "aggregation": "count_distinct(order_id)",
+          "type": "simple",
+          "source_file": "ecommerce/models/semantic/semantic_orders.yml",
+          "source_url": "https://github.com/brunolnetto/deh-dbt-mastery/blob/53c738e452bbaf98ece14279957e9543affd685a/ecommerce/models/semantic/semantic_orders.yml",
+          "source_commit": "53c738e452bbaf98ece14279957e9543affd685a",
+          "fetched_at": "2026-12-16T14:32:39+08:00",
+          "license": "MIT",
+          "raw_file": "raw/semantic_orders.yml",
+          "raw_excerpt": {
+            "metric": {
+              "name": "orders",
+              "description": "Total number of orders.",
+              "type": "simple",
+              "type_params": {
+                "measure": "order_count"
+              }
+            },
+            "related_measure": {
+              "name": "order_count",
+              "description": "Distinct count of orders.",
+              "agg": "count_distinct",
+              "expr": "order_id"
+            }
+          }
+        },
+        {
+          "name": "order_count",
+          "description": "Total number of orders.",
+          "definition": "Total number of orders.；measure=order_count: Distinct count of orders. (agg=count_distinct, expr=order_id)",
+          "aggregation": "count_distinct(order_id)",
+          "type": "simple",
+          "source_file": "ecommerce/models/semantic/semantic_orders.yml",
+          "source_url": "https://github.com/brunolnetto/deh-dbt-mastery/blob/53c738e452bbaf98ece14279957e9543affd685a/ecommerce/models/semantic/semantic_orders.yml",
+          "source_commit": "53c738e452bbaf98ece14279957e9543affd685a",
+          "fetched_at": "2026-12-16T14:32:39+08:00",
+          "license": "MIT",
+          "raw_file": "raw/semantic_orders.yml",
+          "raw_excerpt": {
+            "metric": {
+              "name": "order_count",
+              "description": "Total number of orders.",
+              "type": "simple",
+              "type_params": {
+                "measure": "order_count"
+              }
+            },
+            "related_measure": {
+              "name": "order_count",
+              "description": "Distinct count of orders.",
+              "agg": "count_distinct",
+              "expr": "order_id"
+            }
+          }
+        }
+      ],
+      "alignment_notes": "外部：Total number of orders（measure order_count = count_distinct(order_id)）；内部：COUNT(DISTINCT order_id)。",
+      "blocked_reason": null,
+      "human_review": {
+        "status": "pending_human_review",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": "自动对齐草稿；需对应指标 owner 人工确认口径与冲突处理结论"
+      }
+    },
+    {
+      "metric_name": "销量",
+      "internal": {
+        "name": "销量",
+        "description": "统计周期内售出商品件数。",
+        "definition": "销量 = SUM(fact_order.order_quantity)。",
+        "aggregation": "SUM(fact_order.order_quantity)",
+        "default_time_range": "2025-01-01~2025-03-31（问题未指定时间且命中 default 口径时）",
+        "dimension_constraints": [
+          "度量列必须是 fact_order.order_quantity",
+          "可按商品、品类、品牌、日期、地区等维度分组"
+        ],
+        "synonyms": [
+          "销售数量",
+          "商品销量",
+          "购买数量",
+          "件数"
+        ],
+        "owner": "数据产品组",
+        "relevance": "internal"
+      },
+      "alignment_status": "aligned",
+      "external_metrics": [
+        {
+          "name": "items_sold",
+          "description": "Total units sold across order items.",
+          "definition": "Total units sold across order items.；measure=total_units_sold: Total quantity sold across all order items. (agg=sum, expr=quantity)",
+          "aggregation": "sum(quantity)",
+          "type": "simple",
+          "source_file": "ecommerce/models/semantic/semantic_products.yml",
+          "source_url": "https://github.com/brunolnetto/deh-dbt-mastery/blob/53c738e452bbaf98ece14279957e9543affd685a/ecommerce/models/semantic/semantic_products.yml",
+          "source_commit": "53c738e452bbaf98ece14279957e9543affd685a",
+          "fetched_at": "2026-12-16T14:32:39+08:00",
+          "license": "MIT",
+          "raw_file": "raw/semantic_products.yml",
+          "raw_excerpt": {
+            "metric": {
+              "name": "items_sold",
+              "description": "Total units sold across order items.",
+              "type": "simple",
+              "type_params": {
+                "measure": "total_units_sold"
+              }
+            },
+            "related_measure": {
+              "name": "total_units_sold",
+              "description": "Total quantity sold across all order items.",
+              "agg": "sum",
+              "expr": "quantity"
+            }
+          }
+        }
+      ],
+      "alignment_notes": "外部：Total units sold across order items（semantic_products 的 total_units_sold）；内部：SUM(fact_order.order_quantity)。",
+      "blocked_reason": null,
+      "human_review": {
+        "status": "pending_human_review",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": "自动对齐草稿；需对应指标 owner 人工确认口径与冲突处理结论"
+      }
+    },
+    {
+      "metric_name": "客户数",
+      "internal": {
+        "name": "客户数",
+        "description": "统计周期内产生订单的去重客户数量。",
+        "definition": "客户数 = COUNT(DISTINCT fact_order.customer_id)。",
+        "aggregation": "COUNT(DISTINCT fact_order.customer_id)",
+        "default_time_range": "2025-01-01~2025-03-31（问题未指定时间且命中 default 口径时）",
+        "dimension_constraints": [
+          "按 customer_id 去重",
+          "可按地区、会员等级、性别等维度分组"
+        ],
+        "synonyms": [
+          "购买客户数",
+          "成交客户数",
+          "下单客户数"
+        ],
+        "owner": "数据产品组",
+        "relevance": "internal"
+      },
+      "alignment_status": "aligned",
+      "external_metrics": [
+        {
+          "name": "purchasers",
+          "description": "Total number of purchasing customers.",
+          "definition": "Total number of purchasing customers.；measure=purchaser_count: Distinct count of purchasing customers. (agg=count_distinct, expr=customer_id)",
+          "aggregation": "count_distinct(customer_id)",
+          "type": "simple",
+          "source_file": "ecommerce/models/semantic/semantic_orders.yml",
+          "source_url": "https://github.com/brunolnetto/deh-dbt-mastery/blob/53c738e452bbaf98ece14279957e9543affd685a/ecommerce/models/semantic/semantic_orders.yml",
+          "source_commit": "53c738e452bbaf98ece14279957e9543affd685a",
+          "fetched_at": "2026-12-16T14:32:39+08:00",
+          "license": "MIT",
+          "raw_file": "raw/semantic_orders.yml",
+          "raw_excerpt": {
+            "metric": {
+              "name": "purchasers",
+              "description": "Total number of purchasing customers.",
+              "type": "simple",
+              "type_params": {
+                "measure": "purchaser_count"
+              }
+            },
+            "related_measure": {
+              "name": "purchaser_count",
+              "description": "Distinct count of purchasing customers.",
+              "agg": "count_distinct",
+              "expr": "customer_id"
+            }
+          }
+        }
+      ],
+      "alignment_notes": "外部：Total number of purchasing customers（measure purchaser_count = count_distinct(customer_id)）；内部：COUNT(DISTINCT customer_id)。",
+      "blocked_reason": null,
+      "human_review": {
+        "status": "pending_human_review",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": "自动对齐草稿；需对应指标 owner 人工确认口径与冲突处理结论"
+      }
+    },
+    {
+      "metric_name": "复购客户数",
+      "internal": {
+        "name": "复购客户数",
+        "description": "统计周期内下单次数大于等于 2 次的客户数量。",
+        "definition": "复购客户数 = 统计周期内按 customer_id 聚合后 COUNT(DISTINCT order_id) >= 2 的客户数量。",
+        "aggregation": "COUNT(DISTINCT customer_id) WITH HAVING COUNT(DISTINCT order_id) >= 2",
+        "default_time_range": "2025-01-01~2025-03-31（问题未指定时间且命中 default 口径时）",
+        "dimension_constraints": [
+          "必须先按 customer_id 聚合，再筛选 order_count >= 2",
+          "不得直接用 COUNT(customer_id) 代替去重复购客户数",
+          "统计周期以订单日期为准"
+        ],
+        "synonyms": [
+          "复购人数",
+          "重复购买客户数"
+        ],
+        "owner": "数据产品组",
+        "relevance": "internal"
+      },
+      "alignment_status": "blocked",
+      "external_metrics": [],
+      "alignment_notes": "",
+      "blocked_reason": "公开 MIT 仓库只定义 purchasers/order_count，未定义复购/重复购买客户指标；无合规外部定义可引用。",
+      "human_review": {
+        "status": "pending_human_review",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": "自动对齐草稿；需对应指标 owner 人工确认口径与冲突处理结论"
+      }
+    },
+    {
+      "metric_name": "每单平均件数",
+      "internal": {
+        "name": "每单平均件数",
+        "description": "平均每笔订单包含的商品件数。",
+        "definition": "每单平均件数 = SUM(fact_order.order_quantity) / COUNT(DISTINCT fact_order.order_id)。",
+        "aggregation": "SUM(fact_order.order_quantity) / COUNT(DISTINCT fact_order.order_id)",
+        "default_time_range": "2025-01-01~2025-03-31（问题未指定时间且命中 default 口径时）",
+        "dimension_constraints": [
+          "分子为 SUM(order_quantity)，分母为去重订单数",
+          "可按业务维度分组计算"
+        ],
+        "synonyms": [
+          "单均件数",
+          "平均每单件数"
+        ],
+        "owner": "数据产品组",
+        "relevance": "internal"
+      },
+      "alignment_status": "blocked",
+      "external_metrics": [],
+      "alignment_notes": "",
+      "blocked_reason": "外部仓库有 items_sold 与 orders 但未定义“每单平均件数”指标；不把推导公式冒充外部定义。",
+      "human_review": {
+        "status": "pending_human_review",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": "自动对齐草稿；需对应指标 owner 人工确认口径与冲突处理结论"
+      }
+    },
+    {
+      "metric_name": "人均消费额",
+      "internal": {
+        "name": "人均消费额",
+        "description": "统计周期内平均每位购买客户的消费金额。",
+        "definition": "人均消费额 = SUM(fact_order.order_amount) / COUNT(DISTINCT fact_order.customer_id)。",
+        "aggregation": "SUM(fact_order.order_amount) / COUNT(DISTINCT fact_order.customer_id)",
+        "default_time_range": "2025-01-01~2025-03-31（问题未指定时间且命中 default 口径时）",
+        "dimension_constraints": [
+          "分母为去重客户数",
+          "与 AOV 区分：AOV 分母为订单数，本指标分母为客户数"
+        ],
+        "synonyms": [
+          "人均消费金额",
+          "客户平均消费额"
+        ],
+        "owner": "数据产品组",
+        "relevance": "internal"
+      },
+      "alignment_status": "blocked",
+      "external_metrics": [],
+      "alignment_notes": "",
+      "blocked_reason": "外部仅有 average_order_value（每订单均值），无每客户消费额指标，口径不同不可替代。",
+      "human_review": {
+        "status": "pending_human_review",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": "自动对齐草稿；需对应指标 owner 人工确认口径与冲突处理结论"
+      }
+    },
+    {
+      "metric_name": "最高单笔订单金额",
+      "internal": {
+        "name": "最高单笔订单金额",
+        "description": "统计周期内单笔订单金额的最大值。",
+        "definition": "最高单笔订单金额 = MAX(fact_order.order_amount)。",
+        "aggregation": "MAX(fact_order.order_amount)",
+        "default_time_range": "2025-01-01~2025-03-31（问题未指定时间且命中 default 口径时）",
+        "dimension_constraints": [
+          "按单笔订单金额取最大值",
+          "可按业务维度分组"
+        ],
+        "synonyms": [
+          "最大订单金额",
+          "订单金额最高值"
+        ],
+        "owner": "数据产品组",
+        "relevance": "internal"
+      },
+      "alignment_status": "blocked",
+      "external_metrics": [],
+      "alignment_notes": "",
+      "blocked_reason": "外部语义模型未定义 max order amount 指标。",
+      "human_review": {
+        "status": "pending_human_review",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": "自动对齐草稿；需对应指标 owner 人工确认口径与冲突处理结论"
+      }
+    },
+    {
+      "metric_name": "最低单笔订单金额",
+      "internal": {
+        "name": "最低单笔订单金额",
+        "description": "统计周期内单笔订单金额的最小值。",
+        "definition": "最低单笔订单金额 = MIN(fact_order.order_amount)。",
+        "aggregation": "MIN(fact_order.order_amount)",
+        "default_time_range": "2025-01-01~2025-03-31（问题未指定时间且命中 default 口径时）",
+        "dimension_constraints": [
+          "按单笔订单金额取最小值",
+          "可按业务维度分组"
+        ],
+        "synonyms": [
+          "最小订单金额",
+          "订单金额最低值"
+        ],
+        "owner": "数据产品组",
+        "relevance": "internal"
+      },
+      "alignment_status": "blocked",
+      "external_metrics": [],
+      "alignment_notes": "",
+      "blocked_reason": "外部语义模型未定义 min order amount 指标。",
+      "human_review": {
+        "status": "pending_human_review",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": "自动对齐草稿；需对应指标 owner 人工确认口径与冲突处理结论"
+      }
+    },
+    {
+      "metric_name": "会员消费金额",
+      "internal": {
+        "name": "会员消费金额",
+        "description": "按客户会员等级统计的订单消费金额合计。",
+        "definition": "会员消费金额 = 按 dim_customer.member_level 过滤或分组后的 SUM(fact_order.order_amount)。",
+        "aggregation": "SUM(fact_order.order_amount)",
+        "default_time_range": "2025-01-01~2025-03-31（问题未指定时间且命中 default 口径时）",
+        "dimension_constraints": [
+          "通过 fact_order.customer_id = dim_customer.customer_id 关联会员等级",
+          "可按 member_level 分组或过滤",
+          "不得把 member_level 当金额参与聚合"
+        ],
+        "synonyms": [
+          "会员销售额",
+          "各等级消费金额",
+          "会员消费总额"
+        ],
+        "owner": "数据产品组",
+        "relevance": "internal"
+      },
+      "alignment_status": "blocked",
+      "external_metrics": [],
+      "alignment_notes": "",
+      "blocked_reason": "外部仓库无会员等级维度/会员消费指标；无合规外部定义可引用。",
+      "human_review": {
+        "status": "pending_human_review",
+        "reviewer": null,
+        "reviewed_at": null,
+        "notes": "自动对齐草稿；需对应指标 owner 人工确认口径与冲突处理结论"
+      }
+    }
+  ],
+  "human_review_records": [
+    {
+      "metric_name": "GMV",
+      "alignment_status": "aligned",
+      "human_review_status": "pending_human_review",
+      "reviewer": null,
+      "reviewed_at": null
+    },
+    {
+      "metric_name": "AOV",
+      "alignment_status": "aligned",
+      "human_review_status": "pending_human_review",
+      "reviewer": null,
+      "reviewed_at": null
+    },
+    {
+      "metric_name": "销售额",
+      "alignment_status": "conflict",
+      "human_review_status": "pending_human_review",
+      "reviewer": null,
+      "reviewed_at": null
+    },
+    {
+      "metric_name": "订单笔数",
+      "alignment_status": "aligned",
+      "human_review_status": "pending_human_review",
+      "reviewer": null,
+      "reviewed_at": null
+    },
+    {
+      "metric_name": "销量",
+      "alignment_status": "aligned",
+      "human_review_status": "pending_human_review",
+      "reviewer": null,
+      "reviewed_at": null
+    },
+    {
+      "metric_name": "客户数",
+      "alignment_status": "aligned",
+      "human_review_status": "pending_human_review",
+      "reviewer": null,
+      "reviewed_at": null
+    },
+    {
+      "metric_name": "复购客户数",
+      "alignment_status": "blocked",
+      "human_review_status": "pending_human_review",
+      "reviewer": null,
+      "reviewed_at": null
+    },
+    {
+      "metric_name": "每单平均件数",
+      "alignment_status": "blocked",
+      "human_review_status": "pending_human_review",
+      "reviewer": null,
+      "reviewed_at": null
+    },
+    {
+      "metric_name": "人均消费额",
+      "alignment_status": "blocked",
+      "human_review_status": "pending_human_review",
+      "reviewer": null,
+      "reviewed_at": null
+    },
+    {
+      "metric_name": "最高单笔订单金额",
+      "alignment_status": "blocked",
+      "human_review_status": "pending_human_review",
+      "reviewer": null,
+      "reviewed_at": null
+    },
+    {
+      "metric_name": "最低单笔订单金额",
+      "alignment_status": "blocked",
+      "human_review_status": "pending_human_review",
+      "reviewer": null,
+      "reviewed_at": null
+    },
+    {
+      "metric_name": "会员消费金额",
+      "alignment_status": "blocked",
+      "human_review_status": "pending_human_review",
+      "reviewer": null,
+      "reviewed_at": null
+    }
+  ],
+  "human_review_summary": {
+    "status": "pending_human_review",
+    "reviewer": null,
+    "reviewed_at": null,
+    "required_reviewer": "数据产品组指标 owner",
+    "note": "本文件为自动对齐草稿，人工复核尚未完成；不得宣称已完成人工签署。"
+  }
+}
