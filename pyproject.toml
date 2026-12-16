@@ -1,7 +1,9 @@
 [project]
 name = "data-agent"
 version = "0.1.0"
-description = "Add your description here"
+description = "掌柜问数：Text2SQL 数据问答 Agent（FastAPI + LangGraph + 多路召回 + 只读 SQL 守卫）"
+readme = "README.md"
+license = "MIT"
 requires-python = ">=3.11"
 dependencies = [
     "asyncmy>=0.2.11",
@@ -21,3 +23,16 @@ dependencies = [
     "sqlalchemy>=2.0.45",
     "sqlglot==30.40.0",
 ]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.8.0",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
