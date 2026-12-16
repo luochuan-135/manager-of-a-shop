@@ -6,7 +6,7 @@
 intercept_reason）。
 
 用法（在 data-agent 目录下）：
-    .venv\\Scripts\\python.exe eval\\run_eval_C5.py --split C5_dev --tag c5_dev --es-url http://localhost:9080
+    .venv\\Scripts\\python.exe eval\\run_eval_C5.py --split C5_dev --tag c5_dev --es-url http://localhost:9200
     .venv\\Scripts\\python.exe eval\\run_eval_C5.py --split C5_dev --ids C5B033,C5B016 --tag smoke
     .venv\\Scripts\\python.exe eval\\run_eval_C5.py --split C5_holdout30 --allow-holdout --tag c5_holdout
 
@@ -16,12 +16,12 @@ intercept_reason）。
 - EA 参与 : 单轮 expected in answer/default/regression；多轮仅 answer 轮
 - 行为符合 : 见 `_behavior_ok`
 - 多轮     : 历史注入（对话历史 + 当前问题），不是 session/checkpointer
-- 配置     : 直接读 conf/app_config.yaml，无 CLI 覆盖；ES 地址仅运行时注入（默认 9080）
+- 配置     : 直接读 conf/app_config.yaml，无 CLI 覆盖；ES 地址仅运行时注入（由 ES_URL/ES_HOST/ES_PORT 或 conf/app_config.yaml 决定，当前 9200）
 
 输出：
     eval/reports/{tag}_{YYYYmmdd_HHMMSS}.json
     eval/reports/{tag}_{YYYYmmdd_HHMMSS}.md
-    4_eval/C5_dev报告.md（仅完整 C5_dev 运行时写入）
+    eval/reports/C5_dev报告.md（仅完整 C5_dev 运行时写入；当前项目根内）
 """
 
 from __future__ import annotations
@@ -58,6 +58,8 @@ from app.repositories.mysql.dw_mysql_repository import DWMySQLRepository  # noqa
 from app.repositories.mysql.meta_mysql_repository import MetaMySQLRepository  # noqa: E402
 from app.repositories.qdrant.column_repository_qdrant import ColumnQdrantRepository  # noqa: E402
 from app.repositories.qdrant.metric_repository_qdrant import MetricQdrantRepository  # noqa: E402
+
+from eval.es_config import default_es_url  # noqa: E402
 
 import eval.run_eval as run_eval_module  # noqa: E402
 from eval.run_eval import (  # noqa: E402
@@ -98,7 +100,7 @@ DEFAULT_DATASET = "eval/dataset/nl2sql_C5.jsonl"
 DEFAULT_SPLIT_FILE = "eval/split_C5_dev_holdout.json"
 DEFAULT_OUT_DIR = "eval/reports"
 DEFAULT_TAG = "c5_dev"
-DEFAULT_ES_URL = "http://localhost:9080"
+DEFAULT_ES_URL = default_es_url()  # A08-008: ES_URL/ES_HOST/ES_PORT → conf/app_config.yaml (当前 9200)
 
 SPLIT_KEYS = {"C5_dev": "dev", "C5_holdout30": "holdout", "all": None}
 HOLDOUT_SPLITS = ("C5_holdout30", "all")
@@ -1291,8 +1293,11 @@ def _method_lines(meta: dict[str, Any]) -> list[str]:
         f"- C5 版本锁核对：dataset_sha256_match={lock.get('dataset_sha256_match')}，"
         f"split_sha256_match={lock.get('split_sha256_match')}，"
         f"config_sha256_match={lock.get('config_sha256_match')}。",
-        f"- 本轮未运行 C5 holdout30（`holdout_run=False`）；未修改 `app/`、C5 数据集/split、"
-        f"C4/B5 冻结文件。",
+        ("- 本轮为 C5 holdout30 一次性冻结验收（`holdout_run=True`，`allow_holdout=True`）；"
+         "结果只读，不用于回改/调参；未修改 `app/`、C5 数据集/split、C4/B5 冻结文件。"
+         if meta.get("holdout_run") else
+         "- 本轮未运行 C5 holdout30（`holdout_run=False`）；未修改 `app/`、C5 数据集/split、"
+         "C4/B5 冻结文件。"),
         "",
         "**严格 EA（主指标）**：`c_schema.equivalent_rows(gold, predicted, False)`；行数/列数必须一致，"
         "数值容差 0.01，字符串去首尾空格；忽略列名与列顺序。参与单位为单轮 `answer/default/regression` "
@@ -1471,7 +1476,10 @@ def render_markdown(meta: dict[str, Any], summary: dict[str, Any], cases: list[d
 
     lines.append("## 10. 流程门禁声明")
     lines.append("")
-    lines.append(f"- **C5 holdout30 未运行**（`holdout_run=False`、`c5_holdout_runs_total` 未被本 runner 消耗）。")
+    if meta.get("holdout_run"):
+        lines.append("- **本轮为 C5 holdout30 一次性冻结验收**（`holdout_run=True`、`allow_holdout=True`）；结果只读，不用于调参。")
+    else:
+        lines.append("- **C5 holdout30 未运行**（`holdout_run=False`；本 runner 未消耗 holdout）。")
     lines.append("- 未修改 `app/`、C5 数据集/split、`conf/app_config.yaml`、C4/B5 冻结文件。")
     lines.append(f"- {GATE_NOTE}。")
     lines.append("")
@@ -1793,7 +1801,8 @@ async def run(args: argparse.Namespace) -> int:
 
     doc_path: Path | None = None
     if (args.split == "C5_dev" and args.limit is None and not args.ids):
-        doc_dir = HERE.parents[3] / "4_eval"
+        # A08-011: 当前项目根内落盘，避免旧 4_eval 绝对布局写到项目外
+        doc_dir = PROJECT_ROOT / "eval" / "reports"
         doc_dir.mkdir(parents=True, exist_ok=True)
         doc_path = doc_dir / "C5_dev报告.md"
         doc_path.write_text(render_markdown(meta, summary, cases, for_doc=True), encoding="utf-8")

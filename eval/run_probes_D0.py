@@ -55,9 +55,10 @@ from app.repositories.es.value_es_repository import ValueESRepository  # noqa: E
 from app.repositories.qdrant.column_repository_qdrant import ColumnQdrantRepository  # noqa: E402
 from app.repositories.qdrant.metric_repository_qdrant import MetricQdrantRepository  # noqa: E402
 
+from eval.es_config import default_es_url  # noqa: E402
 from eval.run_eval_C5 import _history_query, _run_turn  # noqa: E402
 
-DEFAULT_ES_URL = "http://localhost:9080"
+DEFAULT_ES_URL = default_es_url()  # A08-008: env/conf, 当前 9200
 DEFAULT_TAG = "d0_probes"
 DEFAULT_OUT_DIR = "eval/reports"
 SUITE_FILES = {

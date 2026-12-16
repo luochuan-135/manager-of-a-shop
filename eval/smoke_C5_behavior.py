@@ -5,7 +5,7 @@ default、clarify 各含 1 道多轮），再取 3 道 dev 回归题检查 answe
 
 用法（在 data-agent 目录下）：
     .venv\\Scripts\\python.exe eval\\smoke_C5_behavior.py
-    .venv\\Scripts\\python.exe eval\\smoke_C5_behavior.py --es-url http://localhost:9080
+    .venv\\Scripts\\python.exe eval\\smoke_C5_behavior.py --es-url http://localhost:9200
 """
 
 from __future__ import annotations

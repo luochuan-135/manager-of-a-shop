@@ -39,6 +39,7 @@ HERE = Path(__file__).resolve().parent
 PROJECT_ROOT = HERE.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
+from eval.es_config import default_es_url  # noqa: E402
 
 from langgraph.constants import END  # noqa: E402
 
@@ -419,7 +420,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--expect", choices=("before", "after"), default="before")
     parser.add_argument("--out-dir", default=DEFAULT_OUT_DIR)
     parser.add_argument("--live", action="store_true", help="可选：跑两轮接力 2 次（不参与断言）")
-    parser.add_argument("--es-url", default="http://localhost:9080")
+    parser.add_argument("--es-url", default=default_es_url())
     parser.add_argument("--timeout", type=float, default=180.0)
     return parser
 

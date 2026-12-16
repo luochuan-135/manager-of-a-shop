@@ -10,7 +10,7 @@
 
 ## 1. 四服务连通性
 
-命令：`docker ps --format "{{.Names}}\t{{.Status}}\t{{.Ports}}"`；容器内 MySQL 用 `docker exec mysql mysql --protocol=TCP --host=127.0.0.1 --user=atguigu --password=REDACTED_DB_PASSWORD --database=dw ...`。
+命令：`docker ps --format "{{.Names}}\t{{.Status}}\t{{.Ports}}"`；容器内 MySQL 用 `docker exec mysql mysql --protocol=TCP --host=127.0.0.1 --user=atguigu --password=<DB_PASSWORD> --database=dw ...`。
 
 | # | 服务 | 探测命令 | 实测结果 | 判定 |
 | --- | --- | --- | --- | --- |

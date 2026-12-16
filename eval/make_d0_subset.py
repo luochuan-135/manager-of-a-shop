@@ -7,7 +7,7 @@
 输出：
 1) 各 case_type 计数；
 2) 逗号分隔的 `--ids` 串，可直接拼到：
-   .venv\\Scripts\\python.exe eval\\run_eval_C5.py --split C5_dev --es-url http://localhost:9080 --ids <ids>
+   .venv\\Scripts\\python.exe eval\\run_eval_C5.py --split C5_dev --es-url http://localhost:9200 --ids <ids>
 
 用法（代码目录下）：
     .venv\\Scripts\\python.exe eval\\make_d0_subset.py

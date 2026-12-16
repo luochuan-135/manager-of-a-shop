@@ -79,7 +79,7 @@ $env:PYTHONIOENCODING='utf-8'; $env:PYTHONPATH=(Get-Location).Path
 
 ```powershell
 [Console]::OutputEncoding=[System.Text.Encoding]::UTF8
-docker exec mysql mysql --protocol=TCP --host=127.0.0.1 --user=atguigu --password=REDACTED_DB_PASSWORD --database=dw --batch --default-character-set=utf8mb4 -e "<SQL>"
+docker exec mysql mysql --protocol=TCP --host=127.0.0.1 --user=atguigu --password=<DB_PASSWORD> --database=dw --batch --default-character-set=utf8mb4 -e "<SQL>"
 ```
 
 实测输出（2026-10-29，存在→返回 1，不存在→返回 0/空）：

@@ -47,8 +47,12 @@ from typing import Any
 HERE = Path(__file__).resolve().parent
 PROJECT_ROOT = HERE.parent
 REPORTS_DIR = HERE / "reports"
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
-DEFAULT_ES_URL = "http://localhost:9080"
+from eval.es_config import default_es_url  # noqa: E402
+
+DEFAULT_ES_URL = default_es_url()  # A08-008: env/conf, 当前 9200
 DEFAULT_TAG = "daily_gate"
 
 # 固定 D smoke 12 条（与 D0R3_SMOKE_FREEZE.json 一致）

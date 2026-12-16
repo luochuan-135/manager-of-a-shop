@@ -36,6 +36,7 @@ HERE = Path(__file__).resolve().parent
 PROJECT_ROOT = HERE.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
+from eval.es_config import default_es_url  # noqa: E402
 
 from elasticsearch import AsyncElasticsearch  # noqa: E402
 
@@ -56,7 +57,7 @@ from eval.metrics_util import count_tokens, schema_text_of  # noqa: E402
 from eval.run_eval import TokenUsageCallback, _parse_stream_item  # noqa: E402
 from eval.run_eval_C import _state_view  # noqa: E402
 
-DEFAULT_ES_URL = "http://localhost:9080"
+DEFAULT_ES_URL = default_es_url()
 DEFAULT_OUT_DIR = "eval/reports"
 EXEC_STAGE = "执行SQL语句"
 _SCHEMA_ERROR_RE = re.compile(
