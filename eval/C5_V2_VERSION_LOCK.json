@@ -1,0 +1,133 @@
+{
+  "version": "C5v2-0",
+  "stage": "T24",
+  "status": "frozen_unrun",
+  "created_at": "2026-12-16 15:26:14",
+  "dataset": {
+    "path": "eval/dataset/nl2sql_C5v2.jsonl",
+    "sha256": "ad13c3b2c9813a529d8cff0e1392ba3593a65699c5638f8aa2e34c9ae5d111da",
+    "count": 152,
+    "ea_denominator": 108,
+    "counts": {
+      "total": 152,
+      "case_type": {
+        "answer": 84,
+        "default": 16,
+        "clarify": 18,
+        "no_data": 18,
+        "non_sql": 16
+      },
+      "behavior": {
+        "answer": 96,
+        "default": 12,
+        "clarify": 14,
+        "no_data": 14,
+        "non_sql": 16
+      },
+      "multi_turn": {
+        "default": 4,
+        "clarify": 4,
+        "no_data": 4
+      }
+    }
+  },
+  "split": {
+    "path": "eval/split_C5v2_holdout.json",
+    "sha256": "beaf10cc70168c6ab082d4ffbb18c8619f8f9913c9ca6f65c7d499fb75094941",
+    "sha256_record": "eval/split_C5v2_holdout.sha256",
+    "name": "C5v2_holdout_unseen",
+    "holdout_count": 152,
+    "dev_count": 0
+  },
+  "protocol": {
+    "path": "eval/C5_HOLDOUT_PROTOCOL.md",
+    "section": "## 9. T24",
+    "sha256": "0ebaa86e7cabd202d525f5fab7c19870f86f1a0a51f2888ab69dbc1934f07e36"
+  },
+  "config": {
+    "path": "conf/app_config.yaml",
+    "sha256": "efbe0bdc0dab5c0642498c1efac65cc4500c8a8da3f7297d50941156454c8c7e"
+  },
+  "eval_code": [
+    {
+      "path": "eval/run_eval_C5.py",
+      "sha256": "67a01c8f80b0393cc2fa9b6d508154a4c84774aec119366c00e3cec393672ec6"
+    },
+    {
+      "path": "eval/stats_util.py",
+      "sha256": "f84a8dc339b6eb066ccab0182dec754639067e0f9275f6077767450cd76149bb"
+    },
+    {
+      "path": "eval/version_meta.py",
+      "sha256": "11b7b1cbab46289f02326fd6278622457af9a556f78753099adf4bdda2e845d1"
+    },
+    {
+      "path": "eval/c_schema.py",
+      "sha256": "6bad869bbac21ba7aec5f822c596947321e56210cc5b06e2311f75a521cff829"
+    },
+    {
+      "path": "eval/metrics_util.py",
+      "sha256": "0a5179182c097d1fd6ae9f4f14c3903bf763de8ce07fc782ee4e777084b47d98"
+    },
+    {
+      "path": "eval/run_eval.py",
+      "sha256": "d8d7c180eaeed6ba942b7713cc18f931fd3d31058b2f2587065c7d7ba579e91f"
+    },
+    {
+      "path": "eval/run_eval_C.py",
+      "sha256": "6130b75bcc80e7760bb32cfd28f67fc1e583e083b187cfd83a50994ad83afead"
+    },
+    {
+      "path": "eval/make_C5_v2_holdout.py",
+      "sha256": "86cb1b3d48cf88c4cb4ce47943c13c86f8cd2ef12c175b63c019997722b8ba7e"
+    }
+  ],
+  "prompts": [
+    {
+      "path": "prompts/generate_sql.prompt",
+      "sha256": "56f4c198fcc93a43092e2a881ed2a3494e6e332c8c2cc1a17273c059fcf8062a"
+    },
+    {
+      "path": "prompts/behavior_router.prompt",
+      "sha256": "43c88063763e1afc087247cbd648ed4a0275a3a2780300dc7c1286c82fc2a687"
+    }
+  ],
+  "sample_size": {
+    "target_wilson_width_pp": 20.0,
+    "p_worst_case": 0.5,
+    "z": 1.959964,
+    "formula": "W = 2*z*sqrt(p(1-p)/n + z^2/(4n^2)) / (1 + z^2/n); p=0.5 worst case",
+    "min_ea_denominator": 93,
+    "designed_ea_denominator": 108,
+    "width_pp_at_min_n": 19.92,
+    "width_pp_at_designed_n": 18.53
+  },
+  "old_holdout": {
+    "status": "consumed_legacy",
+    "lock": "eval/C5_VERSION_LOCK.json",
+    "runs_total": 2,
+    "targeted_retests": 1,
+    "reports": [
+      "eval/reports/c5_holdout_20261029_114138.json",
+      "eval/reports/c5_holdout_20261215_225354.json"
+    ],
+    "targeted_retest_reports": [
+      "eval/reports/n08_001_targeted_retest_20261215_232755.json"
+    ]
+  },
+  "contamination_gate": {
+    "method": "L14 simhash64+token_jaccard",
+    "total_hits": 0,
+    "report": "eval/reports/c5v2_holdout_contamination.json"
+  },
+  "run": {
+    "status": "not_run",
+    "allowed_runs": 1,
+    "command": ".venv\\Scripts\\python.exe eval\\run_eval_C5.py --split C5_v2_holdout --dataset eval/dataset/nl2sql_C5v2.jsonl --split-file eval/split_C5v2_holdout.json --version-lock eval/C5_V2_VERSION_LOCK.json --allow-holdout --tag c5v2_holdout --es-url http://localhost:9200",
+    "preconditions": [
+      "T12/T13/T14 dev gates passed",
+      "T18 prompt A/B dev60 decision recorded",
+      "working tree clean at frozen code_hash/config_hash"
+    ]
+  }
+}

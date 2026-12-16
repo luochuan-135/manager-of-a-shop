@@ -17,7 +17,12 @@ from eval.run_eval_C5 import (  # noqa: E402
     classify_turn_failure_c5,
     render_markdown,
 )
-from eval.stats_util import wilson_from_flags, wilson_interval  # noqa: E402
+from eval.stats_util import (  # noqa: E402
+    min_denominator_for_wilson_width,
+    wilson_from_flags,
+    wilson_interval,
+    wilson_width_for_proportion,
+)
 from eval.version_meta import (  # noqa: E402
     CRAWLER_MANIFEST_REL,
     code_hash_inputs,
@@ -137,6 +142,14 @@ def test_wilson_interval_known_values_and_boundaries():
             pass
         else:
             raise AssertionError(f"expected ValueError for {bad}")
+
+    # T24 样本量反推：目标全宽 ≤20pp（最坏 p=0.5）→ 最小分母 93
+    assert min_denominator_for_wilson_width(0.20, p=0.5) == 93
+    assert wilson_width_for_proportion(0.5, 93) <= 0.20
+    assert wilson_width_for_proportion(0.5, 92) > 0.20
+    assert min_denominator_for_wilson_width(0.20, p=0.95) == 25
+    assert wilson_width_for_proportion(0.5, 108) == 0.1853 or round(
+        wilson_width_for_proportion(0.5, 108), 4) == 0.1853
 
 
 def test_build_summary_exposes_wilson_ci_for_core_metrics():

@@ -111,8 +111,9 @@ DEFAULT_OUT_DIR = "eval/reports"
 DEFAULT_TAG = "c5_dev"
 DEFAULT_ES_URL = default_es_url()  # A08-008: ES_URL/ES_HOST/ES_PORT → conf/app_config.yaml (当前 9200)
 
-SPLIT_KEYS = {"C5_dev": "dev", "C5_holdout30": "holdout", "all": None}
-HOLDOUT_SPLITS = ("C5_holdout30", "all")
+SPLIT_KEYS = {"C5_dev": "dev", "C5_holdout30": "holdout", "C5_v2_holdout": "holdout", "all": None}
+HOLDOUT_SPLITS = ("C5_holdout30", "C5_v2_holdout", "all")
+DEFAULT_VERSION_LOCK = "eval/C5_VERSION_LOCK.json"
 
 ANSWER_LIKE = ("answer", "default", "regression")
 BEHAVIOR_ENUM = ("answer", "default", "clarify", "no_data", "non_sql")
@@ -1719,8 +1720,9 @@ def _effective_config() -> dict[str, Any]:
     }
 
 
-def _c5_lock_check(config_sha256: str, dataset_sha256: str, split_sha256: str) -> dict[str, Any]:
-    lock_path = HERE / "C5_VERSION_LOCK.json"
+def _c5_lock_check(config_sha256: str, dataset_sha256: str, split_sha256: str,
+                   lock_file: Path | None = None) -> dict[str, Any]:
+    lock_path = lock_file if lock_file is not None else (HERE / "C5_VERSION_LOCK.json")
     if not lock_path.exists():
         return {"path": str(lock_path), "exists": False,
                 "dataset_sha256_match": None, "split_sha256_match": None,
@@ -1918,7 +1920,8 @@ async def run(args: argparse.Namespace) -> int:
     code_hash = compute_code_hash(PROJECT_ROOT)
     config_hash = compute_config_hash(config_sha256, effective_config)
     crawler_manifest = crawler_manifest_info(PROJECT_ROOT)
-    c5_lock = _c5_lock_check(config_sha256 or "", dataset_sha256, split_sha256)
+    lock_path = _resolve_path(getattr(args, "version_lock", DEFAULT_VERSION_LOCK), PROJECT_ROOT)
+    c5_lock = _c5_lock_check(config_sha256 or "", dataset_sha256, split_sha256, lock_path)
 
     stamp = finished_at.strftime("%Y%m%d_%H%M%S")
     out_dir = _resolve_path(args.out_dir, PROJECT_ROOT)
@@ -1932,6 +1935,8 @@ async def run(args: argparse.Namespace) -> int:
         repro_parts.append(f"--dataset {args.dataset}")
     if args.split_file != DEFAULT_SPLIT_FILE:
         repro_parts.append(f"--split-file {args.split_file}")
+    if getattr(args, "version_lock", DEFAULT_VERSION_LOCK) != DEFAULT_VERSION_LOCK:
+        repro_parts.append(f"--version-lock {args.version_lock}")
     if args.allow_holdout:
         repro_parts.append("--allow-holdout")
     if args.ids:
@@ -2027,9 +2032,12 @@ async def run(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="C5 行为层 dev/holdout 评测 runner")
     parser.add_argument("--dataset", default=DEFAULT_DATASET, help="C5 数据集 JSONL 路径")
-    parser.add_argument("--split", default="C5_dev", choices=("C5_dev", "C5_holdout30", "all"),
+    parser.add_argument("--split", default="C5_dev",
+                        choices=("C5_dev", "C5_holdout30", "C5_v2_holdout", "all"),
                         help="评测划分（默认 C5_dev）")
     parser.add_argument("--split-file", default=DEFAULT_SPLIT_FILE, help="C5 dev/holdout 划分文件路径")
+    parser.add_argument("--version-lock", default=DEFAULT_VERSION_LOCK,
+                        help=f"版本锁文件路径（默认 {DEFAULT_VERSION_LOCK}；C5 v2 holdout 使用 eval/C5_V2_VERSION_LOCK.json）")
     parser.add_argument("--allow-holdout", action="store_true",
                         help="显式允许运行 C5_holdout30 / all（默认拒绝）")
     parser.add_argument("--tag", default=DEFAULT_TAG, help="报告标签")

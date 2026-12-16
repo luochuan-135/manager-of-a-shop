@@ -95,3 +95,82 @@ C5 不设独立通过门槛，按行为分项与执行错误使用 D 决策矩�
 - 报告：`eval/reports/c5_holdout_<timestamp>.json` / `.md`
 - 版本锁：`eval/C5_VERSION_LOCK.json`（运行后置 `c5_holdout_run=true`，不改哈希）
 - 结论：只读归因，三选一建议 **进入 D / 缩小范围进 D / 暂缓并补 C6**，由用户决策。
+
+---
+
+## 9. T24 新未见 holdout v2 样本量设计与一次性协议（2026-12-16，运行前冻结）
+
+> 本节为 T24 新增的独立协议；**§1–§8 为 C5-3 历史记录，原文保持不变**。旧 C5 holdout30 已标记为 `consumed_legacy`（`eval/C5_VERSION_LOCK.json`），不再产生正式新分；旧数据集/split 原文件未修改。
+
+### 9.1 按目标 Wilson 95% CI 全宽反推最小 EA 分母
+
+二项比例 p 的 Wilson score 95% 置信区间为：
+
+```
+center = (p + z²/(2n)) / (1 + z²/n)
+margin = z * sqrt( p(1-p)/n + z²/(4n²) ) / (1 + z²/n)
+CI = [max(0, center - margin), min(1, center + margin)]
+全宽 W(n, p) = min(1, center+margin) - max(0, center-margin)
+```
+
+- z = 1.959964（95% 双侧）。
+- 设计目标：**EA 严格等价比率的 Wilson 95% CI 全宽 ≤ 20pp**（0.20）。
+- 按最坏情形 **p = 0.5**（方差最大，保守样本量）反推：
+  - 最小 EA 分母 **n_min = 93**（`W(93, 0.5) = 0.1992 ≤ 0.20`；`W(92, 0.5) = 0.2002 > 0.20`）。
+  - 参考：相同目标 p=0.5 时 n=167 仅将全宽压到 15pp；p=0.95、n=25 时全宽已 ≤20pp，但保守设计仍以 p=0.5 为准。
+- 本 holdout v2 设计 EA 分母 **n = 108 ≥ 93**（`W(108, 0.5) = 18.53pp`），由以下单位组成：
+  - 单轮 `answer` 84 题（严格 EA 参与）；
+  - 单轮 `default` 12 题（严格 EA 参与）；
+  - 多轮 final `answer` 12 轮（严格 EA 参与）。
+- 复算入口：`eval/stats_util.py` 的 `wilson_width_for_proportion` / `min_denominator_for_wilson_width`。
+
+### 9.2 冻结输入与哈希（运行前校验）
+
+| 对象 | 路径 | sha256 | 备注 |
+| --- | --- | --- | --- |
+| v2 数据集 | `eval/dataset/nl2sql_C5v2.jsonl` | `ad13c3b2c9813a529d8cff0e1392ba3593a65699c5638f8aa2e34c9ae5d111da` | 152 题，C5V001–C5V152 |
+| v2 划分 | `eval/split_C5v2_holdout.json` | `beaf10cc70168c6ab082d4ffbb18c8619f8f9913c9ca6f65c7d499fb75094941` | holdout=152，dev=[] |
+| v2 版本锁 | `eval/C5_V2_VERSION_LOCK.json` | 见文件（`status=frozen_unrun`） | T24 生成 |
+| 旧 C5 版本锁 | `eval/C5_VERSION_LOCK.json` | 历史文件 | 旧 holdout `consumed_legacy`、runs=2、targeted=1 |
+| L14 污染报告 | `eval/reports/c5v2_holdout_contamination.json` | 见文件 | 0 命中 |
+
+准入门：数据集/划分 sha256 与上表或版本锁不一致时立即停止，不运行。
+
+### 9.3 构成与隔离
+
+- 总题数 152：case_type 计数 `answer=84 / default=16 / clarify=18 / no_data=18 / non_sql=16`
+  （其中多轮 12 题：default→answer 4、clarify→answer 4、no_data→answer 4）。
+- 轮次行为单位：answer 96（84 单轮 + 12 多轮 final）、default 16（12 + 4 多轮 Turn1）、
+  clarify 18（14 + 4）、no_data 18（14 + 4）、non_sql 16；共 164 轮。
+- 全部为新题号 `C5V001–C5V152`，与旧 C5 数据集（dev60+holdout30）、MT dev、conflict dev、
+  dev50、C120 **无题号重叠**；L14（SimHash64 + token Jaccard：hamming≤3 且 jaccard≥0.85）
+  对以上 5 个既有评测集**0 命中**（152 候选）。
+- 新 holdout 构建与静态/DB 校验脚本：`eval/make_C5_v2_holdout.py`（只做校验，不调用 LLM）。
+
+### 9.4 唯一一次运行命令（前置 dev 门禁通过后）
+
+前置条件：T12/T13/T14 dev 门禁通过、T18 Prompt 示例 A/B 的 C5 dev60 决策落盘、工作树 clean，
+且代码/配置与 `eval/C5_V2_VERSION_LOCK.json` 记录一致。
+
+```powershell
+$env:PYTHONIOENCODING='utf-8'; $env:PYTHONPATH=(Get-Location).Path
+.venv\Scripts\python.exe eval\run_eval_C5.py --split C5_v2_holdout `
+  --dataset eval/dataset/nl2sql_C5v2.jsonl `
+  --split-file eval/split_C5v2_holdout.json `
+  --version-lock eval/C5_V2_VERSION_LOCK.json `
+  --allow-holdout --tag c5v2_holdout --es-url http://localhost:9200
+```
+
+- 输出：`eval/reports/c5v2_holdout_<timestamp>.json` / `.md`。
+- **只运行一次**；若因基础设施故障（DB / ES / Qdrant / embedding / LLM 网关不可用）导致进程崩溃，
+  记录原始错误后停止并询问用户，**不自行重跑**。
+- 禁止在运行前用 `--ids` / `--limit` / 新 holdout 子集做预跑或调参；禁止运行后用结果回改
+  prompt / 阈值 / 召回 / 路由 / 守卫 / 代码；禁止对旧 holdout30 再出新分。
+
+### 9.5 运行后（结果引用，不修改 §9.1–§9.4 冻结输入）
+
+- 报告：`eval/reports/c5v2_holdout_<timestamp>.json` / `.md`（含 Wilson 95% CI、细分 failure_type、
+  `code_hash`/`config_hash`/`crawler_manifest_sha256`）。
+- 版本锁：`eval/C5_V2_VERSION_LOCK.json` 运行后更新 `run.status=consumed`、报告路径与哈希；
+  不改数据集/划分/协议哈希。
+- 结论：只读归因；旧 holdout30 保持 `consumed_legacy`，本 v2 holdout 一次性消费后亦不得复用调参。
