@@ -14,6 +14,9 @@ jobs:
     name: test
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # 离线单测不调用真实 LLM，仅满足 app/agent/llm.py 导入期对密钥非空的校验。
+      DEEPSEEK_API_KEY: ci-dummy-key-not-used
     steps:
       - name: Checkout
         uses: actions/checkout@v4
