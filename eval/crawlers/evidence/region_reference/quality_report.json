@@ -1,0 +1,337 @@
+{
+  "crawler": {
+    "name": "region_reference",
+    "script": "eval/crawlers/fetch_region_reference.py",
+    "fetched_at": "2026-12-16T14:05:15+08:00",
+    "timezone": "Asia/Shanghai",
+    "reproduce_command": ".venv\\Scripts\\python.exe eval\\crawlers\\fetch_region_reference.py"
+  },
+  "source": {
+    "name": "modood/Administrative-divisions-of-China",
+    "repo_url": "https://github.com/modood/Administrative-divisions-of-China",
+    "license": "WTFPL",
+    "commit_sha": "c49d495b40ac73eb1a66f6eeae5f8fd10696f035",
+    "repo": {
+      "full_name": "modood/Administrative-divisions-of-China",
+      "html_url": "https://github.com/modood/Administrative-divisions-of-China",
+      "default_branch": "master",
+      "license_spdx": "WTFPL",
+      "description": "中华人民共和国行政区划：省级（省份）、 地级（城市）、 县级（区县）、 乡级（乡镇街道）、 村级（村委会居委会） ，中国省市区镇村二级三级四级五级联动地址数据。",
+      "commit_sha": "c49d495b40ac73eb1a66f6eeae5f8fd10696f035",
+      "commit_date": "2025-12-27T10:03:06Z"
+    },
+    "files": [
+      {
+        "key": "provinces",
+        "path": "dist/provinces.json",
+        "api_url": "https://api.github.com/repos/modood/Administrative-divisions-of-China/contents/dist/provinces.json?ref=c49d495b40ac73eb1a66f6eeae5f8fd10696f035",
+        "html_url": "https://github.com/modood/Administrative-divisions-of-China/blob/c49d495b40ac73eb1a66f6eeae5f8fd10696f035/dist/provinces.json",
+        "blob_sha": "8b1417706e4911ac145ec2672f1ff747b065be85",
+        "size": 1081,
+        "size_matches_decoded": true,
+        "sha256": "a7e6a230102fee054daa7f63d91ca8da4320c11a2ddd4e5f093999b579fd7d4f",
+        "raw_api_file": "raw/provinces_api.json",
+        "decoded_file": "raw/provinces.json",
+        "fetched_at": "2026-12-16T14:05:15+08:00",
+        "headers": {
+          "status": "200",
+          "etag": "\"8b1417706e4911ac145ec2672f1ff747b065be85\"",
+          "x-ratelimit-remaining": "32",
+          "content_type": "application/json; charset=utf-8"
+        }
+      },
+      {
+        "key": "cities",
+        "path": "dist/cities.json",
+        "api_url": "https://api.github.com/repos/modood/Administrative-divisions-of-China/contents/dist/cities.json?ref=c49d495b40ac73eb1a66f6eeae5f8fd10696f035",
+        "html_url": "https://github.com/modood/Administrative-divisions-of-China/blob/c49d495b40ac73eb1a66f6eeae5f8fd10696f035/dist/cities.json",
+        "blob_sha": "db79349bfb35da6eb071ca42c94218794bd60438",
+        "size": 19528,
+        "size_matches_decoded": true,
+        "sha256": "3f569aaa0bfbeba72f1597657511c64f54107baae71710fef7146f390a41af32",
+        "raw_api_file": "raw/cities_api.json",
+        "decoded_file": "raw/cities.json",
+        "fetched_at": "2026-12-16T14:05:15+08:00",
+        "headers": {
+          "status": "200",
+          "etag": "\"db79349bfb35da6eb071ca42c94218794bd60438\"",
+          "x-ratelimit-remaining": "31",
+          "content_type": "application/json; charset=utf-8"
+        }
+      },
+      {
+        "key": "hk_mo_tw",
+        "path": "dist/HK-MO-TW.json",
+        "api_url": "https://api.github.com/repos/modood/Administrative-divisions-of-China/contents/dist/HK-MO-TW.json?ref=c49d495b40ac73eb1a66f6eeae5f8fd10696f035",
+        "html_url": "https://github.com/modood/Administrative-divisions-of-China/blob/c49d495b40ac73eb1a66f6eeae5f8fd10696f035/dist/HK-MO-TW.json",
+        "blob_sha": "1ebb86b6f8ff2f5072caaacaf33ed0428dec2b9c",
+        "size": 8028,
+        "size_matches_decoded": true,
+        "sha256": "546616aa6ec7239d9bcf02cb063539652604162b1ab74ef65293537c54ea3534",
+        "raw_api_file": "raw/hk_mo_tw_api.json",
+        "decoded_file": "raw/hk_mo_tw.json",
+        "fetched_at": "2026-12-16T14:05:15+08:00",
+        "headers": {
+          "status": "200",
+          "etag": "\"1ebb86b6f8ff2f5072caaacaf33ed0428dec2b9c\"",
+          "x-ratelimit-remaining": "30",
+          "content_type": "application/json; charset=utf-8"
+        }
+      }
+    ],
+    "compliance": {
+      "public_data_only": true,
+      "login_or_captcha_bypass": false,
+      "request_interval_seconds": 0.5,
+      "max_retries": 3,
+      "retry_strategy": "exponential backoff (2s, 4s) + 0.5s spacing",
+      "user_agent": "manager-of-a-shop-data-agent/0.1 (public-data-research; python-urllib)",
+      "api": "GitHub REST Contents API (public, GET only)"
+    }
+  },
+  "target_fields": [
+    "canonical_name",
+    "short_name",
+    "aliases",
+    "code",
+    "level",
+    "parent_code",
+    "province_name",
+    "source_file",
+    "source_url",
+    "source_commit",
+    "fetched_at",
+    "license"
+  ],
+  "field_mapping": {
+    "dist/provinces.json": {
+      "code": "code",
+      "name": "canonical_name",
+      "constant": {
+        "level": "province",
+        "parent_code": null,
+        "province_name": "canonical_name"
+      }
+    },
+    "dist/cities.json": {
+      "code": "code",
+      "name": "canonical_name",
+      "provinceCode": "parent_code",
+      "province_name": "lookup(provinces.code->name); placeholder names filtered"
+    },
+    "dist/HK-MO-TW.json": {
+      "top-level keys": "canonical_name",
+      "constant": {
+        "level": "province",
+        "code": null,
+        "parent_code": null,
+        "province_name": "canonical_name"
+      },
+      "nested detail": "kept in raw file only"
+    }
+  },
+  "dedup": {
+    "rules": [
+      "(level, code) when code is present",
+      "(level, canonical_name) when code is null"
+    ],
+    "raw_records": 367,
+    "unique_records": 367,
+    "duplicates_removed": 0,
+    "duplicates": [],
+    "filtered_placeholder_cities": 9,
+    "filtered_placeholders": [
+      {
+        "code": "1101",
+        "name": "市辖区",
+        "provinceCode": "11"
+      },
+      {
+        "code": "1201",
+        "name": "市辖区",
+        "provinceCode": "12"
+      },
+      {
+        "code": "3101",
+        "name": "市辖区",
+        "provinceCode": "31"
+      },
+      {
+        "code": "4190",
+        "name": "省直辖县级行政区划",
+        "provinceCode": "41"
+      },
+      {
+        "code": "4290",
+        "name": "省直辖县级行政区划",
+        "provinceCode": "42"
+      },
+      {
+        "code": "4690",
+        "name": "省直辖县级行政区划",
+        "provinceCode": "46"
+      },
+      {
+        "code": "5001",
+        "name": "市辖区",
+        "provinceCode": "50"
+      },
+      {
+        "code": "5002",
+        "name": "县",
+        "provinceCode": "50"
+      },
+      {
+        "code": "6590",
+        "name": "自治区直辖县级行政区划",
+        "provinceCode": "65"
+      }
+    ],
+    "by_level": {
+      "province": 34,
+      "city": 333
+    }
+  },
+  "quality": {
+    "record_count": 367,
+    "by_level": {
+      "province": 34,
+      "city": 333
+    },
+    "field_coverage": {
+      "canonical_name": "367/367 (100.0%)",
+      "short_name": "367/367 (100.0%)",
+      "aliases": "327/367 (89.1%)",
+      "code": "364/367 (99.2%)",
+      "level": "367/367 (100.0%)",
+      "parent_code": "333/367 (90.7%)",
+      "province_name": "367/367 (100.0%)",
+      "source_file": "367/367 (100.0%)",
+      "source_url": "367/367 (100.0%)",
+      "source_commit": "367/367 (100.0%)",
+      "fetched_at": "367/367 (100.0%)",
+      "license": "367/367 (100.0%)"
+    },
+    "duplicate_keys": 0,
+    "orphan_parent_count": 0,
+    "unknown_parent_codes": [],
+    "missing_parent_count": 0,
+    "spot_checks": [
+      {
+        "canonical_name": "七台河市",
+        "level": "city",
+        "code": "2309",
+        "parent_code": "23",
+        "source_file": "dist/cities.json",
+        "source_url": "https://github.com/modood/Administrative-divisions-of-China/blob/c49d495b40ac73eb1a66f6eeae5f8fd10696f035/dist/cities.json",
+        "raw_ref": "dist/cities.json#code=2309",
+        "matches_raw_source": true
+      },
+      {
+        "canonical_name": "嘉峪关市",
+        "level": "city",
+        "code": "6202",
+        "parent_code": "62",
+        "source_file": "dist/cities.json",
+        "source_url": "https://github.com/modood/Administrative-divisions-of-China/blob/c49d495b40ac73eb1a66f6eeae5f8fd10696f035/dist/cities.json",
+        "raw_ref": "dist/cities.json#code=6202",
+        "matches_raw_source": true
+      },
+      {
+        "canonical_name": "昌吉回族自治州",
+        "level": "city",
+        "code": "6523",
+        "parent_code": "65",
+        "source_file": "dist/cities.json",
+        "source_url": "https://github.com/modood/Administrative-divisions-of-China/blob/c49d495b40ac73eb1a66f6eeae5f8fd10696f035/dist/cities.json",
+        "raw_ref": "dist/cities.json#code=6523",
+        "matches_raw_source": true
+      },
+      {
+        "canonical_name": "玉溪市",
+        "level": "city",
+        "code": "5304",
+        "parent_code": "53",
+        "source_file": "dist/cities.json",
+        "source_url": "https://github.com/modood/Administrative-divisions-of-China/blob/c49d495b40ac73eb1a66f6eeae5f8fd10696f035/dist/cities.json",
+        "raw_ref": "dist/cities.json#code=5304",
+        "matches_raw_source": true
+      },
+      {
+        "canonical_name": "铜川市",
+        "level": "city",
+        "code": "6102",
+        "parent_code": "61",
+        "source_file": "dist/cities.json",
+        "source_url": "https://github.com/modood/Administrative-divisions-of-China/blob/c49d495b40ac73eb1a66f6eeae5f8fd10696f035/dist/cities.json",
+        "raw_ref": "dist/cities.json#code=6102",
+        "matches_raw_source": true
+      }
+    ],
+    "spot_checks_all_match": true,
+    "raw_source_size_matches": true,
+    "existing_dim_region": {
+      "query": "SELECT DISTINCT province FROM dim_region WHERE province IS NOT NULL AND province <> ''",
+      "available": true,
+      "existing_provinces": [
+        "上海市",
+        "北京市",
+        "四川省",
+        "广东省",
+        "浙江省",
+        "湖北省"
+      ],
+      "existing_count": 6,
+      "reference_provinces": 34,
+      "matched_count": 6,
+      "matched": [
+        "上海市",
+        "北京市",
+        "四川省",
+        "广东省",
+        "浙江省",
+        "湖北省"
+      ],
+      "missing_existing_not_in_reference": [],
+      "new_from_reference": [
+        "云南省",
+        "内蒙古自治区",
+        "台湾省",
+        "吉林省",
+        "天津市",
+        "宁夏回族自治区",
+        "安徽省",
+        "山东省",
+        "山西省",
+        "广西壮族自治区",
+        "新疆维吾尔自治区",
+        "江苏省",
+        "江西省",
+        "河北省",
+        "河南省",
+        "海南省",
+        "湖南省",
+        "澳门特别行政区",
+        "甘肃省",
+        "福建省",
+        "西藏自治区",
+        "贵州省",
+        "辽宁省",
+        "重庆市",
+        "陕西省",
+        "青海省",
+        "香港特别行政区",
+        "黑龙江省"
+      ],
+      "new_from_reference_count": 28,
+      "coverage_before": "6/34",
+      "coverage_after_reference": "34/34"
+    }
+  },
+  "exceptions": [],
+  "output": {
+    "data_file": "eval/crawlers/evidence/region_reference/region_reference.jsonl",
+    "record_count": 367,
+    "sha256": "d00e9f5f0b49bcf0f05914039988ababbd344fd62e924c756f21839b985a37fa"
+  }
+}
