@@ -62,8 +62,13 @@ def test_v2_holdout_design_denominator_and_counts():
     assert ea_units >= min_denominator_for_wilson_width(0.20, p=0.5) == 93
     assert lock["sample_size"]["target_wilson_width_pp"] == 20.0
     assert lock["sample_size"]["min_ea_denominator"] == 93
-    assert lock["run"]["status"] == "not_run"
+    assert lock["run"]["status"] == "consumed"
     assert lock["run"]["allowed_runs"] == 1
+    assert lock["run"]["runs_total"] == 1
+    report_json = ROOT / lock["run"]["report_json"]["path"]
+    report_md = ROOT / lock["run"]["report_md"]["path"]
+    assert sha256_file(report_json) == lock["run"]["report_json"]["sha256"]
+    assert sha256_file(report_md) == lock["run"]["report_md"]["sha256"]
     assert lock["old_holdout"]["status"] == "consumed_legacy"
     assert Counter(r["case_type"] for r in records) == {
         "answer": 84, "default": 16, "clarify": 18, "no_data": 18, "non_sql": 16,

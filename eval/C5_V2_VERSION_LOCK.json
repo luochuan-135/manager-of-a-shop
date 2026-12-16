@@ -121,13 +121,100 @@
     "report": "eval/reports/c5v2_holdout_contamination.json"
   },
   "run": {
-    "status": "not_run",
+    "status": "consumed",
     "allowed_runs": 1,
-    "command": ".venv\\Scripts\\python.exe eval\\run_eval_C5.py --split C5_v2_holdout --dataset eval/dataset/nl2sql_C5v2.jsonl --split-file eval/split_C5v2_holdout.json --version-lock eval/C5_V2_VERSION_LOCK.json --allow-holdout --tag c5v2_holdout --es-url http://localhost:9200",
-    "preconditions": [
-      "T12/T13/T14 dev gates passed",
-      "T18 prompt A/B dev60 decision recorded",
-      "working tree clean at frozen code_hash/config_hash"
-    ]
+    "runs_total": 1,
+    "started_at": "2026-12-16 15:46:37",
+    "finished_at": "2026-12-16 15:50:04",
+    "duration_s": 206.87,
+    "command": ".venv/Scripts/python.exe eval/run_eval_C5.py --split C5_v2_holdout --tag c5v2_holdout --es-url http://localhost:9200 --dataset eval/dataset/nl2sql_C5v2.jsonl --split-file eval/split_C5v2_holdout.json --version-lock eval/C5_V2_VERSION_LOCK.json --allow-holdout",
+    "report_json": {
+      "path": "eval/reports/c5v2_holdout_20261216_155004.json",
+      "sha256": "425ffc5e2bb1246cac9b65d5e37051fe073ca0aa1470a610b01dcf36be4f3f5e"
+    },
+    "report_md": {
+      "path": "eval/reports/c5v2_holdout_20261216_155004.md",
+      "sha256": "f26221e5dde7de06b70836e83ce0fb844fe331719c4d5d8f13625da57758a142"
+    },
+    "run_code_hash": "9d83797b625f2bdd0c6136effa47a3ddf6c395782cab99021598bb39ff3dabf9",
+    "run_config_hash": "32683de12339f229a072dc87f36a8aa593544c6ed530302a5c916ef37706a277",
+    "run_config_sha256": "df4578dc3d47c4b941503d47ae5d938af009c8e095ddda176650cb778ec5f000",
+    "result_summary": {
+      "total": 152,
+      "ea_evaluated": 108,
+      "strict_ea": 0.8148,
+      "strict_ea_ci95": {
+        "k": 88,
+        "n": 108,
+        "rate": 0.8148,
+        "ci_low": 0.7312,
+        "ci_high": 0.8768,
+        "width": 0.1456,
+        "width_pp": 14.56,
+        "z": 1.959964
+      },
+      "semantic_ea": 0.8148,
+      "behavior_rate_turns": 0.8598,
+      "behavior_turns_ci95": {
+        "k": 141,
+        "n": 164,
+        "rate": 0.8598,
+        "ci_low": 0.7983,
+        "ci_high": 0.9047,
+        "width": 0.1063,
+        "width_pp": 10.63,
+        "z": 1.959964
+      },
+      "behavior_case_rate": 0.8684,
+      "behavior_case_ci95": {
+        "k": 132,
+        "n": 152,
+        "rate": 0.8684,
+        "ci_low": 0.8055,
+        "ci_high": 0.9132,
+        "width": 0.1077,
+        "width_pp": 10.77,
+        "z": 1.959964
+      },
+      "default": {
+        "ok": 8,
+        "expected_default": 16,
+        "rate": 0.5
+      },
+      "clarify": {
+        "true_positive": 18,
+        "expected_clarify": 18,
+        "over_clarification": 0
+      },
+      "no_data": {
+        "true_positive": 18,
+        "expected_no_data": 18
+      },
+      "non_sql": {
+        "true_positive": 16,
+        "expected_non_sql": 16,
+        "false_intercept": 0
+      },
+      "graph_error_turns": 0,
+      "predicted_exec_error_turns": 0,
+      "forbidden_execution_turns": 0,
+      "failure_type_counts_cases": {
+        "success": 129,
+        "ordering": 8,
+        "time_range": 3,
+        "output_column": 1,
+        "row_count": 3,
+        "default_caliber": 8
+      },
+      "tokens_per_query": 1138.0921,
+      "latency_ms": {
+        "mean": 1340.3211,
+        "p50": 1454.8,
+        "p95": 3279.65,
+        "p99": 5498.172,
+        "max": 6171.9
+      }
+    },
+    "one_time_note": "C5 v2 holdout 仅运行 1 次（--allow-holdout），结果只读；未据结果修改 prompt/阈值/召回/路由/守卫/代码，未复跑，也未再对旧 holdout30 出新分。"
   }
 }
